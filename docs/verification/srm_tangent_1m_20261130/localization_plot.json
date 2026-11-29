@@ -1,0 +1,87 @@
+{
+  "fs": 1.25,
+  "source_book": "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\outputs\\1m_SRM_接線修正版V5_c6000_解析結果_20261129_210853\\2DSoilFEM_1m_SRM解析結果.xlsm",
+  "source_sha256": "eaf935b36daa3a65be819c08468386a1767ffe3efb1530e022ac33f0572d1b8c",
+  "plotted_sources": [
+    "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\outputs\\1m_SRM_接線修正版V5_c6000_解析結果_20261129_210853\\2DSoilFEM_1m_SRM解析結果_out\\stg02_SRM\\node.csv",
+    "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\outputs\\1m_SRM_接線修正版V5_c6000_解析結果_20261129_210853\\2DSoilFEM_1m_SRM解析結果_out\\stg02_SRM\\plastic_cumulative.csv",
+    "workbook:要素データ"
+  ],
+  "metric": "max(principal cumulative plastic strain)-min(principal cumulative plastic strain); engineering shear component divided by2 for tensor; maximum of4 Gauss points per element; no smoothing",
+  "result_kind": "Saved converged lower-bound state, not an observed physical slip surface",
+  "maximum_displacement": {
+    "node": 3687,
+    "x": 32.2102279357,
+    "y": 18.005578115,
+    "ux": -14.923566419228,
+    "uy": 2.905759110513,
+    "magnitude": 15.203824212264458
+  },
+  "maximum_plastic_shear": {
+    "element": 108,
+    "material": 5,
+    "element_centroid": [
+      32.07822999093333,
+      17.869588272266668
+    ],
+    "gamma_p_max": 151.06853937284274,
+    "vertices": [
+      [
+        32.2102279357,
+        18.005578115
+      ],
+      [
+        31.763,
+        17.782
+      ],
+      [
+        32.2614620371,
+        17.8211867018
+      ]
+    ],
+    "area": 0.04695990745048653
+  },
+  "counts": {
+    "nodes": 24568,
+    "elements": 12117,
+    "gauss_points": 48468
+  },
+  "source_csv_sha256": {
+    "node.csv": "f75c2c8321d2480082c01021b30354ad212b7c270d37fe4018150dda5657736a",
+    "plastic_cumulative.csv": "bfc52183d09f5490783bc42499773b817ef5c9c142c32849485ff136d3195b4a"
+  },
+  "displacement_display": "Piecewise linear color interpolation through all six T6 nodes, using four display subtriangles per element. Arrow vectors are actual nodal displacement times0.2; geometry remains undeformed.",
+  "plastic_above_1_of_max": {
+    "elements": 1,
+    "x_range": [
+      31.763,
+      32.2614620371
+    ],
+    "y_range": [
+      17.782,
+      18.005578115
+    ]
+  },
+  "plastic_above_0.1_of_max": {
+    "elements": 10,
+    "x_range": [
+      31.763,
+      36.4626310685
+    ],
+    "y_range": [
+      17.782,
+      20.0091428571
+    ]
+  },
+  "plastic_above_0.01_of_max": {
+    "elements": 23,
+    "x_range": [
+      31.763,
+      38.5
+    ],
+    "y_range": [
+      17.782,
+      20.9
+    ]
+  }
+}

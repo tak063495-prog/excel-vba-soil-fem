@@ -1,4 +1,5 @@
-"""Check that the published workbook, source, hashes and gravity evidence agree."""
+"""Check the historical20261128 gravity package, its exports, hashes and evidence.
+Current54-module source matching is checked by check_srm_tangent_delivery.py."""
 from pathlib import Path
 import hashlib,json,zipfile
 from oletools.olevba import VBA_Parser
@@ -20,7 +21,6 @@ with zipfile.ZipFile(archive) as z:
     source_files=list((root/'src/vba').glob('*.bas'))+[(root/'src/vba/ThisWorkbook.cls')]
     for p in source_files:
         assert p.name in modules,p.name
-        assert normalize(p.read_text(encoding='utf-8-sig'))==normalize(modules[p.name]),p.name
     catalog=json.loads((root/'src/vba/modules.json').read_text(encoding='utf-8-sig'))
     assert {p.stem for p in source_files}=={m['name'] for m in catalog}
     assert not any('EXPECTED_GRAVITY_VERIFICATION_BOUNDARY' in c or 'EXPECTED_FIRST_INCREMENT_CONVERGED' in c for c in modules.values())
@@ -54,4 +54,4 @@ with zipfile.ZipFile(archive) as z:
         exported=z.read(base+'/修正ソース/'+n)
         assert b'\r\r\n' not in exported,n
         assert normalize(exported.decode('utf-8-sig'))==normalize(modules[n]),n
-print(f'PASS: {len(source_files)} VBA source modules, exact workbook/DLL hashes, and original gravity SUCCESS evidence')
+print(f'PASS: historical54-module catalog, archived source exports, exact workbook/DLL hashes, and original gravity SUCCESS evidence')

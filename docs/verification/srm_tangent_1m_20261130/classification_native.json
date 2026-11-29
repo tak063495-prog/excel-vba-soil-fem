@@ -1,0 +1,105 @@
+{
+  "passed": true,
+  "expected_old_bug": false,
+  "source_sha256": "97af6c25be79c35fc28d4f47a3d16971e9306ce8ea8e9b54b1750120801d755e",
+  "records": [
+    {
+      "mode": 0,
+      "result": [
+        "GLOBAL_ITERATION_LIMIT",
+        "NONCONVERGENCE_BOUNDARY",
+        -2147218302,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "BAND_SOLVE_FAILURE"
+      ]
+    },
+    {
+      "mode": 1,
+      "result": [
+        "LINEAR_SOLVER",
+        "NUMERICAL_FAILURE",
+        -2147218199,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "BAND_SOLVE_FAILURE"
+      ]
+    },
+    {
+      "mode": 2,
+      "result": [
+        "LINEAR_SOLVER",
+        "NUMERICAL_FAILURE",
+        -2147218199,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "BAND_SOLVE_FAILURE"
+      ]
+    },
+    {
+      "mode": 3,
+      "result": [
+        "CONSTITUTIVE_UPDATE",
+        "NUMERICAL_FAILURE",
+        -2147217401,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "TRIAL_STATE_FAILURE"
+      ]
+    },
+    {
+      "mode": 4,
+      "result": [
+        "GLOBAL_ITERATION_LIMIT",
+        "NUMERICAL_FAILURE",
+        -2147218302,
+        9.382158546960674e-05,
+        0.0,
+        0,
+        0.002146322153,
+        6.503e-10,
+        "BAND_SOLVE_FAILURE"
+      ]
+    },
+    {
+      "mode": 5,
+      "result": [
+        "LINE_SEARCH",
+        "NONCONVERGENCE_BOUNDARY",
+        -2147218300,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "LINESEARCH_NO_REDUCTION"
+      ]
+    },
+    {
+      "mode": 6,
+      "result": [
+        "LINEAR_SOLVER",
+        "NUMERICAL_FAILURE",
+        18,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "BAND_SOLVE_FAILURE"
+      ]
+    }
+  ]
+}

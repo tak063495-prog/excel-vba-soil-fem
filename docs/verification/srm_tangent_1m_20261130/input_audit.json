@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "compile_passed": true,
+  "input_cells_identical": 710691,
+  "input_sheets_identical": [
+    "形状入力",
+    "図形定義",
+    "節点データ",
+    "要素データ",
+    "材料データ",
+    "載荷",
+    "ステージ",
+    "接合",
+    "水条件",
+    "設定",
+    "メッシュ設定",
+    "解析設定",
+    "高速化設定",
+    "詳細設定",
+    "出力・表示",
+    "SRM準備メッシュ"
+  ],
+  "all_nonversion_constants_identical": true,
+  "final_global_convergence_and_symmetry_threshold_unchanged": true,
+  "modified_modules": [
+    "FEMCore.bas",
+    "FEMEngine.bas",
+    "FEM.bas"
+  ],
+  "source_sha256": "0d866b9b2e8fba9f63cb253d9530f0cbb8a6c242e25008643bb1a592651fb221",
+  "workbook_sha256": "97af6c25be79c35fc28d4f47a3d16971e9306ce8ea8e9b54b1750120801d755e"
+}
