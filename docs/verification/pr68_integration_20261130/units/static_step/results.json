@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "keep": 0,
+      "iterations": 2,
+      "next_step": 0.15000000000000002,
+      "action": "GROW_1_5"
+    },
+    {
+      "keep": 0,
+      "iterations": 3,
+      "next_step": 0.1,
+      "action": "KEEP"
+    },
+    {
+      "keep": 0,
+      "iterations": 5,
+      "next_step": 0.1,
+      "action": "KEEP"
+    },
+    {
+      "keep": 0,
+      "iterations": 6,
+      "next_step": 0.06999999999999999,
+      "action": "SHRINK_0_7"
+    },
+    {
+      "keep": 0,
+      "iterations": 8,
+      "next_step": 0.06999999999999999,
+      "action": "SHRINK_0_7"
+    },
+    {
+      "keep": 0,
+      "iterations": 9,
+      "next_step": 0.05,
+      "action": "SHRINK_0_5"
+    },
+    {
+      "keep": 0,
+      "iterations": 1000,
+      "next_step": 0.05,
+      "action": "SHRINK_0_5"
+    },
+    {
+      "keep": 1,
+      "iterations": 2,
+      "next_step": 0.15000000000000002,
+      "action": "GROW_1_5"
+    },
+    {
+      "keep": 1,
+      "iterations": 3,
+      "next_step": 0.1,
+      "action": "KEEP"
+    },
+    {
+      "keep": 1,
+      "iterations": 5,
+      "next_step": 0.1,
+      "action": "KEEP"
+    },
+    {
+      "keep": 1,
+      "iterations": 6,
+      "next_step": 0.1,
+      "action": "KEEP_CONVERGED"
+    },
+    {
+      "keep": 1,
+      "iterations": 8,
+      "next_step": 0.1,
+      "action": "KEEP_CONVERGED"
+    },
+    {
+      "keep": 1,
+      "iterations": 9,
+      "next_step": 0.1,
+      "action": "KEEP_CONVERGED"
+    },
+    {
+      "keep": 1,
+      "iterations": 1000,
+      "next_step": 0.1,
+      "action": "KEEP_CONVERGED"
+    },
+    {
+      "initial_steps": 0,
+      "value": 0.05
+    },
+    {
+      "initial_steps": 1,
+      "value": 1.0
+    },
+    {
+      "initial_steps": 10,
+      "value": 0.1
+    },
+    {
+      "initial_steps": 20,
+      "value": 0.05
+    },
+    {
+      "initial_steps": 100000,
+      "value": 1e-05
+    },
+    {
+      "initial_steps": -1,
+      "value": "ERROR|-2147218233"
+    },
+    {
+      "initial_steps": 0.5,
+      "value": "ERROR|-2147218233"
+    },
+    {
+      "initial_steps": 100001,
+      "value": "ERROR|-2147218233"
+    }
+  ]
+}

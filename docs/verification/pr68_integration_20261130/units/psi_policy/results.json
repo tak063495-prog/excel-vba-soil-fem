@@ -1,0 +1,1831 @@
+{
+  "status": "PASS",
+  "cases": 96,
+  "mismatches": [],
+  "records": [
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        35.61908173522201,
+        35.61908173522201,
+        14.890791566720264
+      ],
+      "actual": [
+        35.61908173522201,
+        35.61908173522201,
+        14.890791566720265
+      ],
+      "error": 1.7763568394002505e-15
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        29.999999999999996,
+        29.999999999999996,
+        12.0
+      ],
+      "actual": [
+        30.000000000000004,
+        30.0,
+        12.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        25.693380904498557,
+        25.693380904498557,
+        10.0
+      ],
+      "actual": [
+        25.693380904498557,
+        25.693380904498557,
+        10.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        16.102113751986014,
+        16.102113751986014,
+        6.0
+      ],
+      "actual": [
+        16.102113751986014,
+        16.102113751986014,
+        6.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        34.84040600770975,
+        34.84040600770975,
+        11.928997402712662
+      ],
+      "actual": [
+        34.840406007709774,
+        34.840406007709774,
+        11.928997402712668
+      ],
+      "error": 2.1316282072803006e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        27.70535790813553,
+        27.70535790813553,
+        8.999578041070947
+      ],
+      "actual": [
+        27.705357908135543,
+        27.705357908135543,
+        8.999578041070949
+      ],
+      "error": 1.4210854715202004e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        18.72365882995657,
+        18.72365882995657,
+        5.80870564284984
+      ],
+      "actual": [
+        18.72365882995657,
+        18.72365882995657,
+        5.808705642849841
+      ],
+      "error": 8.881784197001252e-16
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        35.81752564444358,
+        35.81752564444358,
+        15.0
+      ],
+      "actual": [
+        35.817525644443585,
+        35.817525644443585,
+        15.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        29.999999999999996,
+        29.999999999999996,
+        12.0
+      ],
+      "actual": [
+        30.000000000000004,
+        30.000000000000004,
+        12.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        25.693380904498557,
+        25.693380904498557,
+        10.0
+      ],
+      "actual": [
+        25.693380904498557,
+        25.693380904498557,
+        10.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        16.102113751986014,
+        16.102113751986014,
+        6.0
+      ],
+      "actual": [
+        16.102113751986014,
+        16.102113751986014,
+        6.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        35.19165043895009,
+        35.19165043895009,
+        12.085631314109248
+      ],
+      "actual": [
+        35.1916504389501,
+        35.1916504389501,
+        12.085631314109252
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        27.55417776624741,
+        27.55417776624741,
+        8.9419682753876
+      ],
+      "actual": [
+        27.554177766247417,
+        27.554177766247417,
+        8.941968275387604
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        18.518742692030308,
+        18.518742692030308,
+        5.7404541139199745
+      ],
+      "actual": [
+        18.518742692030305,
+        18.518742692030305,
+        5.740454113919975
+      ],
+      "error": 3.552713678800501e-15
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        35.61908173522201,
+        35.61908173522201,
+        14.890791566720264
+      ],
+      "actual": [
+        35.61908173522201,
+        35.61908173522201,
+        14.890791566720265
+      ],
+      "error": 1.7763568394002505e-15
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        29.999999999999996,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.000000000000004,
+        30.0,
+        12.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        25.612628585561943,
+        25.612628585561943,
+        9.963949771363879
+      ],
+      "actual": [
+        25.61262858556194,
+        25.61262858556194,
+        9.96394977136388
+      ],
+      "error": 3.552713678800501e-15
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        15.581854659250585,
+        15.581854659250585,
+        5.796072388890338
+      ],
+      "actual": [
+        15.581854659250581,
+        15.581854659250581,
+        5.796072388890337
+      ],
+      "error": 3.552713678800501e-15
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        34.84040600770975,
+        34.84040600770975,
+        11.928997402712662
+      ],
+      "actual": [
+        34.840406007709774,
+        34.840406007709774,
+        11.928997402712668
+      ],
+      "error": 2.1316282072803006e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        27.70535790813553,
+        27.70535790813553,
+        8.999578041070947
+      ],
+      "actual": [
+        27.705357908135543,
+        27.705357908135543,
+        8.999578041070949
+      ],
+      "error": 1.4210854715202004e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        18.72365882995657,
+        18.72365882995657,
+        5.80870564284984
+      ],
+      "actual": [
+        18.72365882995657,
+        18.72365882995657,
+        5.808705642849841
+      ],
+      "error": 8.881784197001252e-16
+    },
+    {
+      "flow": "DAVIS",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        31.025273413832423,
+        31.025273413832423,
+        10.307706268933165
+      ],
+      "actual": [
+        31.025273413832434,
+        31.025273413832434,
+        10.307706268933167
+      ],
+      "error": 1.0658141036401503e-14
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        35.81752564444358,
+        30.0,
+        15.0
+      ],
+      "actual": [
+        35.817525644443585,
+        30.0,
+        15.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        29.999999999999996,
+        29.999999999999996,
+        12.0
+      ],
+      "actual": [
+        30.000000000000004,
+        30.0,
+        12.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        25.693380904498557,
+        25.693380904498557,
+        10.0
+      ],
+      "actual": [
+        25.693380904498557,
+        25.693380904498557,
+        10.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        16.102113751986014,
+        16.102113751986014,
+        6.0
+      ],
+      "actual": [
+        16.102113751986014,
+        16.102113751986014,
+        6.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        41.194342535520896,
+        5.0,
+        15.0
+      ],
+      "actual": [
+        41.1943425355209,
+        5.0,
+        15.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        30.263830014366768,
+        5.0,
+        10.0
+      ],
+      "actual": [
+        30.26383001436677,
+        5.0,
+        10.0
+      ],
+      "error": 3.552713678800501e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        19.29534273533122,
+        5.0,
+        6.0
+      ],
+      "actual": [
+        19.295342735331218,
+        5.0,
+        6.0
+      ],
+      "error": 3.552713678800501e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "CAP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        35.81752564444358,
+        35.81752564444358,
+        15.0
+      ],
+      "actual": [
+        35.817525644443585,
+        35.817525644443585,
+        15.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        29.999999999999996,
+        29.999999999999996,
+        12.0
+      ],
+      "actual": [
+        30.000000000000004,
+        30.000000000000004,
+        12.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        25.693380904498557,
+        25.693380904498557,
+        10.0
+      ],
+      "actual": [
+        25.693380904498557,
+        25.693380904498557,
+        10.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        16.102113751986014,
+        16.102113751986014,
+        6.0
+      ],
+      "actual": [
+        16.102113751986014,
+        16.102113751986014,
+        6.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        41.194342535520896,
+        6.241112029069305,
+        15.0
+      ],
+      "actual": [
+        41.1943425355209,
+        6.2411120290693045,
+        15.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        30.263830014366768,
+        4.16989811036907,
+        10.0
+      ],
+      "actual": [
+        30.26383001436677,
+        4.169898110369069,
+        10.0
+      ],
+      "error": 3.552713678800501e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        19.29534273533122,
+        2.5047687215366006,
+        6.0
+      ],
+      "actual": [
+        19.295342735331218,
+        2.5047687215366,
+        6.0
+      ],
+      "error": 3.552713678800501e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "REDUCE",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        35.81752564444358,
+        30.0,
+        15.0
+      ],
+      "actual": [
+        35.817525644443585,
+        30.0,
+        15.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        29.999999999999996,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.000000000000004,
+        30.0,
+        12.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        25.693380904498557,
+        30.0,
+        10.0
+      ],
+      "actual": [
+        25.693380904498557,
+        30.0,
+        10.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        16.102113751986014,
+        30.0,
+        6.0
+      ],
+      "actual": [
+        16.102113751986014,
+        30.0,
+        6.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 30.0,
+      "original_psi": 30.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "actual": [
+        30.0,
+        30.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 0.8,
+      "expected": [
+        41.194342535520896,
+        5.0,
+        15.0
+      ],
+      "actual": [
+        41.1943425355209,
+        5.0,
+        15.0
+      ],
+      "error": 7.105427357601002e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 0.8,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.0,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.0,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 1.2,
+      "expected": [
+        30.263830014366768,
+        5.0,
+        10.0
+      ],
+      "actual": [
+        30.26383001436677,
+        5.0,
+        10.0
+      ],
+      "error": 3.552713678800501e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 1.2,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": true,
+      "fs": 2.0,
+      "expected": [
+        19.29534273533122,
+        5.0,
+        6.0
+      ],
+      "actual": [
+        19.295342735331218,
+        5.0,
+        6.0
+      ],
+      "error": 3.552713678800501e-15
+    },
+    {
+      "flow": "INCONSISTENT",
+      "policy": "KEEP",
+      "original_phi": 35.0,
+      "original_psi": 5.0,
+      "reduce": false,
+      "fs": 2.0,
+      "expected": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "actual": [
+        35.0,
+        5.0,
+        12.0
+      ],
+      "error": 0.0
+    }
+  ]
+}

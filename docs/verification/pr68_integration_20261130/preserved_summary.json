@@ -1,0 +1,90 @@
+{
+  "passed": true,
+  "records": [
+    {
+      "name": "ui",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 13.126743300003,
+      "command": [
+        "tests/check_open_issue_ui_excel.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\preserved\\ui"
+      ]
+    },
+    {
+      "name": "fixtures",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 342.44143969996367,
+      "command": [
+        "tests/check_open_issue_fixtures_excel.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\preserved\\fixtures",
+        "--fixtures",
+        "issues_xlsm/issue26_hold.json",
+        "issue67_dry_disabled_srm.json",
+        "issue67_wet_disabled_srm.json",
+        "issue43_saved_water_roundtrip.json",
+        "issues_xlsm/issue44_internal_head.json",
+        "issues_xlsm/issue44_external_linear.json",
+        "issues_xlsm/issue45_start_only.json",
+        "issues_xlsm/issue45_hidden_knot.json",
+        "issues_xlsm/issue45_equivalent.json",
+        "issues_xlsm/issue46_reordered.json",
+        "issues_xlsm/issue46_multiple.json",
+        "issues_xlsm/issue46_no_reset.json",
+        "issue62_67/dry_fixed_fs.json",
+        "issue62_67/minimum_step.json",
+        "issue62_67/joint_pressure_split.json",
+        "issue62_67/disabled_coupled_prefix.json",
+        "fixed_stress/column_smoke.json",
+        "static_density/invalid_saturated_density.json",
+        "static_density/partial_static_default_error.json"
+      ]
+    },
+    {
+      "name": "checkpoint",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 41.266431700089015,
+      "command": [
+        "tests/check_checkpoint_repairs_excel.py",
+        "--runs-root",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\preserved\\fixtures",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\preserved\\checkpoint"
+      ]
+    },
+    {
+      "name": "cumulative",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 17.541922600008547,
+      "command": [
+        "tests/check_issue26_cumulative_controls_excel.py",
+        "--fixture-book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\preserved\\fixtures\\issue26_hold\\fresh_results.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\preserved\\cumulative"
+      ]
+    },
+    {
+      "name": "reuse",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 8.099837900022976,
+      "command": [
+        "tests/check_verified_failure_reuse_excel.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\preserved\\reuse"
+      ]
+    }
+  ]
+}

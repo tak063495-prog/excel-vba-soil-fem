@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "fallback_code": 2,
+  "token_cleared": true,
+  "released_token_solve_rc": 4,
+  "factor_calls": 1,
+  "rejected_generation_remembered": true
+}

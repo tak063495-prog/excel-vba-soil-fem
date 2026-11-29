@@ -61,7 +61,7 @@ Private Function MeshFingerprint() As String
   Dim spec As Variant, ws As Worksheet, data As Variant, v As Variant, r As Long, c As Long, last As Long
   Dim a As Double, b As Double, s As String
   a = 17#: b = 31#
-  For Each spec In Array(Array("節点データ", 9), Array("要素データ", 11), Array("材料データ", 13), Array("ステージ", 6), Array("接合", 4), Array("形状入力", 10), Array("載荷", 8), Array("水条件", 28), Array("設定", 5))
+  For Each spec In Array(Array("節点データ", 9), Array("要素データ", 11), Array("材料データ", 14), Array("ステージ", 6), Array("接合", 4), Array("形状入力", 10), Array("載荷", 8), Array("水条件", 28), Array("設定", 5))
     Set ws = ThisWorkbook.Worksheets(CStr(spec(0)))
     last = ws.cells(ws.rows.count, 1).End(xlUp).row
     If CStr(spec(0)) = "形状入力" Then last = Application.Max(last, ws.cells(ws.rows.count, 2).End(xlUp).row, ws.cells(ws.rows.count, 8).End(xlUp).row)

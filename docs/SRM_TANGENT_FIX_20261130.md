@@ -60,7 +60,7 @@ python tests/check_verified_failure_reuse_excel.py --book path/to/input.xlsm --o
 python tests/check_associated_spectral_return_excel.py --book path/to/input.xlsm --out tests/tmp/spectral
 ```
 
-最初の2件は配布物のオフライン検査。後の3件は64ビットExcel・pywin32・VBAプロジェクトへのアクセスが必要で、入力ブックをコピーして試験する。`--out`は新規フォルダーを指定する。2026-11-28の自重ZIPは履歴として保持し、その検査は当時のブックと同梱ソースを対象とする。本書のSRM ZIPもV5の凍結履歴として同梱ソースを照合する。現在の54モジュールと最新入力は `check_open_issue_delivery.py` で照合する。最新の累積観測修正を、この過去結果の累積値へ遡及反映した意味ではない。
+最初の2件は配布物のオフライン検査。後の3件は64ビットExcel・pywin32・VBAプロジェクトへのアクセスが必要で、入力ブックをコピーして試験する。`--out`は新規フォルダーを指定する。2026-11-28の自重ZIPは履歴として保持し、その検査は当時のブックと同梱ソースを対象とする。本書のSRM ZIPもV5の凍結履歴として同梱ソースを照合する。PR79の54モジュールは `check_open_issue_delivery.py`、現行60モジュールと最新入力は `check_pr68_integration_delivery.py` で照合する。最新の累積観測修正を、この過去結果の累積値へ遡及反映した意味ではない。
 
 ## 塑性化・変形の集中位置
 

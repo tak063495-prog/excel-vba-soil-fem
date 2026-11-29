@@ -23,7 +23,7 @@ Public Type Material_Data '材料データ
   cohesion As Double
   ReduceStrength As Boolean 'SRMでc・φを下げるか
   InitialActive As Boolean  'ON=解析開始から有効、OFF=BIRTH待ち
-  kind As String          'SOIL / STRUCT / JOINT
+  kind As String          'SOIL / STRUCT / STRUCT_ELASTIC / JOINT
   kn As Double            'JOINT 法線剛性
   ks As Double            'JOINT せん断剛性
   AllowTension As Boolean 'JOINT False=剥離可
@@ -256,7 +256,7 @@ Public P3FailureLinearResidual As Double
 Public P3FailureCorrection As Double
 Public P3FailurePlasticPoints As Long
 Public P3FailureMaxDisp As Double
-Public Const FEM_BUILD_STAMP As String = "20261130_OPEN_ISSUES_FIX_02"
+Public Const FEM_BUILD_STAMP As String = "20261130_PR68_INTEGRATED_03"
 Public Const P1_FORMULATION_PLANE_STRESS As String = "PLANE_STRESS_2D"
 Public Const P1_FORMULATION_PLANE_STRAIN As String = "PLANE_STRAIN_2D"
 Public Const P1_RESULT_COUNT As Long = 22
@@ -996,6 +996,7 @@ Public P6InputMaterialYoung() As Double
 Public P6InputMaterialPoisson() As Double
 Public P6InputMaterialThickness() As Double
 Public P6InputMaterialWeight() As Double
+Public P6InputMaterialWeightSat() As Double
 Public P6InputMaterialFriction() As Double
 Public P6InputMaterialCohesion() As Double
 Public P6InputMaterialDilation() As Double

@@ -1,0 +1,21 @@
+{
+  "rejected": true,
+  "status_after_trial": "NOT_RUN",
+  "error_after_trial": 0,
+  "fatal_after_trial": false,
+  "rollback_displacement_error": 0.0,
+  "rollback_force_error": 0.0,
+  "rollback_tangent_error": 0.0,
+  "committed_displacement_change": 0.0,
+  "fallback_accepted": true,
+  "fallback_residual_ratio": 0.17855838509574268,
+  "fallback_fatal": false,
+  "fallback_status": "NOT_RUN",
+  "committed_increment_change": 0,
+  "injections": 1,
+  "note_after_trial": "",
+  "fallback_note": "",
+  "failure": "singular",
+  "native": "AUTO",
+  "expect_old_fatal": false
+}

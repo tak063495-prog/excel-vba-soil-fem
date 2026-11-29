@@ -361,6 +361,7 @@ Public Sub FSPrepare(Optional ByVal fromCheckpoint As Boolean = False)
         If a < 3 Or Not FEMElementIsT6(e) Then
           node = mMap(a, e)
           pressure = 0#
+          oldNode = -1
           If Not fromCheckpoint Then
             If inherited(node) Then pressure = initialP(node) Else pressure = GWInitialNodePressure(e, a)
           End If

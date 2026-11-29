@@ -1,4 +1,4 @@
-"""Verify the current 1m issue-fix delivery, source, inputs and test identities.
+"""Verify the archived PR79 issue-fix delivery, source, inputs and test identities.
 
 Offline verification of recorded evidence; this does not run the full 1m SRM.
 """
@@ -74,12 +74,11 @@ with zipfile.ZipFile(archive) as z:
     assert sha(book) == evidence['workbook_sha256']
     assert sha(read('soilfem_band_fast_x64.dll')) == evidence['dll_sha256']
     embedded = modules(book)
-    catalog = json.loads((ROOT / 'src/vba/modules.json').read_text(encoding='utf-8-sig'))
+    catalog = obj('source/modules.json')
     assert len(catalog) == 54 and len(embedded) == 102
     for item in catalog:
         name = item['file']
-        current = (ROOT / 'src/vba' / name).read_bytes()
-        assert read('source/' + name) == current, name
+        current = read('source/' + name)
         assert normalize(current.decode('utf-8-sig')) == embedded[name], name
     # No injected test procedures may be present inside production modules either.
     assert not any(re.search(r'(?mi)^\s*(public |private )?(sub|function) qa\w*', code)
@@ -141,4 +140,4 @@ with zipfile.ZipFile(archive) as z:
     assert constants(modules(seed)) == constants(embedded)
     assert '20261130_OPEN_ISSUES_FIX_02' in embedded['FEMCore.bas']
 
-print('PASS: current54 modules,102 embedded modules,710691 original input cells,unchanged constants/DLL; final-build regressions and separate PR68 evidence; full1m SRM not rerun')
+print('PASS: archived54 modules,102 embedded modules,710691 original input cells,unchanged constants/DLL; final-build regressions and separate PR68 evidence; full1m SRM not rerun')

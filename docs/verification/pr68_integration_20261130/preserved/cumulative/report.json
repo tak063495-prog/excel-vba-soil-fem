@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "fixture_book_sha256": "8f38468d64cc2d5c7f80238695d47fc4c3d2c642f803661fe725ef4e93922091",
+  "initial_physical_solve": "PASS|",
+  "control_scope": "Synthetic observer-state transfer only; no physical solution claimed for the five assigned marker states",
+  "records": [
+    {
+      "mode": 0,
+      "result": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "mode": 1,
+      "result": [
+        0.1,
+        0.2,
+        0.30000000000000004,
+        0.4,
+        0.5
+      ],
+      "passed": true
+    },
+    {
+      "mode": 2,
+      "result": [
+        0.1,
+        0.2,
+        0.30000000000000004,
+        0.4,
+        0.5
+      ],
+      "passed": true
+    },
+    {
+      "mode": 3,
+      "result": [
+        0.1,
+        0.2,
+        0.30000000000000004,
+        0.4,
+        0.5
+      ],
+      "passed": true
+    },
+    {
+      "mode": 4,
+      "result": [
+        0.1,
+        0.2,
+        0.30000000000000004,
+        0.4,
+        0.5
+      ],
+      "passed": true
+    }
+  ]
+}

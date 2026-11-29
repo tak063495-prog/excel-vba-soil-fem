@@ -1,0 +1,10 @@
+{
+  "analysis": "PASS",
+  "native_tangent_calls": 2,
+  "native_material_evaluations": 0,
+  "max_element_K_error": 0.0,
+  "max_stress_change": 0.0,
+  "max_element_weight_error": 1.7763568394002505e-15,
+  "max_self_weight_force_change": 0.0,
+  "status": "PASS"
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "case": "mixed_t6/mixed_water",
+    "mode": "baseline",
+    "max_displacement_difference": 0.0,
+    "max_stress_difference": 0.0,
+    "status": "PASS"
+  },
+  {
+    "case": "mixed_t6/mixed_water",
+    "mode": "hybrid",
+    "max_displacement_difference": 0.0,
+    "max_stress_difference": 0.0,
+    "status": "PASS"
+  },
+  {
+    "case": "linear_solver/gmres_water_plastic",
+    "mode": "baseline",
+    "max_displacement_difference": 1.942890293094024e-16,
+    "max_stress_difference": 9.521272659185342e-13,
+    "status": "PASS"
+  },
+  {
+    "case": "linear_solver/gmres_water_plastic",
+    "mode": "hybrid",
+    "max_displacement_difference": 1.942890293094024e-16,
+    "max_stress_difference": 9.521272659185342e-13,
+    "status": "PASS"
+  }
+]

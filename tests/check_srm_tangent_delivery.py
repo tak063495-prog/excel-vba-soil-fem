@@ -1,5 +1,5 @@
 """Check the historical20261130 SRM delivery, source snapshot and raw logs.
-Current source is checked separately by check_open_issue_delivery.py.
+Current source is checked separately by check_pr68_integration_delivery.py.
 
 Offline package verification only; native regression reports retain the exact
 workbook hashes of the build that actually ran each fixture.
@@ -50,12 +50,11 @@ with zipfile.ZipFile(archive) as z:
     assert hashlib.sha256(source_data).hexdigest()==run['source_sha256']==evidence['source_workbook_sha256']
     embedded=code(result_data)
     assert embedded==code(source_data)
-    paths=list((root/'src/vba').glob('*.bas'))+[root/'src/vba/ThisWorkbook.cls']
-    catalog=json.loads((root/'src/vba/modules.json').read_text(encoding='utf-8-sig'))
-    assert len(paths)==len(catalog)==54
-    assert {p.stem for p in paths}=={v['name'] for v in catalog}
-    for p in paths:
-        assert normalize(read('修正ソース/'+p.name).decode('utf-8-sig'))==embedded[p.name],p.name
+    catalog=json.loads(read('修正ソース/modules.json'))
+    assert len(catalog)==54
+    for item in catalog:
+        name=item['file']
+        assert normalize(read('修正ソース/'+name).decode('utf-8-sig'))==embedded[name],name
     assert not any(name.startswith('QA') for name in embedded)
 
     # V4 constitutive numerical source is unchanged inV5; only the explicitly

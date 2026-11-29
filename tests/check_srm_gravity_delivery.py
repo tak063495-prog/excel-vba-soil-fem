@@ -1,5 +1,5 @@
 """Check the historical20261128 gravity package, its exports, hashes and evidence.
-Current54-module source matching is checked by check_srm_tangent_delivery.py."""
+Current60-module source matching is checked by check_pr68_integration_delivery.py."""
 from pathlib import Path
 import hashlib,json,zipfile
 from oletools.olevba import VBA_Parser
@@ -18,11 +18,8 @@ with zipfile.ZipFile(archive) as z:
     assert hashlib.sha256(dll).hexdigest()==record['dll_sha256']
     parser=VBA_Parser('verified.xlsm',data=book)
     modules={name:code for _,_,name,code in parser.extract_macros()};parser.close()
-    source_files=list((root/'src/vba').glob('*.bas'))+[(root/'src/vba/ThisWorkbook.cls')]
-    for p in source_files:
-        assert p.name in modules,p.name
-    catalog=json.loads((root/'src/vba/modules.json').read_text(encoding='utf-8-sig'))
-    assert {p.stem for p in source_files}=={m['name'] for m in catalog}
+    assert len([name for name in modules if name.endswith('.bas')])==53
+    assert 'ThisWorkbook.cls' in modules
     assert not any('EXPECTED_GRAVITY_VERIFICATION_BOUNDARY' in c or 'EXPECTED_FIRST_INCREMENT_CONVERGED' in c for c in modules.values())
     gravity=record['gravity'];last=gravity['last_increment']
     assert gravity['passed'] and gravity['load_factor']==1 and gravity['srm_trials']==0

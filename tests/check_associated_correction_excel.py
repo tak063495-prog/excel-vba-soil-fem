@@ -105,11 +105,11 @@ try:
         result = list(app.Run("'" + w.Name + "'!QAComposedCorrection", mode))
         assert result[0] and result[3] == 0 and result[4] < 1e-8, result
         assert result[5] == 4 and abs(result[7]) > 1, result
-        if mode == 0: assert result[1] and not result[2], result
+        if mode in (0,6): assert result[1] and not result[2], result
         else: assert not result[1] and result[2], result
         records.append(dict(mode=mode, result=result))
     (out/'report.json').write_text(json.dumps(dict(passed=True, source_sha256=digest, records=records), indent=2), encoding='utf8')
-    print('ASSOCIATED_CORRECTION_PASS: composed derivative preserved; elastic operator matches; 6 rejection controls pass', flush=True)
+    print('ASSOCIATED_CORRECTION_PASS: composed derivative preserved; elastic operator matches for both associated policy labels; 5 rejection controls pass', flush=True)
 finally:
     for w in list(app.Workbooks): w.Close(False)
     app.Quit()

@@ -1,0 +1,3428 @@
+{
+  "passed": true,
+  "cases": 228,
+  "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e",
+  "oracle": "Convex cone KKT using all six extreme rays; strict material API without elastic correction opt-in.",
+  "checks": [
+    {
+      "id": 0,
+      "stress": [
+        0.09828318506844433,
+        0.11370009639211723,
+        0.04206847834468931,
+        0.0635949862189591
+      ],
+      "yield_function": 7.157786724443227e-10,
+      "original_stress_tolerance": 0.1424397065885709,
+      "polar_min": -6.482045373367535e-17,
+      "complementarity_stress_error": 4.693611931696952e-10,
+      "coaxial_stress_error": 1.4461945925748023e-16,
+      "tangent_relative_asymmetry": 1.6522202903051157e-16
+    },
+    {
+      "id": 1,
+      "stress": [
+        0.045498112355692226,
+        0.038636158233312026,
+        0.016624236322102325,
+        0.02524027724939515
+      ],
+      "yield_function": 1.4670523448834238e-08,
+      "original_stress_tolerance": 0.1628451579082587,
+      "polar_min": 5.394442973202965e-17,
+      "complementarity_stress_error": 9.619976932632727e-09,
+      "coaxial_stress_error": 3.83793324088844e-18,
+      "tangent_relative_asymmetry": 8.126724516071751e-17
+    },
+    {
+      "id": 2,
+      "stress": [
+        0.06046643999226277,
+        0.0513469843665517,
+        0.022093393843983233,
+        0.03354402537297574
+      ],
+      "yield_function": -8.398563233757983e-09,
+      "original_stress_tolerance": 0.08365106121528183,
+      "polar_min": 1.4425132094130783e-17,
+      "complementarity_stress_error": 5.507232570157606e-09,
+      "coaxial_stress_error": 2.5173971300906306e-18,
+      "tangent_relative_asymmetry": 8.126723502991479e-17
+    },
+    {
+      "id": 3,
+      "stress": [
+        0.6709162365833924,
+        0.6117488455891783,
+        0.2570886674062717,
+        0.3847994743846357
+      ],
+      "yield_function": -1.3493068851122558e-07,
+      "original_stress_tolerance": 3.612053665997397,
+      "polar_min": -3.144665179961493e-17,
+      "complementarity_stress_error": 8.847878645232982e-08,
+      "coaxial_stress_error": 1.039271659718627e-16,
+      "tangent_relative_asymmetry": 1.7373060226950106e-16
+    },
+    {
+      "id": 4,
+      "stress": [
+        0.9791239517221197,
+        0.8927759748262747,
+        0.3751911546509365,
+        0.5615698933252133
+      ],
+      "yield_function": 3.318176997613165e-07,
+      "original_stress_tolerance": 1.8158516120737391,
+      "polar_min": -1.591017782629265e-17,
+      "complementarity_stress_error": 2.175845074522378e-07,
+      "coaxial_stress_error": 4.283291492531376e-17,
+      "tangent_relative_asymmetry": 4.343264978334011e-17
+    },
+    {
+      "id": 5,
+      "stress": [
+        1.1332313591884087,
+        1.0332928054228376,
+        0.4342434825208975,
+        0.6499572370084934
+      ],
+      "yield_function": 1.6418415516028517e-09,
+      "original_stress_tolerance": 0.9177505851119108,
+      "polar_min": 7.429092325755287e-17,
+      "complementarity_stress_error": 1.0766129944163063e-09,
+      "coaxial_stress_error": 5.220181853445288e-17,
+      "tangent_relative_asymmetry": 1.3029794472134952e-16
+    },
+    {
+      "id": 6,
+      "stress": [
+        0.10727648305654412,
+        0.12410317848415585,
+        0.04591780021002862,
+        0.06941390129213687
+      ],
+      "yield_function": -8.066130846584585e-09,
+      "original_stress_tolerance": 0.4659752975599437,
+      "polar_min": -7.926467890733943e-17,
+      "complementarity_stress_error": 5.2892449616278124e-09,
+      "coaxial_stress_error": 1.5776740411633914e-16,
+      "tangent_relative_asymmetry": 1.6522316752194046e-16
+    },
+    {
+      "id": 7,
+      "stress": [
+        0.025357390914618878,
+        0.021533022076513395,
+        0.00926515261942108,
+        0.014067127427551895
+      ],
+      "yield_function": -7.938837816301447e-10,
+      "original_stress_tolerance": 0.04405399652607371,
+      "polar_min": -1.7349956532497945e-16,
+      "complementarity_stress_error": 5.205774405575126e-10,
+      "coaxial_stress_error": 3.737060767432042e-18,
+      "tangent_relative_asymmetry": 1.6253443145383852e-16
+    },
+    {
+      "id": 8,
+      "stress": [
+        0.046654575971096866,
+        0.03961819141083104,
+        0.017046781123933978,
+        0.025881829275022028
+      ],
+      "yield_function": 9.407007811601531e-09,
+      "original_stress_tolerance": 0.044054004697433695,
+      "polar_min": -3.748497262565878e-17,
+      "complementarity_stress_error": 6.1685050680896044e-09,
+      "coaxial_stress_error": 5.407286381532612e-18,
+      "tangent_relative_asymmetry": 4.063360800816008e-17
+    },
+    {
+      "id": 9,
+      "stress": [
+        0.057303184602993086,
+        0.04866079095088374,
+        0.020937598508362448,
+        0.031789191354619106
+      ],
+      "yield_function": 8.391863301482338e-09,
+      "original_stress_tolerance": 0.04405400878311365,
+      "polar_min": -1.289717360660993e-17,
+      "complementarity_stress_error": 5.5028391969738405e-09,
+      "coaxial_stress_error": 4.448795756111015e-18,
+      "tangent_relative_asymmetry": 4.063360808051027e-17
+    },
+    {
+      "id": 10,
+      "stress": [
+        0.016392129020334763,
+        0.013919888811284427,
+        0.005989402606698693,
+        0.009093606644455576
+      ],
+      "yield_function": 3.383113254817882e-09,
+      "original_stress_tolerance": 0.044054004381772184,
+      "polar_min": -8.12311830755083e-17,
+      "complementarity_stress_error": 2.2184260574995397e-09,
+      "coaxial_stress_error": 3.378670632367387e-18,
+      "tangent_relative_asymmetry": 4.063360833829955e-17
+    },
+    {
+      "id": 11,
+      "stress": [
+        8.172566071505204e-05,
+        6.939919098260728e-05,
+        2.986286032498517e-05,
+        4.533651554083917e-05
+      ],
+      "yield_function": 3.788762799690124e-09,
+      "original_stress_tolerance": 0.04405396138269186,
+      "polar_min": 4.056401594273787e-18,
+      "complementarity_stress_error": 2.4844246954082963e-09,
+      "coaxial_stress_error": 7.341007820594015e-21,
+      "tangent_relative_asymmetry": 4.063360628191885e-17
+    },
+    {
+      "id": 12,
+      "stress": [
+        0.04914275373959107,
+        0.05685139329069634,
+        0.021034741146913057,
+        0.03179824499966344
+      ],
+      "yield_function": 9.687525212576098e-09,
+      "original_stress_tolerance": 0.07121982118358743,
+      "polar_min": -1.2821083269097621e-17,
+      "complementarity_stress_error": 6.3524501668589905e-09,
+      "coaxial_stress_error": 6.713537370302547e-17,
+      "tangent_relative_asymmetry": 1.652220292280644e-16
+    },
+    {
+      "id": 13,
+      "stress": [
+        0.02274903209976253,
+        0.01931805877712157,
+        0.008312109101559445,
+        0.012620123810847872
+      ],
+      "yield_function": 6.757638820048539e-09,
+      "original_stress_tolerance": 0.0814225424766706,
+      "polar_min": -4.194095563311063e-17,
+      "complementarity_stress_error": 4.431220866039831e-09,
+      "coaxial_stress_error": 1.7099710244351291e-18,
+      "tangent_relative_asymmetry": 1.6253449031513132e-16
+    },
+    {
+      "id": 14,
+      "stress": [
+        0.030233221723681536,
+        0.025673492960701483,
+        0.011046699220940082,
+        0.01677201753591362
+      ],
+      "yield_function": -5.15029942305123e-10,
+      "original_stress_tolerance": 0.04182551263737899,
+      "polar_min": -1.0652314800210188e-16,
+      "complementarity_stress_error": 3.3772319964603255e-10,
+      "coaxial_stress_error": 2.0229344363215357e-18,
+      "tangent_relative_asymmetry": 1.2190085254026562e-16
+    },
+    {
+      "id": 15,
+      "stress": [
+        0.33544740660171213,
+        0.3058646165596781,
+        0.12854039279152868,
+        0.1923934745718725
+      ],
+      "yield_function": 2.780985365324895e-07,
+      "original_stress_tolerance": 1.8060876675330961,
+      "polar_min": -3.6435620708743766e-17,
+      "complementarity_stress_error": 1.823589673924491e-07,
+      "coaxial_stress_error": 1.6009452267283605e-17,
+      "tangent_relative_asymmetry": 8.68653007458434e-17
+    },
+    {
+      "id": 16,
+      "stress": [
+        0.4895572612244004,
+        0.4463837036563281,
+        0.18759369550443308,
+        0.280782300804276
+      ],
+      "yield_function": 8.641279136689661e-09,
+      "original_stress_tolerance": 0.9079562215092052,
+      "polar_min": -7.10394924555877e-17,
+      "complementarity_stress_error": 5.666389911432684e-09,
+      "coaxial_stress_error": 2.3206014819676136e-17,
+      "tangent_relative_asymmetry": 1.7373059835938118e-16
+    },
+    {
+      "id": 17,
+      "stress": [
+        0.5666129345336576,
+        0.5166439032944591,
+        0.21712066290806284,
+        0.3249770391994389
+      ],
+      "yield_function": -5.3617738970945794e-08,
+      "original_stress_tolerance": 0.45889049849725966,
+      "polar_min": -6.235183870004885e-17,
+      "complementarity_stress_error": 3.5159032561504554e-08,
+      "coaxial_stress_error": 4.631927038303848e-17,
+      "tangent_relative_asymmetry": 0.0
+    },
+    {
+      "id": 18,
+      "stress": [
+        0.05364853570024885,
+        0.06206350516326486,
+        0.02296332721902975,
+        0.03471360623370856
+      ],
+      "yield_function": 3.5455149233198924e-08,
+      "original_stress_tolerance": 0.23299520628150244,
+      "polar_min": -5.824414601926958e-17,
+      "complementarity_stress_error": 2.324918527442823e-08,
+      "coaxial_stress_error": 8.051753271691432e-17,
+      "tangent_relative_asymmetry": 0.0
+    },
+    {
+      "id": 19,
+      "stress": [
+        0.012678707202627888,
+        0.010766520601269354,
+        0.00463258159554855,
+        0.007033568616407138
+      ],
+      "yield_function": 1.7994668914667056e-09,
+      "original_stress_tolerance": 0.02202698954637435,
+      "polar_min": -1.7074358476653968e-17,
+      "complementarity_stress_error": 1.1799735744860887e-09,
+      "coaxial_stress_error": 2.5379886686468383e-18,
+      "tangent_relative_asymmetry": 1.6253443144799649e-16
+    },
+    {
+      "id": 20,
+      "stress": [
+        0.02332732105507895,
+        0.019809124215234623,
+        0.008523401606488519,
+        0.012940932179844822
+      ],
+      "yield_function": 2.4102591207608715e-09,
+      "original_stress_tolerance": 0.022026993632053845,
+      "polar_min": -7.220636489874267e-17,
+      "complementarity_stress_error": 1.580491472957223e-09,
+      "coaxial_stress_error": 1.3335386948620746e-18,
+      "tangent_relative_asymmetry": 1.625344320267982e-16
+    },
+    {
+      "id": 21,
+      "stress": [
+        0.028651615335774955,
+        0.024330415950643926,
+        0.010468805451357041,
+        0.015894609475253674
+      ],
+      "yield_function": -7.048760117256414e-10,
+      "original_stress_tolerance": 0.022026995674893624,
+      "polar_min": -8.677349403597909e-17,
+      "complementarity_stress_error": 4.6221192370964373e-10,
+      "coaxial_stress_error": 1.9233574506010117e-18,
+      "tangent_relative_asymmetry": 1.219008242371493e-16
+    },
+    {
+      "id": 22,
+      "stress": [
+        0.008196122948822339,
+        0.006959994336087616,
+        0.002994721915122162,
+        0.004546835646578984
+      ],
+      "yield_function": 5.5745632936143874e-11,
+      "original_stress_tolerance": 0.022026993474227242,
+      "polar_min": 2.445408788909121e-17,
+      "complementarity_stress_error": 3.6554367641417935e-11,
+      "coaxial_stress_error": 4.529310058238641e-19,
+      "tangent_relative_asymmetry": 8.126721667367907e-17
+    },
+    {
+      "id": 23,
+      "stress": [
+        4.089734648108492e-05,
+        3.4728740721266825e-05,
+        1.4944442014464247e-05,
+        2.2688101125822868e-05
+      ],
+      "yield_function": 2.7784320499739965e-09,
+      "original_stress_tolerance": 0.022026971974699036,
+      "polar_min": -2.2525451633351023e-17,
+      "complementarity_stress_error": 1.821915375675894e-09,
+      "coaxial_stress_error": 3.452827319479519e-21,
+      "tangent_relative_asymmetry": 8.12672125609163e-17
+    },
+    {
+      "id": 24,
+      "stress": [
+        0.0245702887230619,
+        0.0284244372126141,
+        0.010516903010862045,
+        0.01589841785335011
+      ],
+      "yield_function": 1.4369203778230588e-09,
+      "original_stress_tolerance": 0.035609938792606134,
+      "polar_min": -1.3187355776459158e-16,
+      "complementarity_stress_error": 9.422391094238425e-10,
+      "coaxial_stress_error": 3.551196211178693e-17,
+      "tangent_relative_asymmetry": 8.261101443826708e-17
+    },
+    {
+      "id": 25,
+      "stress": [
+        0.011374556040562428,
+        0.009659063766309256,
+        0.0041560681508299325,
+        0.006310083097559982
+      ],
+      "yield_function": 1.1434757325040623e-09,
+      "original_stress_tolerance": 0.04071130317878796,
+      "polar_min": -6.149919641062007e-17,
+      "complementarity_stress_error": 7.498171560136317e-10,
+      "coaxial_stress_error": 1.3045229701056744e-18,
+      "tangent_relative_asymmetry": 4.0633622581297566e-17
+    },
+    {
+      "id": 26,
+      "stress": [
+        0.015116603594154402,
+        0.01283674008412977,
+        0.0055233475014998795,
+        0.008386003364648786
+      ],
+      "yield_function": 9.4900736574699e-10,
+      "original_stress_tolerance": 0.020912772537301946,
+      "polar_min": 3.97174750706455e-17,
+      "complementarity_stress_error": 6.22297425738884e-10,
+      "coaxial_stress_error": 6.23775416421138e-19,
+      "tangent_relative_asymmetry": 0.0
+    },
+    {
+      "id": 27,
+      "stress": [
+        0.16772802397303133,
+        0.15293625843515687,
+        0.06427180913590419,
+        0.09619926023879088
+      ],
+      "yield_function": 4.8364022370295245e-08,
+      "original_stress_tolerance": 0.9030090679024437,
+      "polar_min": -1.1895613888958647e-16,
+      "complementarity_stress_error": 3.1713986312430946e-08,
+      "coaxial_stress_error": 1.034310495248705e-17,
+      "tangent_relative_asymmetry": 4.343265053788274e-17
+    },
+    {
+      "id": 28,
+      "stress": [
+        0.24478058793569016,
+        0.22319362629194797,
+        0.09379764637238183,
+        0.1403922729223268
+      ],
+      "yield_function": 1.0617365839293846e-07,
+      "original_stress_tolerance": 0.4539607298159987,
+      "polar_min": -2.1882448036688282e-16,
+      "complementarity_stress_error": 6.962179297322047e-08,
+      "coaxial_stress_error": 7.850200817378925e-18,
+      "tangent_relative_asymmetry": 8.68652995081754e-17
+    },
+    {
+      "id": 29,
+      "stress": [
+        0.28330740558537765,
+        0.25832280471787583,
+        0.10856070654123627,
+        0.16248907936824253
+      ],
+      "yield_function": 5.346199927203088e-09,
+      "original_stress_tolerance": 0.22943656077277566,
+      "polar_min": -9.902585183401479e-17,
+      "complementarity_stress_error": 3.5056909027807943e-09,
+      "coaxial_stress_error": 2.6152387467026303e-17,
+      "tangent_relative_asymmetry": 4.343264821167006e-17
+    },
+    {
+      "id": 30,
+      "stress": [
+        0.02682028178615197,
+        0.031027139327724888,
+        0.011479951429939784,
+        0.01735422778801876
+      ],
+      "yield_function": 6.332042345319477e-09,
+      "original_stress_tolerance": 0.1164932859862457,
+      "polar_min": -6.630899396859433e-17,
+      "complementarity_stress_error": 4.152142327305945e-09,
+      "coaxial_stress_error": 3.6221709929072857e-17,
+      "tangent_relative_asymmetry": 4.130579194021588e-17
+    },
+    {
+      "id": 31,
+      "stress": [
+        0.00633935412468121,
+        0.00538326065014074,
+        0.0023162912198958253,
+        0.003516784197472589
+      ],
+      "yield_function": 1.4094781279616608e-09,
+      "original_stress_tolerance": 0.011013503130878557,
+      "polar_min": 8.660696667959273e-18,
+      "complementarity_stress_error": 9.24244260116309e-10,
+      "coaxial_stress_error": 3.613962985185766e-19,
+      "tangent_relative_asymmetry": 1.6253443145728061e-16
+    },
+    {
+      "id": 32,
+      "stress": [
+        0.011663653170302123,
+        0.009904556264363297,
+        0.004261697137057293,
+        0.006470462968081847
+      ],
+      "yield_function": -9.553617289631555e-10,
+      "original_stress_tolerance": 0.011013505173718739,
+      "polar_min": -8.746650104845778e-17,
+      "complementarity_stress_error": 6.26464202355768e-10,
+      "coaxial_stress_error": 6.291979057614382e-19,
+      "tangent_relative_asymmetry": 8.126721601804134e-17
+    },
+    {
+      "id": 33,
+      "stress": [
+        0.014325797556461645,
+        0.012165199409893948,
+        0.005234398982315351,
+        0.00794729950666806
+      ],
+      "yield_function": -4.607897344938161e-10,
+      "original_stress_tolerance": 0.01101350619513884,
+      "polar_min": -2.799089002336026e-17,
+      "complementarity_stress_error": 3.021559948698402e-10,
+      "coaxial_stress_error": 1.1017233765659598e-18,
+      "tangent_relative_asymmetry": 4.063360808137088e-17
+    },
+    {
+      "id": 34,
+      "stress": [
+        0.004097963435037204,
+        0.0034799138908666667,
+        0.0014973251943376242,
+        0.0022733640803380695
+      ],
+      "yield_function": 1.5731433039914422e-10,
+      "original_stress_tolerance": 0.011013505094802086,
+      "polar_min": -4.867879068788671e-17,
+      "complementarity_stress_error": 1.0315652639342488e-10,
+      "coaxial_stress_error": 3.228121330627917e-19,
+      "tangent_relative_asymmetry": 1.6253443335663877e-16
+    },
+    {
+      "id": 35,
+      "stress": [
+        2.0441123325798273e-05,
+        1.7358082732710347e-05,
+        7.469162916839839e-06,
+        1.1339713182678679e-05
+      ],
+      "yield_function": 7.277472215683743e-10,
+      "original_stress_tolerance": 0.011013494345027708,
+      "polar_min": 3.296336869052791e-18,
+      "complementarity_stress_error": 4.772093859881351e-10,
+      "coaxial_stress_error": 1.9047961604847897e-21,
+      "tangent_relative_asymmetry": 8.1267212565559e-17
+    },
+    {
+      "id": 36,
+      "stress": [
+        0.012285548765496944,
+        0.014212686830746148,
+        0.005258625717084483,
+        0.007949469597406278
+      ],
+      "yield_function": 2.8226430724004326e-09,
+      "original_stress_tolerance": 0.017804947128628398,
+      "polar_min": -7.520071239706628e-17,
+      "complementarity_stress_error": 1.8509060952074512e-09,
+      "coaxial_stress_error": 1.744287205242366e-17,
+      "tangent_relative_asymmetry": 4.130550728433106e-17
+    },
+    {
+      "id": 37,
+      "stress": [
+        0.005687259648276041,
+        0.004829516016499893,
+        0.0020780280052035793,
+        0.003155032208724151
+      ],
+      "yield_function": 1.9912068565178243e-09,
+      "original_stress_tolerance": 0.020355626349330087,
+      "polar_min": -1.0120669507924896e-17,
+      "complementarity_stress_error": 1.3057041965890954e-09,
+      "coaxial_stress_error": 7.5603835700476e-19,
+      "tangent_relative_asymmetry": 4.063362257965931e-17
+    },
+    {
+      "id": 38,
+      "stress": [
+        0.007558300979082469,
+        0.006418369438647296,
+        0.002761673230154713,
+        0.004193000883333298
+      ],
+      "yield_function": -1.501104535811537e-11,
+      "original_stress_tolerance": 0.010456373911018706,
+      "polar_min": 3.6538992844327377e-17,
+      "complementarity_stress_error": 9.843269691062164e-12,
+      "coaxial_stress_error": 7.382546824634873e-19,
+      "tangent_relative_asymmetry": 1.6253447005711968e-16
+    },
+    {
+      "id": 39,
+      "stress": [
+        0.08386685896158258,
+        0.07647073171694059,
+        0.03213696763122443,
+        0.04810127985547297
+      ],
+      "yield_function": -3.460928484078085e-08,
+      "original_stress_tolerance": 0.4515176502841293,
+      "polar_min": -1.8254091566329124e-18,
+      "complementarity_stress_error": 2.269452232689322e-08,
+      "coaxial_stress_error": 2.8425830479220994e-18,
+      "tangent_relative_asymmetry": 1.7373060252327988e-16
+    },
+    {
+      "id": 40,
+      "stress": [
+        0.12239187752668199,
+        0.11159825905208626,
+        0.04689942244723405,
+        0.07019704678532435
+      ],
+      "yield_function": 3.7062908506135805e-08,
+      "original_stress_tolerance": 0.2269869218965852,
+      "polar_min": -7.322187790815502e-17,
+      "complementarity_stress_error": 2.4303449466702687e-08,
+      "coaxial_stress_error": 7.004475941088187e-18,
+      "tangent_relative_asymmetry": 4.3432649846402293e-17
+    },
+    {
+      "id": 41,
+      "stress": [
+        0.14165455074434102,
+        0.12916217529942092,
+        0.05428068050994557,
+        0.0812450170124066
+      ],
+      "yield_function": 7.387112588297384e-09,
+      "original_stress_tolerance": 0.11472155770281359,
+      "polar_min": -7.994394601186291e-17,
+      "complementarity_stress_error": 4.843988900833562e-09,
+      "coaxial_stress_error": 1.3755300294159005e-17,
+      "tangent_relative_asymmetry": 4.3432648302758633e-17
+    },
+    {
+      "id": 42,
+      "stress": [
+        0.013408284825068582,
+        0.015511423477825227,
+        0.005739183804096018,
+        0.008675909866724396
+      ],
+      "yield_function": 7.949014732902548e-09,
+      "original_stress_tolerance": 0.05824827069518434,
+      "polar_min": -6.050542727037201e-17,
+      "complementarity_stress_error": 5.212447850281954e-09,
+      "coaxial_stress_error": 1.8434872460327442e-17,
+      "tangent_relative_asymmetry": 8.261158346957567e-17
+    },
+    {
+      "id": 43,
+      "stress": [
+        0.003169678888884006,
+        0.002691631802149233,
+        0.0011581464562875504,
+        0.0017583929501370221
+      ],
+      "yield_function": 1.1000658565497867e-09,
+      "original_stress_tolerance": 0.005506745649023728,
+      "polar_min": 1.4170939606443773e-17,
+      "complementarity_stress_error": 7.213517773279088e-10,
+      "coaxial_stress_error": 3.698852137599397e-19,
+      "tangent_relative_asymmetry": 1.6253443145129624e-16
+    },
+    {
+      "id": 44,
+      "stress": [
+        0.005831828933167273,
+        0.004952279969054316,
+        0.002130849806314194,
+        0.003235232692986756
+      ],
+      "yield_function": 3.614565200968367e-10,
+      "original_stress_tolerance": 0.00550674667044337,
+      "polar_min": -4.5830894455324304e-17,
+      "complementarity_stress_error": 2.3701972195036007e-10,
+      "coaxial_stress_error": 1.5002851324887352e-19,
+      "tangent_relative_asymmetry": 1.6253443203009697e-16
+    },
+    {
+      "id": 45,
+      "stress": [
+        0.007162905459374059,
+        0.006082605266941797,
+        0.0026172022018096388,
+        0.003973653053776616
+      ],
+      "yield_function": 3.6496878522834786e-10,
+      "original_stress_tolerance": 0.005506747181153188,
+      "polar_min": 3.4330836652232394e-18,
+      "complementarity_stress_error": 2.393228374167908e-10,
+      "coaxial_stress_error": 8.854678736180791e-19,
+      "tangent_relative_asymmetry": 1.625344323194972e-16
+    },
+    {
+      "id": 46,
+      "stress": [
+        0.002049053229134293,
+        0.0017400175816747437,
+        0.0007486889443353743,
+        0.001136721172315447
+      ],
+      "yield_function": 5.603271781024627e-10,
+      "original_stress_tolerance": 0.005506746630987854,
+      "polar_min": -5.942936040562468e-17,
+      "complementarity_stress_error": 3.674261899465333e-10,
+      "coaxial_stress_error": 6.90620135477668e-20,
+      "tangent_relative_asymmetry": 4.063360833766534e-17
+    },
+    {
+      "id": 47,
+      "stress": [
+        1.0215741100334432e-05,
+        8.675010268182159e-06,
+        3.7326688526952492e-06,
+        5.667014761456812e-06
+      ],
+      "yield_function": 2.979483875010467e-11,
+      "original_stress_tolerance": 0.005506741256109007,
+      "polar_min": -1.1647410519054338e-16,
+      "complementarity_stress_error": 1.9537521114960468e-11,
+      "coaxial_stress_error": 1.6206558332760312e-21,
+      "tangent_relative_asymmetry": 8.126721256256676e-17
+    },
+    {
+      "id": 48,
+      "stress": [
+        0.006142723828174879,
+        0.007106284853572066,
+        0.002629291001083427,
+        0.00397470262259958
+      ],
+      "yield_function": 9.98862617618279e-10,
+      "original_stress_tolerance": 0.008902483029148674,
+      "polar_min": -2.214958563174291e-17,
+      "complementarity_stress_error": 6.549892630705036e-10,
+      "coaxial_stress_error": 9.057118837643754e-18,
+      "tangent_relative_asymmetry": 3.304440581435044e-16
+    },
+    {
+      "id": 49,
+      "stress": [
+        0.002843633410288841,
+        0.002414761204176249,
+        0.0010390149480961734,
+        0.0015775182321249304
+      ],
+      "yield_function": 1.8978749518130944e-10,
+      "original_stress_tolerance": 0.010177823781994678,
+      "polar_min": -1.5584789281852756e-16,
+      "complementarity_stress_error": 1.2445031986657054e-10,
+      "coaxial_stress_error": 1.5976301520351188e-19,
+      "tangent_relative_asymmetry": 1.2190086774084395e-16
+    },
+    {
+      "id": 50,
+      "stress": [
+        0.003779155189346123,
+        0.0032091887027400124,
+        0.0013808383507910309,
+        0.002096503186407972
+      ],
+      "yield_function": 3.3288211163245984e-11,
+      "original_stress_tolerance": 0.005228192498972219,
+      "polar_min": 8.235401525144484e-17,
+      "complementarity_stress_error": 2.1828248067466153e-11,
+      "coaxial_stress_error": 4.39796974855934e-19,
+      "tangent_relative_asymmetry": 1.2190085254467422e-16
+    },
+    {
+      "id": 51,
+      "stress": [
+        0.04192998408315895,
+        0.03823221987168302,
+        0.016067181596136314,
+        0.02404865805146983
+      ],
+      "yield_function": 2.0804071708402372e-08,
+      "original_stress_tolerance": 0.22576224425445104,
+      "polar_min": -8.149015522827075e-17,
+      "complementarity_stress_error": 1.3641959727163319e-08,
+      "coaxial_stress_error": 6.654910487345528e-18,
+      "tangent_relative_asymmetry": 4.343265033738842e-17
+    },
+    {
+      "id": 52,
+      "stress": [
+        0.06119409139559912,
+        0.055797445919758035,
+        0.023448997852639385,
+        0.03509746186682605
+      ],
+      "yield_function": 7.211812952379049e-09,
+      "original_stress_tolerance": 0.11349517131411786,
+      "polar_min": -5.409636343358932e-17,
+      "complementarity_stress_error": 4.729038787553572e-09,
+      "coaxial_stress_error": 3.1604546351170874e-18,
+      "tangent_relative_asymmetry": 4.343264955461213e-17
+    },
+    {
+      "id": 53,
+      "stress": [
+        0.07082632471144354,
+        0.06458021990485843,
+        0.02713997790509361,
+        0.04062196335689805
+      ],
+      "yield_function": 8.014155034041792e-09,
+      "original_stress_tolerance": 0.05736163484395106,
+      "polar_min": -5.70657084262641e-17,
+      "complementarity_stress_error": 5.255162642150304e-09,
+      "coaxial_stress_error": 7.319288580209618e-18,
+      "tangent_relative_asymmetry": 8.686529602839619e-17
+    },
+    {
+      "id": 54,
+      "stress": [
+        0.006706476425822879,
+        0.007758411890502761,
+        0.0028705913573870414,
+        0.004339468535363267
+      ],
+      "yield_function": 4.796063194159594e-09,
+      "original_stress_tolerance": 0.029124561866735545,
+      "polar_min": -7.022617971322498e-17,
+      "complementarity_stress_error": 3.144946905866632e-09,
+      "coaxial_stress_error": 9.406574129211026e-18,
+      "tangent_relative_asymmetry": 8.261158465097712e-17
+    },
+    {
+      "id": 55,
+      "stress": [
+        0.001584841500060076,
+        0.0013458177674934614,
+        0.0005790736865677273,
+        0.0008791979078068834
+      ],
+      "yield_function": -9.638953372449743e-11,
+      "original_stress_tolerance": 0.0027533758360409467,
+      "polar_min": -1.0839606428652046e-16,
+      "complementarity_stress_error": 6.320599912454961e-11,
+      "coaxial_stress_error": 2.7384138438993963e-19,
+      "tangent_relative_asymmetry": 8.126721572682948e-17
+    },
+    {
+      "id": 56,
+      "stress": [
+        0.002915914426199037,
+        0.002476139896589516,
+        0.0010654250184691592,
+        0.0016176163312593417
+      ],
+      "yield_function": 4.679834410617478e-10,
+      "original_stress_tolerance": 0.002753376346750975,
+      "polar_min": -7.216127340872911e-17,
+      "complementarity_stress_error": 3.0687316174135546e-10,
+      "coaxial_stress_error": 1.274323360195497e-19,
+      "tangent_relative_asymmetry": 8.126721601623043e-17
+    },
+    {
+      "id": 57,
+      "stress": [
+        0.003581452285498776,
+        0.0030413022907561657,
+        0.0013086008552003826,
+        0.0019868264072897546
+      ],
+      "yield_function": -1.767345818304289e-12,
+      "original_stress_tolerance": 0.002753376602105991,
+      "polar_min": -6.468109028943657e-17,
+      "complementarity_stress_error": 1.1589097262130256e-12,
+      "coaxial_stress_error": 5.3908897827129645e-19,
+      "tangent_relative_asymmetry": 8.12672161609309e-17
+    },
+    {
+      "id": 58,
+      "stress": [
+        0.0010244996545793544,
+        0.0008699859352344007,
+        0.00037433452866773793,
+        0.0005683456647602725
+      ],
+      "yield_function": 7.521785549014642e-11,
+      "original_stress_tolerance": 0.002753376327022153,
+      "polar_min": -5.158766346464085e-17,
+      "complementarity_stress_error": 4.9322986802949134e-11,
+      "coaxial_stress_error": 8.436961043952668e-20,
+      "tangent_relative_asymmetry": 1.6253443335301831e-16
+    },
+    {
+      "id": 59,
+      "stress": [
+        5.1086232742310384e-06,
+        4.3380929688023544e-06,
+        1.8667338975768077e-06,
+        2.834072574842139e-06
+      ],
+      "yield_function": 2.897464338596886e-10,
+      "original_stress_tolerance": 0.002753373639579426,
+      "polar_min": 2.931268510362627e-17,
+      "complementarity_stress_error": 1.8999690235268885e-10,
+      "coaxial_stress_error": 6.599214641407552e-22,
+      "tangent_relative_asymmetry": 4.0633606281873935e-17
+    },
+    {
+      "id": 60,
+      "stress": [
+        0.0030714115788367273,
+        0.0035531999235697245,
+        0.0013146668796613283,
+        0.001987383599498571
+      ],
+      "yield_function": 7.281045944114439e-10,
+      "original_stress_tolerance": 0.004451245038876134,
+      "polar_min": -2.6223109569744463e-17,
+      "complementarity_stress_error": 4.774437279140359e-10,
+      "coaxial_stress_error": 3.975159987959405e-18,
+      "tangent_relative_asymmetry": 8.261101459908983e-17
+    },
+    {
+      "id": 61,
+      "stress": [
+        0.0014218164715529657,
+        0.0012073804456431312,
+        0.0005195072870597131,
+        0.0007887589989650223
+      ],
+      "yield_function": -1.2957292877535664e-10,
+      "original_stress_tolerance": 0.005088915793309797,
+      "polar_min": 1.839498922836356e-17,
+      "complementarity_stress_error": 8.496551531741524e-11,
+      "coaxial_stress_error": 9.404774791670741e-20,
+      "tangent_relative_asymmetry": 8.126724515856875e-17
+    },
+    {
+      "id": 62,
+      "stress": [
+        0.0018895724034238728,
+        0.001604589947505158,
+        0.0006904172677127168,
+        0.0010482488776233367
+      ],
+      "yield_function": -7.379407414992434e-12,
+      "original_stress_tolerance": 0.0026140984516933906,
+      "polar_min": -3.286524222998416e-17,
+      "complementarity_stress_error": 4.838935956337722e-12,
+      "coaxial_stress_error": 1.6617295773071491e-19,
+      "tangent_relative_asymmetry": 1.2190085254177205e-16
+    },
+    {
+      "id": 63,
+      "stress": [
+        0.02096571701760982,
+        0.019116771018055343,
+        0.008033868664115373,
+        0.012024748568364885
+      ],
+      "yield_function": 1.0504188248383617e-08,
+      "original_stress_tolerance": 0.11287749756241772,
+      "polar_min": -3.743892153615814e-17,
+      "complementarity_stress_error": 6.8879647723119866e-09,
+      "coaxial_stress_error": 2.944511412829677e-19,
+      "tangent_relative_asymmetry": 1.3029795135175555e-16
+    },
+    {
+      "id": 64,
+      "stress": [
+        0.030597415216244005,
+        0.027899060187982078,
+        0.011724639580156883,
+        0.017548942583744065
+      ],
+      "yield_function": 1.5801645027180289e-09,
+      "original_stress_tolerance": 0.05674577381512074,
+      "polar_min": -1.1146745724224863e-16,
+      "complementarity_stress_error": 1.0361693040310217e-09,
+      "coaxial_stress_error": 1.6852810687779214e-18,
+      "tangent_relative_asymmetry": 8.686529933418927e-17
+    },
+    {
+      "id": 65,
+      "stress": [
+        0.03541334190580216,
+        0.03229027409192695,
+        0.013570056311882255,
+        0.020311085157118214
+      ],
+      "yield_function": 9.214590201978012e-10,
+      "original_stress_tolerance": 0.028679911941472243,
+      "polar_min": -6.670539790182777e-17,
+      "complementarity_stress_error": 6.042330134742995e-10,
+      "coaxial_stress_error": 5.512209847525236e-18,
+      "tangent_relative_asymmetry": 0.0
+    },
+    {
+      "id": 66,
+      "stress": [
+        0.003352755272922989,
+        0.003878646819346701,
+        0.0014350877205551499,
+        0.0021694208094231726
+      ],
+      "yield_function": 4.7516345025311324e-11,
+      "original_stress_tolerance": 0.014561831246719672,
+      "polar_min": -7.656878608025101e-17,
+      "complementarity_stress_error": 3.11581346311068e-11,
+      "coaxial_stress_error": 4.646558925224574e-18,
+      "tangent_relative_asymmetry": 8.261158422091188e-17
+    },
+    {
+      "id": 67,
+      "stress": [
+        0.0007924216721438406,
+        0.000672909629641326,
+        0.0002895372701584084,
+        0.00043959936115811615
+      ],
+      "yield_function": 1.504899071027091e-10,
+      "original_stress_tolerance": 0.0013766892701751014,
+      "polar_min": -6.25184482838314e-17,
+      "complementarity_stress_error": 9.868151202813926e-11,
+      "coaxial_stress_error": 7.12089842574584e-20,
+      "tangent_relative_asymmetry": 8.126721572500188e-17
+    },
+    {
+      "id": 68,
+      "stress": [
+        0.0014579571623156498,
+        0.0012380699396403946,
+        0.000532712407086242,
+        0.0008088081477808373
+      ],
+      "yield_function": 4.938038671541134e-11,
+      "original_stress_tolerance": 0.001376689525530142,
+      "polar_min": -4.9209232364418925e-17,
+      "complementarity_stress_error": 3.2380452304721096e-11,
+      "coaxial_stress_error": 2.2765665249895327e-20,
+      "tangent_relative_asymmetry": 8.126721601440348e-17
+    },
+    {
+      "id": 69,
+      "stress": [
+        0.0017907271307657784,
+        0.0015206519637442908,
+        0.0006543008385035674,
+        0.0009934136407707683
+      ],
+      "yield_function": 1.0935457270613846e-10,
+      "original_stress_tolerance": 0.0013766896532076622,
+      "polar_min": 1.744406962615281e-17,
+      "complementarity_stress_error": 7.170762956693527e-11,
+      "coaxial_stress_error": 1.8645534456710582e-19,
+      "tangent_relative_asymmetry": 8.126721615910421e-17
+    },
+    {
+      "id": 70,
+      "stress": [
+        0.0005122374121856392,
+        0.0004349824310517842,
+        0.00018716271324044427,
+        0.000284166040017908
+      ],
+      "yield_function": 4.86406206111345e-12,
+      "original_stress_tolerance": 0.0013766895156653166,
+      "polar_min": -6.779592685448793e-17,
+      "complementarity_stress_error": 3.1895362271890446e-12,
+      "coaxial_stress_error": 1.9717980509047263e-20,
+      "tangent_relative_asymmetry": 1.6253443334935827e-16
+    },
+    {
+      "id": 71,
+      "stress": [
+        2.554572046055777e-06,
+        2.1692572860869932e-06,
+        9.334871302153088e-07,
+        1.417142698301177e-06
+      ],
+      "yield_function": 2.001627236615071e-10,
+      "original_stress_tolerance": 0.0013766881719429018,
+      "polar_min": -5.399909792681471e-18,
+      "complementarity_stress_error": 1.3125372055688088e-10,
+      "coaxial_stress_error": 4.284419984232703e-22,
+      "tangent_relative_asymmetry": 1.6253442512383954e-16
+    },
+    {
+      "id": 72,
+      "stress": [
+        0.0015356660493598745,
+        0.001776553927890078,
+        0.0006573162597496117,
+        0.000993666020974615
+      ],
+      "yield_function": 4.3021507146676075e-11,
+      "original_stress_tolerance": 0.0022256228024531426,
+      "polar_min": -9.370010718560754e-17,
+      "complementarity_stress_error": 2.8210711635352235e-11,
+      "coaxial_stress_error": 2.3459204410882716e-18,
+      "tangent_relative_asymmetry": 1.2391652175158378e-16
+    },
+    {
+      "id": 73,
+      "stress": [
+        0.0007109065217683887,
+        0.0006036887468782457,
+        0.0002597530668390313,
+        0.00039437863568991816
+      ],
+      "yield_function": 4.470226554371959e-11,
+      "original_stress_tolerance": 0.00254445815836466,
+      "polar_min": -5.0854694069812977e-17,
+      "complementarity_stress_error": 2.931284389445815e-11,
+      "coaxial_stress_error": 8.38653541488856e-20,
+      "tangent_relative_asymmetry": 1.219008677419992e-16
+    },
+    {
+      "id": 74,
+      "stress": [
+        0.00094478541554662,
+        0.0008022942933656825,
+        0.0003452083776694058,
+        0.0005241238475264254
+      ],
+      "yield_function": 6.490262244741168e-11,
+      "original_stress_tolerance": 0.0013070496058647017,
+      "polar_min": -4.6481424630017593e-17,
+      "complementarity_stress_error": 4.255892670421338e-11,
+      "coaxial_stress_error": 1.318626793273737e-19,
+      "tangent_relative_asymmetry": 4.063361751526601e-17
+    },
+    {
+      "id": 75,
+      "stress": [
+        0.010483242172049321,
+        0.009558735748961489,
+        0.004017079774227178,
+        0.00601259408176702
+      ],
+      "yield_function": 1.911731268081085e-09,
+      "original_stress_tolerance": 0.05643969607985227,
+      "polar_min": 2.703260647878261e-17,
+      "complementarity_stress_error": 1.2535892630196328e-09,
+      "coaxial_stress_error": 6.884782835006909e-19,
+      "tangent_relative_asymmetry": 8.686530130449981e-17
+    },
+    {
+      "id": 76,
+      "stress": [
+        0.01529893816163798,
+        0.013949740299527433,
+        0.0058624085154611386,
+        0.008774603892561572
+      ],
+      "yield_function": 1.5521681804436804e-09,
+      "original_stress_tolerance": 0.028373360793007302,
+      "polar_min": 4.3131031188861074e-19,
+      "complementarity_stress_error": 1.01781113610018e-09,
+      "coaxial_stress_error": 2.0404133321559132e-18,
+      "tangent_relative_asymmetry": 4.343264986779454e-17
+    },
+    {
+      "id": 77,
+      "stress": [
+        0.01770678793602612,
+        0.016145243468551923,
+        0.006785074399401722,
+        0.010155609879802796
+      ],
+      "yield_function": 3.401738021477363e-09,
+      "original_stress_tolerance": 0.014340193149584835,
+      "polar_min": -8.749347462240764e-17,
+      "complementarity_stress_error": 2.2306389711437884e-09,
+      "coaxial_stress_error": 8.0751316779327405e-19,
+      "tangent_relative_asymmetry": 4.3432648324076736e-17
+    },
+    {
+      "id": 78,
+      "stress": [
+        0.0016760395599286328,
+        0.0019389324784773619,
+        0.0007173995742695181,
+        0.0010844913765595265
+      ],
+      "yield_function": 8.144975614104988e-10,
+      "original_stress_tolerance": 0.0072810337345679795,
+      "polar_min": -7.326368175470506e-17,
+      "complementarity_stress_error": 5.3409462774121e-10,
+      "coaxial_stress_error": 2.5440063481582033e-18,
+      "tangent_relative_asymmetry": 1.652231668496691e-16
+    },
+    {
+      "id": 79,
+      "stress": [
+        0.0003962105834196939,
+        0.0003364546039208038,
+        0.0001447685339585731,
+        0.00021979954733808427
+      ],
+      "yield_function": 5.5787555998387806e-11,
+      "original_stress_tolerance": 0.000688345074259667,
+      "polar_min": -1.0980024433016159e-16,
+      "complementarity_stress_error": 3.6581857810893204e-11,
+      "coaxial_stress_error": 8.255648039108784e-22,
+      "tangent_relative_asymmetry": 4.0633607863769264e-17
+    },
+    {
+      "id": 80,
+      "stress": [
+        0.0007289787579177624,
+        0.0006190351244904765,
+        0.00026635625711636225,
+        0.00040440416749731867
+      ],
+      "yield_function": 3.540042608010663e-13,
+      "original_stress_tolerance": 0.0006883452019371938,
+      "polar_min": -2.5528281657163438e-17,
+      "complementarity_stress_error": 2.3213322412175137e-13,
+      "coaxial_stress_error": 7.402234791026577e-20,
+      "tangent_relative_asymmetry": 8.126721601693979e-17
+    },
+    {
+      "id": 81,
+      "stress": [
+        0.00089536311061433,
+        0.0007603255938462037,
+        0.00032715025762756084,
+        0.0004967065966638984
+      ],
+      "yield_function": 6.468797047499975e-11,
+      "original_stress_tolerance": 0.0006883452657759569,
+      "polar_min": -2.982858304510972e-17,
+      "complementarity_stress_error": 4.241817171334032e-11,
+      "coaxial_stress_error": 6.937927060145616e-20,
+      "tangent_relative_asymmetry": 1.625344323232808e-16
+    },
+    {
+      "id": 82,
+      "stress": [
+        0.0002561208973708264,
+        0.00021749307572725953,
+        9.358215872724134e-05,
+        0.00014208417142924645
+      ],
+      "yield_function": 5.633691511344394e-12,
+      "original_stress_tolerance": 0.0006883451970048323,
+      "polar_min": 1.9253782177944277e-17,
+      "complementarity_stress_error": 3.694209176530223e-12,
+      "coaxial_stress_error": 3.7023488398261197e-20,
+      "tangent_relative_asymmetry": 1.6253443335443304e-16
+    },
+    {
+      "id": 83,
+      "stress": [
+        1.2771743036003828e-06,
+        1.0845404237387653e-06,
+        4.66686632372046e-07,
+        7.085346567237139e-07
+      ],
+      "yield_function": 6.449378486481331e-11,
+      "original_stress_tolerance": 0.0006883445251438081,
+      "polar_min": -1.2521228634741143e-16,
+      "complementarity_stress_error": 4.2290837482147936e-11,
+      "coaxial_stress_error": 1.410076990769765e-22,
+      "tangent_relative_asymmetry": 8.12672125644572e-17
+    },
+    {
+      "id": 84,
+      "stress": [
+        0.0007678349759101242,
+        0.000888279238905805,
+        0.00032865901317689737,
+        0.0004968343016287236
+      ],
+      "yield_function": 1.1221383945745483e-10,
+      "original_stress_tolerance": 0.0011128108616359766,
+      "polar_min": -3.0038344780044076e-17,
+      "complementarity_stress_error": 7.358255153860167e-11,
+      "coaxial_stress_error": 1.1290949720884512e-18,
+      "tangent_relative_asymmetry": 1.2391652174817376e-16
+    },
+    {
+      "id": 85,
+      "stress": [
+        0.0003554527480439594,
+        0.00030184390957530683,
+        0.00012987641477683868,
+        0.00019718898991527567
+      ],
+      "yield_function": 1.74175687490518e-10,
+      "original_stress_tolerance": 0.0012722284066677778,
+      "polar_min": -9.403467816867838e-17,
+      "complementarity_stress_error": 1.1421310920799388e-10,
+      "coaxial_stress_error": 2.1493470977639048e-20,
+      "tangent_relative_asymmetry": 1.2190086774348232e-16
+    },
+    {
+      "id": 86,
+      "stress": [
+        0.0004723935315987963,
+        0.00040114784997445445,
+        0.00017260448086225486,
+        0.00026206242263526747
+      ],
+      "yield_function": 1.2604462612531009e-11,
+      "original_stress_tolerance": 0.000653524716694635,
+      "polar_min": -7.114111023584458e-18,
+      "complementarity_stress_error": 8.26518831134145e-12,
+      "coaxial_stress_error": 2.304437484244529e-20,
+      "tangent_relative_asymmetry": 4.0633617515751324e-17
+    },
+    {
+      "id": 87,
+      "stress": [
+        0.005241544767276108,
+        0.00477929809705947,
+        0.0020085114223899747,
+        0.0030062541427469114
+      ],
+      "yield_function": 2.603376643602051e-09,
+      "original_stress_tolerance": 0.028219427373070937,
+      "polar_min": -6.766377174256064e-17,
+      "complementarity_stress_error": 1.7071254041956252e-09,
+      "coaxial_stress_error": 3.5239298873839004e-19,
+      "tangent_relative_asymmetry": 8.686530114657811e-17
+    },
+    {
+      "id": 88,
+      "stress": [
+        0.007649428684411662,
+        0.006974833236204614,
+        0.0029311890634941386,
+        0.004387278194826649
+      ],
+      "yield_function": 1.3841651175933167e-09,
+      "original_stress_tolerance": 0.014186470247681018,
+      "polar_min": -7.671204170033615e-17,
+      "complementarity_stress_error": 9.07645631082944e-10,
+      "coaxial_stress_error": 7.148590118894169e-19,
+      "tangent_relative_asymmetry": 4.3432649789267754e-17
+    },
+    {
+      "id": 89,
+      "stress": [
+        0.008853369350332188,
+        0.008072599486686061,
+        0.003392526831701095,
+        0.0050777906010353036
+      ],
+      "yield_function": -2.5944275807571193e-10,
+      "original_stress_tolerance": 0.0071699916849860485,
+      "polar_min": -3.640822162020383e-17,
+      "complementarity_stress_error": 1.7012571936381583e-10,
+      "coaxial_stress_error": 3.600012254953687e-19,
+      "tangent_relative_asymmetry": 8.686529649280879e-17
+    },
+    {
+      "id": 90,
+      "stress": [
+        0.0008380950758828689,
+        0.0009695533644713237,
+        0.00035873207810297174,
+        0.0005422944844895028
+      ],
+      "yield_function": 5.247655585896224e-10,
+      "original_stress_tolerance": 0.00364046491942181,
+      "polar_min": -7.504677950505653e-17,
+      "complementarity_stress_error": 3.4410718785414404e-10,
+      "coaxial_stress_error": 1.2691895917241769e-18,
+      "tangent_relative_asymmetry": 8.261158373762361e-17
+    },
+    {
+      "id": 91,
+      "stress": [
+        0.00019810479293206812,
+        0.0001682268753941571,
+        7.238409204094262e-05,
+        0.00010989949316098091
+      ],
+      "yield_function": 4.4030138069599614e-11,
+      "original_stress_tolerance": 0.0003441727440305717,
+      "polar_min": -2.0500370890101476e-17,
+      "complementarity_stress_error": 2.88721063334862e-11,
+      "coaxial_stress_error": 2.248486806397486e-20,
+      "tangent_relative_asymmetry": 4.063360786423924e-17
+    },
+    {
+      "id": 92,
+      "stress": [
+        0.0003644892429291599,
+        0.00030951744093891807,
+        0.00013317809289899787,
+        0.00020220199781562087
+      ],
+      "yield_function": 3.119283417717458e-11,
+      "original_stress_tolerance": 0.0003441728078693168,
+      "polar_min": -1.0769082201929583e-16,
+      "complementarity_stress_error": 2.0454235826471118e-11,
+      "coaxial_stress_error": 2.487411033860959e-20,
+      "tangent_relative_asymmetry": 0.0
+    },
+    {
+      "id": 93,
+      "stress": [
+        0.0004476814248425881,
+        0.00038016268865864234,
+        0.00016357507504346477,
+        0.0002483532354347062
+      ],
+      "yield_function": 1.8865811799058385e-11,
+      "original_stress_tolerance": 0.0003441728397886895,
+      "polar_min": -9.099583070561032e-17,
+      "complementarity_stress_error": 1.2370974745491254e-11,
+      "coaxial_stress_error": 3.412673311299558e-20,
+      "tangent_relative_asymmetry": 1.625344323251586e-16
+    },
+    {
+      "id": 94,
+      "stress": [
+        0.00012806359606701311,
+        0.00010874920536138569,
+        4.679224196376623e-05,
+        7.104383599454422e-05
+      ],
+      "yield_function": 3.064832102570112e-11,
+      "original_stress_tolerance": 0.000344172805403266,
+      "polar_min": -4.099823138116386e-17,
+      "complementarity_stress_error": 2.0097179395889705e-11,
+      "coaxial_stress_error": 8.205865114605581e-21,
+      "tangent_relative_asymmetry": 1.6253443335631868e-16
+    },
+    {
+      "id": 95,
+      "stress": [
+        6.386162061903642e-07,
+        5.422969699449701e-07,
+        2.3334887939700208e-07,
+        3.5428406874871143e-07
+      ],
+      "yield_function": 2.108681473371976e-11,
+      "original_stress_tolerance": 0.0003441724694730706,
+      "polar_min": -1.305747247299418e-16,
+      "complementarity_stress_error": 1.3827364245914267e-11,
+      "coaxial_stress_error": 4.779252440236298e-23,
+      "tangent_relative_asymmetry": 1.6253442513079454e-16
+    },
+    {
+      "id": 96,
+      "stress": [
+        0.000383920660082479,
+        0.0004441432842411858,
+        0.000164330851478652,
+        0.0002484192077076841
+      ],
+      "yield_function": 3.185675009377553e-11,
+      "original_stress_tolerance": 0.000556405950917675,
+      "polar_min": -7.212779721032081e-17,
+      "complementarity_stress_error": 2.0889588785793063e-11,
+      "coaxial_stress_error": 5.098744507062142e-19,
+      "tangent_relative_asymmetry": 1.6522202907080025e-16
+    },
+    {
+      "id": 97,
+      "stress": [
+        0.00017772745815454038,
+        0.00015092286670219813,
+        6.493862460329165e-05,
+        9.859512869070386e-05
+      ],
+      "yield_function": 1.3367569106758487e-10,
+      "original_stress_tolerance": 0.0006361147256052672,
+      "polar_min": -2.6051370630259643e-17,
+      "complementarity_stress_error": 8.765584062315361e-11,
+      "coaxial_stress_error": 6.287381337535593e-21,
+      "tangent_relative_asymmetry": 1.625344903202275e-16
+    },
+    {
+      "id": 98,
+      "stress": [
+        0.00023619680829220307,
+        0.00020057396495079736,
+        8.630224654272486e-05,
+        0.00013103122149971114
+      ],
+      "yield_function": -1.4487764612124143e-11,
+      "original_stress_tolerance": 0.0003267628695341861,
+      "polar_min": -1.2675117490809652e-16,
+      "complementarity_stress_error": 9.500135500773135e-12,
+      "coaxial_stress_error": 2.582901613444961e-20,
+      "tangent_relative_asymmetry": 4.0633617514668846e-17
+    },
+    {
+      "id": 99,
+      "stress": [
+        0.0026207273180734007,
+        0.002389608126685195,
+        0.0010042376945370202,
+        0.0015031004372758616
+      ],
+      "yield_function": -2.7216609391547686e-10,
+      "original_stress_tolerance": 0.014109959030965432,
+      "polar_min": -1.0998720082134986e-16,
+      "complementarity_stress_error": 1.7846885628888525e-10,
+      "coaxial_stress_error": 2.6381071567247605e-19,
+      "tangent_relative_asymmetry": 4.343265052906242e-17
+    },
+    {
+      "id": 100,
+      "stress": [
+        0.003824697970511475,
+        0.0034874017144143794,
+        0.0014655881360303767,
+        0.0021936301804998948
+      ],
+      "yield_function": 4.366741655770223e-10,
+      "original_stress_tolerance": 0.007093358047359203,
+      "polar_min": -9.095405551142209e-17,
+      "complementarity_stress_error": 2.863425706437968e-10,
+      "coaxial_stress_error": 2.1413878698534318e-19,
+      "tangent_relative_asymmetry": 8.68652994904653e-17
+    },
+    {
+      "id": 101,
+      "stress": [
+        0.004426678690722385,
+        0.004036294185734978,
+        0.0016962615416143102,
+        0.002538891977565072
+      ],
+      "yield_function": 7.549397201128683e-10,
+      "original_stress_tolerance": 0.003585057555556097,
+      "polar_min": 7.449657648504271e-18,
+      "complementarity_stress_error": 4.950404605750584e-10,
+      "coaxial_stress_error": 4.365667150797465e-19,
+      "tangent_relative_asymmetry": 4.3432648202745905e-17
+    },
+    {
+      "id": 102,
+      "stress": [
+        0.00041906330262669796,
+        0.00048479489597536105,
+        0.0001793727247975171,
+        0.0002711574823592855
+      ],
+      "yield_function": 1.4560672806362973e-10,
+      "original_stress_tolerance": 0.0018202633891799011,
+      "polar_min": -7.385872716712115e-17,
+      "complementarity_stress_error": 9.547944017889254e-11,
+      "coaxial_stress_error": 6.799535451603427e-19,
+      "tangent_relative_asymmetry": 4.130579194748091e-17
+    },
+    {
+      "id": 103,
+      "stress": [
+        9.905243940302803e-05,
+        8.411347944001431e-05,
+        3.619204890684799e-05,
+        5.494977489206576e-05
+      ],
+      "yield_function": -6.259332746669406e-12,
+      "original_stress_tolerance": 0.00017208687765990252,
+      "polar_min": -9.471063869602706e-17,
+      "complementarity_stress_error": 4.104464070569363e-12,
+      "coaxial_stress_error": 2.71545538185859e-20,
+      "tangent_relative_asymmetry": 4.063360786319613e-17
+    },
+    {
+      "id": 104,
+      "stress": [
+        0.00018224466309247492,
+        0.00015475875554504107,
+        6.65890623117223e-05,
+        0.00010110103356453237
+      ],
+      "yield_function": 1.7039688995738878e-11,
+      "original_stress_tolerance": 0.00017208690957927383,
+      "polar_min": -1.5063114158597158e-16,
+      "complementarity_stress_error": 1.1173521962018464e-11,
+      "coaxial_stress_error": 1.984224728504668e-20,
+      "tangent_relative_asymmetry": 4.0633608007896505e-17
+    },
+    {
+      "id": 105,
+      "stress": [
+        0.00022384075479184816,
+        0.00019008138179890156,
+        8.178754938062298e-05,
+        0.00012417663876362894
+      ],
+      "yield_function": 1.4353166550261365e-12,
+      "original_stress_tolerance": 0.00017208692553895963,
+      "polar_min": -5.726474607762668e-17,
+      "complementarity_stress_error": 9.41187547941352e-13,
+      "coaxial_stress_error": 5.342273220641692e-21,
+      "tangent_relative_asymmetry": 1.6253443232098677e-16
+    },
+    {
+      "id": 106,
+      "stress": [
+        6.403135598297217e-05,
+        5.437423161587439e-05,
+        2.3395949003327953e-05,
+        3.552168425002833e-05
+      ],
+      "yield_function": -7.779910796265523e-12,
+      "original_stress_tolerance": 0.0001720869083462435,
+      "polar_min": -1.3487460904052647e-16,
+      "complementarity_stress_error": 5.1015604512601044e-12,
+      "coaxial_stress_error": 4.633790254872678e-21,
+      "tangent_relative_asymmetry": 1.2190082501410907e-16
+    },
+    {
+      "id": 107,
+      "stress": [
+        3.1943901657395554e-07,
+        2.712583467267962e-07,
+        1.1672544087447177e-07,
+        1.7720990541647552e-07
+      ],
+      "yield_function": 1.7539829533129947e-11,
+      "original_stress_tolerance": 0.00017208674038114092,
+      "polar_min": 2.2486771181870535e-17,
+      "complementarity_stress_error": 1.1501481604742687e-11,
+      "coaxial_stress_error": 7.107296803350688e-24,
+      "tangent_relative_asymmetry": 1.6253442512662134e-16
+    },
+    {
+      "id": 108,
+      "stress": [
+        7.916117428626404e-10,
+        3.410939432493229e-10,
+        1.5828619163905884e-10,
+        3.398117050544669e-10
+      ],
+      "yield_function": 1.4347557326163428e-18,
+      "original_stress_tolerance": 1.0389518708492362e-09,
+      "polar_min": -7.719710692760916e-23,
+      "complementarity_stress_error": 2.135085456876799e-24,
+      "coaxial_stress_error": 4.9021071111203703e-26,
+      "tangent_relative_asymmetry": 1.100247594890154e-16
+    },
+    {
+      "id": 109,
+      "stress": [
+        0.018871115243609238,
+        0.01592800262192279,
+        0.00698774227666242,
+        0.01043973554897093
+      ],
+      "yield_function": -1.5850842791098607e-09,
+      "original_stress_tolerance": 0.01603429927938486,
+      "polar_min": -5.107581902637268e-17,
+      "complementarity_stress_error": 1.0368939044317638e-09,
+      "coaxial_stress_error": 9.65507005017543e-19,
+      "tangent_relative_asymmetry": 8.162266176733921e-17
+    },
+    {
+      "id": 110,
+      "stress": [
+        0.18702399741076334,
+        0.2109204387904512,
+        0.08078201382954749,
+        0.11938333191210404
+      ],
+      "yield_function": -7.062515294808946e-10,
+      "original_stress_tolerance": 0.28495183677733005,
+      "polar_min": -3.608071624018936e-17,
+      "complementarity_stress_error": 4.619993593537098e-10,
+      "coaxial_stress_error": 2.8893589458196295e-16,
+      "tangent_relative_asymmetry": 1.708861879163162e-16
+    },
+    {
+      "id": 111,
+      "stress": [
+        0.028392087473006682,
+        0.023964233585362163,
+        0.010513261863322758,
+        0.015706882419181056
+      ],
+      "yield_function": -4.628446114568474e-08,
+      "original_stress_tolerance": 0.28753293700782956,
+      "polar_min": 2.1857910518257643e-17,
+      "complementarity_stress_error": 3.027730226464392e-08,
+      "coaxial_stress_error": 2.4085632030907756e-18,
+      "tangent_relative_asymmetry": 1.6324612084241406e-16
+    },
+    {
+      "id": 112,
+      "stress": [
+        0.03015106098177551,
+        0.025448876511408862,
+        0.011164603757494567,
+        0.016679978696629405
+      ],
+      "yield_function": -1.3715343728792906e-08,
+      "original_stress_tolerance": 0.14810432924210423,
+      "polar_min": -9.11487168332149e-17,
+      "complementarity_stress_error": 8.971987514468319e-09,
+      "coaxial_stress_error": 1.2708789211361817e-18,
+      "tangent_relative_asymmetry": 2.448691350126668e-16
+    },
+    {
+      "id": 113,
+      "stress": [
+        0.031035769607464136,
+        0.026195599063036028,
+        0.011492203519484689,
+        0.01716940850383253
+      ],
+      "yield_function": -2.848462892640624e-09,
+      "original_stress_tolerance": 0.07839002535924157,
+      "polar_min": -6.827200409010298e-17,
+      "complementarity_stress_error": 1.8633418139028378e-09,
+      "coaxial_stress_error": 7.212619865736454e-19,
+      "tangent_relative_asymmetry": 2.0405754182412087e-16
+    },
+    {
+      "id": 114,
+      "stress": [
+        0.0052698688443178114,
+        0.004447979382502725,
+        0.0019513653839644033,
+        0.00291535441169799
+      ],
+      "yield_function": -2.793943722212422e-11,
+      "original_stress_tolerance": 0.008675703641989246,
+      "polar_min": 3.679685376595215e-17,
+      "complementarity_stress_error": 1.8276776758600626e-11,
+      "coaxial_stress_error": 5.144553571665858e-19,
+      "tangent_relative_asymmetry": 1.632450533943898e-16
+    },
+    {
+      "id": 115,
+      "stress": [
+        0.025627872012182567,
+        0.02163115964817748,
+        0.009489671620215195,
+        0.014177708137140144
+      ],
+      "yield_function": -1.3858542131928164e-07,
+      "original_stress_tolerance": 0.42503574666320004,
+      "polar_min": 1.8702710591104317e-17,
+      "complementarity_stress_error": 9.065661750279413e-08,
+      "coaxial_stress_error": 4.046419695795964e-18,
+      "tangent_relative_asymmetry": 1.63246350416536e-16
+    },
+    {
+      "id": 116,
+      "stress": [
+        0.02539322853703074,
+        0.021433079219160715,
+        0.00940284752056869,
+        0.014047887099877698
+      ],
+      "yield_function": 1.2845207675304948e-09,
+      "original_stress_tolerance": 0.21685573184049,
+      "polar_min": -3.8680865867504993e-17,
+      "complementarity_stress_error": 8.402782012386595e-10,
+      "coaxial_stress_error": 2.8669494241540776e-18,
+      "tangent_relative_asymmetry": 1.6324632469221e-16
+    },
+    {
+      "id": 117,
+      "stress": [
+        0.025280816955396607,
+        0.02133819282174934,
+        0.009361217688720268,
+        0.013985702480567852
+      ],
+      "yield_function": -4.963593057405458e-09,
+      "original_stress_tolerance": 0.1127657244291358,
+      "polar_min": -5.736839100374663e-17,
+      "complementarity_stress_error": 3.246968928106356e-09,
+      "coaxial_stress_error": 3.9727577808318955e-18,
+      "tangent_relative_asymmetry": 1.6324627621225561e-16
+    },
+    {
+      "id": 118,
+      "stress": [
+        0.025233994610659113,
+        0.02129866153430238,
+        0.009343872900470087,
+        0.013959790954686468
+      ],
+      "yield_function": -1.1794938283016254e-08,
+      "original_stress_tolerance": 0.060720720723458604,
+      "polar_min": -7.70488667903315e-17,
+      "complementarity_stress_error": 7.715740930442728e-09,
+      "coaxial_stress_error": 1.0161898827373806e-18,
+      "tangent_relative_asymmetry": 1.6324618964255345e-16
+    },
+    {
+      "id": 119,
+      "stress": [
+        0.005667718256734718,
+        0.004783780448196622,
+        0.002098683336699843,
+        0.0031354489960904175
+      ],
+      "yield_function": -1.4349492514359463e-09,
+      "original_stress_tolerance": 0.008675700537286252,
+      "polar_min": -6.147183595468122e-17,
+      "complementarity_stress_error": 9.38682035065779e-10,
+      "coaxial_stress_error": 4.928186888364646e-19,
+      "tangent_relative_asymmetry": 8.162252723971782e-17
+    },
+    {
+      "id": 120,
+      "stress": [
+        0.32903776033092474,
+        0.37107277220231993,
+        0.14212164840718153,
+        0.210033148250659
+      ],
+      "yield_function": -4.165958378266055e-08,
+      "original_stress_tolerance": 0.321906127582992,
+      "polar_min": 2.448611792232538e-19,
+      "complementarity_stress_error": 2.7251906534634115e-08,
+      "coaxial_stress_error": 4.437923818300187e-16,
+      "tangent_relative_asymmetry": 1.708891375427834e-16
+    },
+    {
+      "id": 121,
+      "stress": [
+        0.030438822166606937,
+        0.02569190126178893,
+        0.01127120166129643,
+        0.01683919058268657
+      ],
+      "yield_function": -1.6448377434391537e-08,
+      "original_stress_tolerance": 0.324205076431482,
+      "polar_min": -6.028846030594143e-17,
+      "complementarity_stress_error": 1.0759820524934313e-08,
+      "coaxial_stress_error": 1.6118554746081198e-18,
+      "tangent_relative_asymmetry": 2.0405863505448914e-16
+    },
+    {
+      "id": 122,
+      "stress": [
+        0.02278318230463741,
+        0.019230148195957336,
+        0.008436391843677142,
+        0.012603997773112496
+      ],
+      "yield_function": -8.797189834236496e-09,
+      "original_stress_tolerance": 0.16644039260450796,
+      "polar_min": -7.094171005870357e-17,
+      "complementarity_stress_error": 5.754742929333641e-09,
+      "coaxial_stress_error": 1.9473922023386446e-18,
+      "tangent_relative_asymmetry": 2.448702897964511e-16
+    },
+    {
+      "id": 123,
+      "stress": [
+        0.01896952805904389,
+        0.01601122231264357,
+        0.007024231795000901,
+        0.010494218386156717
+      ],
+      "yield_function": -2.428608638846419e-09,
+      "original_stress_tolerance": 0.0875580506910208,
+      "polar_min": -1.137228763044818e-16,
+      "complementarity_stress_error": 1.5886912322178171e-09,
+      "coaxial_stress_error": 1.2117928892249704e-18,
+      "tangent_relative_asymmetry": 1.632467706665596e-16
+    },
+    {
+      "id": 124,
+      "stress": [
+        0.006537935190765893,
+        0.005518277692350863,
+        0.002420914443773208,
+        0.0036168638084745908
+      ],
+      "yield_function": 5.52507212724096e-10,
+      "original_stress_tolerance": 0.008675696768602083,
+      "polar_min": -5.515393931549726e-17,
+      "complementarity_stress_error": 3.614264360137254e-10,
+      "coaxial_stress_error": 1.1604429331303043e-18,
+      "tangent_relative_asymmetry": 1.63245049996684e-16
+    },
+    {
+      "id": 125,
+      "stress": [
+        0.011021303666114878,
+        0.009302419938078,
+        0.004081048060899101,
+        0.006097116466207808
+      ],
+      "yield_function": -1.1409408105789165e-09,
+      "original_stress_tolerance": 0.008675702773067952,
+      "polar_min": -1.3450330580714093e-18,
+      "complementarity_stress_error": 7.463543689265069e-10,
+      "coaxial_stress_error": 5.0123219934096595e-19,
+      "tangent_relative_asymmetry": 1.224337910439587e-16
+    },
+    {
+      "id": 126,
+      "stress": [
+        0.3546379884112227,
+        0.39994375420589695,
+        0.1531792518433114,
+        0.22637450150068616
+      ],
+      "yield_function": 1.3336820925413662e-08,
+      "original_stress_tolerance": 0.37015499794249085,
+      "polar_min": 1.4496429595023174e-17,
+      "complementarity_stress_error": 8.72437422273875e-09,
+      "coaxial_stress_error": 5.282882120757179e-16,
+      "tangent_relative_asymmetry": 1.281667683232099e-16
+    },
+    {
+      "id": 127,
+      "stress": [
+        0.035267433663697216,
+        0.029767529869737856,
+        0.013059208635198527,
+        0.019510488607920706
+      ],
+      "yield_function": -5.032220144057797e-09,
+      "original_stress_tolerance": 0.37213870809639127,
+      "polar_min": 1.5117422652136576e-17,
+      "complementarity_stress_error": 3.2918618175506037e-09,
+      "coaxial_stress_error": 1.5967108312161629e-18,
+      "tangent_relative_asymmetry": 1.63247106901786e-16
+    },
+    {
+      "id": 128,
+      "stress": [
+        0.024032668596364267,
+        0.020284808877532097,
+        0.008899062616247405,
+        0.013295231019583298
+      ],
+      "yield_function": -3.249027420021422e-08,
+      "original_stress_tolerance": 0.19040720693584576,
+      "polar_min": 4.963118168064602e-17,
+      "complementarity_stress_error": 2.1253738907228653e-08,
+      "coaxial_stress_error": 1.726737712719594e-18,
+      "tangent_relative_asymmetry": 2.0405882525321703e-16
+    },
+    {
+      "id": 129,
+      "stress": [
+        0.018430556712134963,
+        0.015556326503426688,
+        0.006824658586703252,
+        0.010196061013630242
+      ],
+      "yield_function": -1.1205523352958435e-08,
+      "original_stress_tolerance": 0.09954145635557336,
+      "polar_min": -9.838491620290226e-18,
+      "complementarity_stress_error": 7.330171056690641e-09,
+      "coaxial_stress_error": 5.844015766835583e-19,
+      "tangent_relative_asymmetry": 1.6324697290942785e-16
+    },
+    {
+      "id": 130,
+      "stress": [
+        0.006975969253042394,
+        0.0058879958416456196,
+        0.00258311268544115,
+        0.0038591896582147456
+      ],
+      "yield_function": 1.9945524832448713e-10,
+      "original_stress_tolerance": 0.008675693734743093,
+      "polar_min": -5.79779077698937e-17,
+      "complementarity_stress_error": 1.3047503858887943e-10,
+      "coaxial_stress_error": 2.283992404398293e-19,
+      "tangent_relative_asymmetry": 2.448675704488408e-16
+    },
+    {
+      "id": 131,
+      "stress": [
+        0.010119475831586563,
+        0.008541240864773153,
+        0.003747113275664757,
+        0.00559821448700859
+      ],
+      "yield_function": 2.7970401082072494e-10,
+      "original_stress_tolerance": 0.008675699755021984,
+      "polar_min": -5.856912065470651e-17,
+      "complementarity_stress_error": 1.829703262771788e-10,
+      "coaxial_stress_error": 7.086373633669581e-19,
+      "tangent_relative_asymmetry": 2.448675780416053e-16
+    },
+    {
+      "id": 132,
+      "stress": [
+        0.38023273153184006,
+        0.42880838045695036,
+        0.16423442688426293,
+        0.24271232048340607
+      ],
+      "yield_function": -4.009429899198835e-09,
+      "original_stress_tolerance": 0.414903618500901,
+      "polar_min": -1.8347409360464415e-17,
+      "complementarity_stress_error": 2.622796418735084e-09,
+      "coaxial_stress_error": 5.534439891478935e-16,
+      "tangent_relative_asymmetry": 1.2816673952992796e-16
+    },
+    {
+      "id": 133,
+      "stress": [
+        0.2381419674883361,
+        0.2685653224817728,
+        0.10286097266388382,
+        0.15201217443609494
+      ],
+      "yield_function": -4.546136447847182e-08,
+      "original_stress_tolerance": 0.2096336268703257,
+      "polar_min": 3.2355587689334324e-17,
+      "complementarity_stress_error": 2.9738867816959773e-08,
+      "coaxial_stress_error": 3.726596241043379e-16,
+      "tangent_relative_asymmetry": 1.7088889588164937e-16
+    },
+    {
+      "id": 134,
+      "stress": [
+        0.026420531559615955,
+        0.022300318495744688,
+        0.009783274182179448,
+        0.014616240921895951
+      ],
+      "yield_function": -3.642830319686152e-08,
+      "original_stress_tolerance": 0.2126334066944375,
+      "polar_min": 1.9318878761491048e-17,
+      "complementarity_stress_error": 2.382982797225813e-08,
+      "coaxial_stress_error": 5.8700541654310846e-18,
+      "tangent_relative_asymmetry": 1.2243544732309952e-16
+    },
+    {
+      "id": 135,
+      "stress": [
+        0.018790407346697333,
+        0.015860079759280513,
+        0.006957916003463988,
+        0.010395144225185504
+      ],
+      "yield_function": -8.392924532446555e-09,
+      "original_stress_tolerance": 0.1106545547297997,
+      "polar_min": 2.051583576467429e-17,
+      "complementarity_stress_error": 5.490289971983232e-09,
+      "coaxial_stress_error": 3.1669080127674992e-18,
+      "tangent_relative_asymmetry": 1.632471765180414e-16
+    },
+    {
+      "id": 136,
+      "stress": [
+        0.007804802939043601,
+        0.0065875646233360015,
+        0.0028900188264109838,
+        0.004317709839824602
+      ],
+      "yield_function": -7.096992455518647e-10,
+      "original_stress_tolerance": 0.008675691745215632,
+      "polar_min": -1.1273028096212846e-17,
+      "complementarity_stress_error": 4.64254698664426e-10,
+      "coaxial_stress_error": 1.8870946782956318e-19,
+      "tangent_relative_asymmetry": 1.6324504623970982e-16
+    },
+    {
+      "id": 137,
+      "stress": [
+        0.009748016282181108,
+        0.008227714310834161,
+        0.003609566026921317,
+        0.005392718935354424
+      ],
+      "yield_function": -7.741775658043348e-10,
+      "original_stress_tolerance": 0.008675697255188537,
+      "polar_min": -3.897096341258747e-17,
+      "complementarity_stress_error": 5.064336400007174e-10,
+      "coaxial_stress_error": 8.256382236643385e-19,
+      "tangent_relative_asymmetry": 1.6324505039918533e-16
+    },
+    {
+      "id": 138,
+      "stress": [
+        0.010719624271613739,
+        0.00904779005687054,
+        0.003969340706223839,
+        0.005930224614758117
+      ],
+      "yield_function": 4.798174912945541e-10,
+      "original_stress_tolerance": 0.008675700010174979,
+      "polar_min": -4.4630946810456245e-17,
+      "complementarity_stress_error": 3.1387595146609875e-10,
+      "coaxial_stress_error": 1.7600835689711289e-19,
+      "tangent_relative_asymmetry": 1.6324505247892124e-16
+    },
+    {
+      "id": 139,
+      "stress": [
+        0.011205427751351166,
+        0.009457827805915614,
+        0.004149227140624258,
+        0.0061989766106762545
+      ],
+      "yield_function": -4.831685086748028e-10,
+      "original_stress_tolerance": 0.008675701387668211,
+      "polar_min": 8.413856222657041e-18,
+      "complementarity_stress_error": 3.160680411827327e-10,
+      "coaxial_stress_error": 8.397494806188582e-19,
+      "tangent_relative_asymmetry": 1.6324505351878868e-16
+    },
+    {
+      "id": 140,
+      "stress": [
+        0.008053774540643441,
+        0.006797706894962775,
+        0.0029822101168003874,
+        0.004455444281120435
+      ],
+      "yield_function": -3.688839303461755e-10,
+      "original_stress_tolerance": 0.00867570097935568,
+      "polar_min": 2.900437411299576e-17,
+      "complementarity_stress_error": 2.4130798860408283e-10,
+      "coaxial_stress_error": 7.676625244981913e-19,
+      "tangent_relative_asymmetry": 2.0405631851247758e-16
+    },
+    {
+      "id": 141,
+      "stress": [
+        0.00987250639322858,
+        0.008332788965667897,
+        0.0036556636769702936,
+        0.005461588551497698
+      ],
+      "yield_function": 2.6969155814821066e-10,
+      "original_stress_tolerance": 0.008675701872258546,
+      "polar_min": -6.270846108999408e-17,
+      "complementarity_stress_error": 1.7642061094998167e-10,
+      "coaxial_stress_error": 8.401593802363115e-19,
+      "tangent_relative_asymmetry": 1.6324505468431894e-16
+    },
+    {
+      "id": 142,
+      "stress": [
+        0.01078186562205743,
+        0.009100324635454491,
+        0.003992387292457222,
+        0.005964656927744727
+      ],
+      "yield_function": -9.280110655623952e-10,
+      "original_stress_tolerance": 0.008675702318709995,
+      "polar_min": 5.111836472974504e-18,
+      "complementarity_stress_error": 6.070648949097041e-10,
+      "coaxial_stress_error": 2.18019335445451e-18,
+      "tangent_relative_asymmetry": 1.6324505462148737e-16
+    },
+    {
+      "id": 143,
+      "stress": [
+        0.011236543279189163,
+        0.009484090647461413,
+        0.004160748780523928,
+        0.006216190494114926
+      ],
+      "yield_function": -6.28756968365507e-10,
+      "original_stress_tolerance": 0.008675702541935731,
+      "polar_min": -4.345776538330484e-17,
+      "complementarity_stress_error": 4.1130574520978564e-10,
+      "coaxial_stress_error": 4.623239803953535e-19,
+      "tangent_relative_asymmetry": 1.6324505459007153e-16
+    },
+    {
+      "id": 144,
+      "stress": [
+        0.0134802604645763,
+        0.011351099067155023,
+        0.004983114577970341,
+        0.0074494078708085
+      ],
+      "yield_function": 5.735042499926957e-09,
+      "original_stress_tolerance": 0.06421184122929792,
+      "polar_min": -6.598821001849061e-17,
+      "complementarity_stress_error": 3.751617950267368e-09,
+      "coaxial_stress_error": 9.66371421238476e-19,
+      "tangent_relative_asymmetry": 1.6289354981479962e-16
+    },
+    {
+      "id": 145,
+      "stress": [
+        0.012203186735257172,
+        0.010275729470044234,
+        0.004511026046221039,
+        0.006743674659446697
+      ],
+      "yield_function": -1.9034765534609033e-09,
+      "original_stress_tolerance": 0.03334135216165097,
+      "polar_min": -9.382408244776813e-17,
+      "complementarity_stress_error": 1.2451724288150702e-09,
+      "coaxial_stress_error": 1.3685376291453847e-18,
+      "tangent_relative_asymmetry": 1.628934527737199e-16
+    },
+    {
+      "id": 146,
+      "stress": [
+        0.011575721414004512,
+        0.009747358927796905,
+        0.004279074108829441,
+        0.006396923608008365
+      ],
+      "yield_function": -1.1497901901413865e-09,
+      "original_stress_tolerance": 0.017906107627827572,
+      "polar_min": 4.8186698009305194e-17,
+      "complementarity_stress_error": 7.521432519259976e-10,
+      "coaxial_stress_error": 3.579253058728869e-19,
+      "tangent_relative_asymmetry": 8.144663938890933e-17
+    },
+    {
+      "id": 147,
+      "stress": [
+        0.011279546463661708,
+        0.009497945868411004,
+        0.004169584991042668,
+        0.00623324743082776
+      ],
+      "yield_function": -4.9021864692577743e-11,
+      "original_stress_tolerance": 0.01018848536091584,
+      "polar_min": -5.734626577949028e-17,
+      "complementarity_stress_error": 3.206799151959579e-11,
+      "coaxial_stress_error": 1.495401429022248e-18,
+      "tangent_relative_asymmetry": 8.144649704080198e-17
+    },
+    {
+      "id": 148,
+      "stress": [
+        0.016730221794274937,
+        0.014087798002422689,
+        0.006184502497661529,
+        0.009245404402463464
+      ],
+      "yield_function": -1.5378807564220276e-08,
+      "original_stress_tolerance": 0.06758265942966511,
+      "polar_min": -2.966357265143499e-17,
+      "complementarity_stress_error": 1.0060153956799725e-08,
+      "coaxial_stress_error": 8.264081512852584e-19,
+      "tangent_relative_asymmetry": 2.850647045155771e-16
+    },
+    {
+      "id": 149,
+      "stress": [
+        0.013323570753770742,
+        0.011219193002615676,
+        0.004925201627558566,
+        0.007362826288044744
+      ],
+      "yield_function": 1.5423893898192098e-09,
+      "original_stress_tolerance": 0.03502676062285911,
+      "polar_min": -8.33325643864585e-17,
+      "complementarity_stress_error": 1.0089647495144399e-09,
+      "coaxial_stress_error": 4.467670667187174e-19,
+      "tangent_relative_asymmetry": 1.628940043723391e-16
+    },
+    {
+      "id": 150,
+      "stress": [
+        0.011636037439341891,
+        0.009798182062130394,
+        0.004301382538311279,
+        0.0064302655273422715
+      ],
+      "yield_function": 1.4016531546534594e-09,
+      "original_stress_tolerance": 0.018748811219456096,
+      "polar_min": -6.77151456769323e-17,
+      "complementarity_stress_error": 9.169011635713519e-10,
+      "coaxial_stress_error": 1.7292228314986566e-18,
+      "tangent_relative_asymmetry": 1.6289380162314566e-16
+    },
+    {
+      "id": 151,
+      "stress": [
+        0.010817405359406935,
+        0.009108828844713939,
+        0.003998759273019001,
+        0.005977869985144935
+      ],
+      "yield_function": -6.993943826860693e-10,
+      "original_stress_tolerance": 0.010609836517754611,
+      "polar_min": 5.349626430922517e-17,
+      "complementarity_stress_error": 4.5751370125574294e-10,
+      "coaxial_stress_error": 8.053663726534373e-19,
+      "tangent_relative_asymmetry": 1.6289346695117013e-16
+    },
+    {
+      "id": 152,
+      "stress": [
+        0.1673367721878835,
+        0.18889255301375538,
+        0.07230171621932413,
+        0.10686878411797807
+      ],
+      "yield_function": -9.519166899174536e-09,
+      "original_stress_tolerance": 0.17479721474634077,
+      "polar_min": -5.357078918103762e-17,
+      "complementarity_stress_error": 6.227029237712913e-09,
+      "coaxial_stress_error": 2.2162432633734448e-16,
+      "tangent_relative_asymmetry": 2.1342195480065415e-16
+    },
+    {
+      "id": 153,
+      "stress": [
+        0.16445020189274648,
+        0.13848089798313096,
+        0.06079223941320372,
+        0.09087932827242184
+      ],
+      "yield_function": -5.713503156701272e-09,
+      "original_stress_tolerance": 0.18457348977926458,
+      "polar_min": 6.702651959167665e-18,
+      "complementarity_stress_error": 3.737527795041848e-09,
+      "coaxial_stress_error": 8.915121111208101e-18,
+      "tangent_relative_asymmetry": 1.6289896252241561e-16
+    },
+    {
+      "id": 154,
+      "stress": [
+        0.08349828447701792,
+        0.07031252858489143,
+        0.030866755599261102,
+        0.04614324305293849
+      ],
+      "yield_function": -1.492839174499494e-08,
+      "original_stress_tolerance": 0.09352216637243208,
+      "polar_min": -4.1919972285085105e-17,
+      "complementarity_stress_error": 9.765511310341069e-09,
+      "coaxial_stress_error": 1.626484604026667e-17,
+      "tangent_relative_asymmetry": 2.443482839338946e-16
+    },
+    {
+      "id": 155,
+      "stress": [
+        0.04306266376544534,
+        0.036262308136039895,
+        0.01591893318000186,
+        0.023797490743163507
+      ],
+      "yield_function": -2.052670124153e-09,
+      "original_stress_tolerance": 0.047996504669015796,
+      "polar_min": 3.4403469752325142e-18,
+      "complementarity_stress_error": 1.3427684413786015e-09,
+      "coaxial_stress_error": 1.715202139266628e-18,
+      "tangent_relative_asymmetry": 8.14493255261316e-17
+    },
+    {
+      "id": 156,
+      "stress": [
+        0.1663269618100182,
+        0.18775255632861476,
+        0.07186538623024527,
+        0.10622385233727982
+      ],
+      "yield_function": -1.743952557364814e-08,
+      "original_stress_tolerance": 0.18025229201019025,
+      "polar_min": -1.3696700375596967e-17,
+      "complementarity_stress_error": 1.1408186966278742e-08,
+      "coaxial_stress_error": 2.2932305639176865e-16,
+      "tangent_relative_asymmetry": 1.2805323987662002e-16
+    },
+    {
+      "id": 157,
+      "stress": [
+        0.16212248104947935,
+        0.1365206045270072,
+        0.05993168582566515,
+        0.08959291643259348
+      ],
+      "yield_function": -3.756703616242252e-08,
+      "original_stress_tolerance": 0.19029994462344857,
+      "polar_min": -6.08229061323185e-17,
+      "complementarity_stress_error": 2.4574738049743323e-08,
+      "coaxial_stress_error": 9.838179446638836e-18,
+      "tangent_relative_asymmetry": 2.44348177185216e-16
+    },
+    {
+      "id": 158,
+      "stress": [
+        0.08237232120363468,
+        0.06936428928345698,
+        0.030450505392468172,
+        0.045520979994762456
+      ],
+      "yield_function": 5.908332892379242e-09,
+      "original_stress_tolerance": 0.0963853931218122,
+      "polar_min": 4.3168665200266325e-17,
+      "complementarity_stress_error": 3.86497707142754e-09,
+      "coaxial_stress_error": 5.3184417485187906e-18,
+      "tangent_relative_asymmetry": 8.144934185304103e-17
+    },
+    {
+      "id": 159,
+      "stress": [
+        0.042534671570944406,
+        0.03581765708849013,
+        0.01572373662878293,
+        0.023505697745349607
+      ],
+      "yield_function": -6.1512685015086e-09,
+      "original_stress_tolerance": 0.049428117370993736,
+      "polar_min": -1.2054803006577223e-16,
+      "complementarity_stress_error": 4.023895071122136e-09,
+      "coaxial_stress_error": 3.182254495972799e-18,
+      "tangent_relative_asymmetry": 1.6289848911780097e-16
+    },
+    {
+      "id": 160,
+      "stress": [
+        0.17528213285673722,
+        0.19786067692747542,
+        0.07573460389257256,
+        0.11194284110388253
+      ],
+      "yield_function": 6.844930816596317e-09,
+      "original_stress_tolerance": 0.19267314399063007,
+      "polar_min": -4.886157119320846e-17,
+      "complementarity_stress_error": 4.477659117758025e-09,
+      "coaxial_stress_error": 2.418663811405168e-16,
+      "tangent_relative_asymmetry": 1.707381597210009e-16
+    },
+    {
+      "id": 161,
+      "stress": [
+        0.10861936932031674,
+        0.1226109492341639,
+        0.04693145335486329,
+        0.0693690894258907
+      ],
+      "yield_function": -2.1467967403765442e-09,
+      "original_stress_tolerance": 0.09692470626712131,
+      "polar_min": -6.459769889033656e-17,
+      "complementarity_stress_error": 1.4043420065309323e-09,
+      "coaxial_stress_error": 1.5907385308747217e-16,
+      "tangent_relative_asymmetry": 2.5610716199521954e-16
+    },
+    {
+      "id": 162,
+      "stress": [
+        0.08916858113099228,
+        0.0750873432767197,
+        0.0329628838445891,
+        0.04927677778505313
+      ],
+      "yield_function": 1.3236258894488984e-09,
+      "original_stress_tolerance": 0.10289733203943807,
+      "polar_min": -1.0696009697205994e-16,
+      "complementarity_stress_error": 8.658590916305482e-10,
+      "coaxial_stress_error": 3.45663037887212e-18,
+      "tangent_relative_asymmetry": 2.036234576243952e-16
+    },
+    {
+      "id": 163,
+      "stress": [
+        0.045946804980754694,
+        0.038690976027741256,
+        0.01698510159162672,
+        0.025391331904756953
+      ],
+      "yield_function": -1.014232151042016e-08,
+      "original_stress_tolerance": 0.0526840856646177,
+      "polar_min": 3.5509754355167215e-17,
+      "complementarity_stress_error": 6.634670181519426e-09,
+      "coaxial_stress_error": 7.834149000643137e-18,
+      "tangent_relative_asymmetry": 1.6289858182034733e-16
+    },
+    {
+      "id": 164,
+      "stress": [
+        0.16541664572277562,
+        0.1867245497133854,
+        0.07147199838565985,
+        0.10564235504352837
+      ],
+      "yield_function": -3.331727801980655e-08,
+      "original_stress_tolerance": 0.20831252232945582,
+      "polar_min": -5.4161226618922065e-17,
+      "complementarity_stress_error": 2.1794729155045315e-08,
+      "coaxial_stress_error": 2.307907004790697e-16,
+      "tangent_relative_asymmetry": 1.7073801795949274e-16
+    },
+    {
+      "id": 165,
+      "stress": [
+        0.10376441564776082,
+        0.11713071401928125,
+        0.0448337778909611,
+        0.06626853932903032
+      ],
+      "yield_function": 5.453308846159466e-09,
+      "original_stress_tolerance": 0.10474440149170705,
+      "polar_min": -1.003008548285616e-17,
+      "complementarity_stress_error": 3.5673199276220265e-09,
+      "coaxial_stress_error": 1.5010877860115443e-16,
+      "tangent_relative_asymmetry": 1.707379736360855e-16
+    },
+    {
+      "id": 166,
+      "stress": [
+        0.08323356786185016,
+        0.07008930734979273,
+        0.030768805657403975,
+        0.045996859904335
+      ],
+      "yield_function": -4.878322981682892e-09,
+      "original_stress_tolerance": 0.11110901770591504,
+      "polar_min": 5.4635245886396744e-18,
+      "complementarity_stress_error": 3.1911889314512586e-09,
+      "coaxial_stress_error": 6.170995568343344e-18,
+      "tangent_relative_asymmetry": 8.144910306920894e-17
+    },
+    {
+      "id": 167,
+      "stress": [
+        0.0431476634842984,
+        0.036333737707102944,
+        0.015950308266299743,
+        0.023844420869863825
+      ],
+      "yield_function": -2.19773264170664e-09,
+      "original_stress_tolerance": 0.05678992754019457,
+      "polar_min": -6.293136347099807e-17,
+      "complementarity_stress_error": 1.4376620913355112e-09,
+      "coaxial_stress_error": 4.1018476602749585e-18,
+      "tangent_relative_asymmetry": 1.6289804761313062e-16
+    },
+    {
+      "id": 168,
+      "stress": [
+        0.16688660821344894,
+        0.18838320585288348,
+        0.0721070627975785,
+        0.1065809421488666
+      ],
+      "yield_function": 8.546337110226787e-09,
+      "original_stress_tolerance": 0.20676741248794986,
+      "polar_min": -5.865219001555021e-17,
+      "complementarity_stress_error": 5.590645895718277e-09,
+      "coaxial_stress_error": 2.239376583666424e-16,
+      "tangent_relative_asymmetry": 1.707385833851399e-16
+    },
+    {
+      "id": 169,
+      "stress": [
+        0.1044736112854917,
+        0.11793084810435805,
+        0.04514014460507125,
+        0.06672133975189354
+      ],
+      "yield_function": 1.2822834738468458e-09,
+      "original_stress_tolerance": 0.10397185268511212,
+      "polar_min": -3.851243823984101e-17,
+      "complementarity_stress_error": 8.388146725708726e-10,
+      "coaxial_stress_error": 1.4373166402374279e-16,
+      "tangent_relative_asymmetry": 1.7073853830354112e-16
+    },
+    {
+      "id": 170,
+      "stress": [
+        0.08384934291952492,
+        0.07060786639474839,
+        0.030996457950919532,
+        0.046337155677974806
+      ],
+      "yield_function": 1.6941548719451305e-08,
+      "original_stress_tolerance": 0.11029634818060997,
+      "polar_min": -5.2741935317175194e-17,
+      "complementarity_stress_error": 1.108243195047187e-08,
+      "coaxial_stress_error": 9.8213305887929e-18,
+      "tangent_relative_asymmetry": 1.6289827258866553e-16
+    },
+    {
+      "id": 171,
+      "stress": [
+        0.04345473729955574,
+        0.03659233396223226,
+        0.016063828322347682,
+        0.02401411966275191
+      ],
+      "yield_function": -2.8320133529935454e-09,
+      "original_stress_tolerance": 0.05638359193709348,
+      "polar_min": -8.376776521621902e-17,
+      "complementarity_stress_error": 1.8525812296695495e-09,
+      "coaxial_stress_error": 4.810665457010701e-18,
+      "tangent_relative_asymmetry": 1.628981117180884e-16
+    },
+    {
+      "id": 172,
+      "stress": [
+        0.00674013725009749,
+        0.005675555603112711,
+        0.0024915595079419333,
+        0.003724706743923889
+      ],
+      "yield_function": 2.0343952321366654e-09,
+      "original_stress_tolerance": 0.03210592003580729,
+      "polar_min": -4.953550979672899e-17,
+      "complementarity_stress_error": 1.330813795377168e-09,
+      "coaxial_stress_error": 2.3285379149839065e-19,
+      "tangent_relative_asymmetry": 1.628935498108961e-16
+    },
+    {
+      "id": 173,
+      "stress": [
+        0.006101585773627638,
+        0.005137858243877567,
+        0.0022555104416400076,
+        0.00337183245255801
+      ],
+      "yield_function": -4.5042491871732926e-10,
+      "original_stress_tolerance": 0.016670676032331463,
+      "polar_min": -4.5933281680949365e-17,
+      "complementarity_stress_error": 2.946485939350222e-10,
+      "coaxial_stress_error": 1.5083614718020402e-19,
+      "tangent_relative_asymmetry": 2.443401791549755e-16
+    },
+    {
+      "id": 174,
+      "stress": [
+        0.005787866775675959,
+        0.004873684590479249,
+        0.0021395392589770843,
+        0.0031984647898752883
+      ],
+      "yield_function": -6.609270700175252e-10,
+      "original_stress_tolerance": 0.008953054030593573,
+      "polar_min": 1.0739150204288562e-17,
+      "complementarity_stress_error": 4.3235004048130123e-10,
+      "coaxial_stress_error": 3.0622496131744485e-19,
+      "tangent_relative_asymmetry": 1.6289327877438282e-16
+    },
+    {
+      "id": 175,
+      "stress": [
+        0.005639767774439405,
+        0.004748968427339975,
+        0.0020847902707000414,
+        0.003116620400192005
+      ],
+      "yield_function": -4.850822851037995e-10,
+      "original_stress_tolerance": 0.005094243029724633,
+      "polar_min": -5.695008200643256e-17,
+      "complementarity_stress_error": 3.1731995099705335e-10,
+      "coaxial_stress_error": 3.5005791298587013e-19,
+      "tangent_relative_asymmetry": 1.6289299407866055e-16
+    },
+    {
+      "id": 176,
+      "stress": [
+        0.008365158887549948,
+        0.007043937128010003,
+        0.0030922743361024916,
+        0.00462272822187515
+      ],
+      "yield_function": 4.183250509014191e-09,
+      "original_stress_tolerance": 0.03379133818545824,
+      "polar_min": -1.5115831729863548e-17,
+      "complementarity_stress_error": 2.736502424188971e-09,
+      "coaxial_stress_error": 5.667571144510505e-19,
+      "tangent_relative_asymmetry": 1.6289411688053346e-16
+    },
+    {
+      "id": 177,
+      "stress": [
+        0.006661800215444501,
+        0.005609609030140619,
+        0.002462606220994172,
+        0.003681421912915539
+      ],
+      "yield_function": 5.975857751347458e-10,
+      "original_stress_tolerance": 0.017513384787669218,
+      "polar_min": -5.2538904726835254e-17,
+      "complementarity_stress_error": 3.909148929234672e-10,
+      "coaxial_stress_error": 2.1549119182814727e-19,
+      "tangent_relative_asymmetry": 1.6289400438636802e-16
+    },
+    {
+      "id": 178,
+      "stress": [
+        0.0058180287514531205,
+        0.0048990997404303235,
+        0.002150694365341096,
+        0.003215138292944175
+      ],
+      "yield_function": -6.587880848479832e-10,
+      "original_stress_tolerance": 0.00937440808877469,
+      "polar_min": -6.766334273133621e-17,
+      "complementarity_stress_error": 4.3095080768087134e-10,
+      "coaxial_stress_error": 4.3197873544459923e-19,
+      "tangent_relative_asymmetry": 2.4434070245450897e-16
+    },
+    {
+      "id": 179,
+      "stress": [
+        0.005408705134978198,
+        0.00455441655178108,
+        0.001999380400090517,
+        0.00298893627484631
+      ],
+      "yield_function": -6.697801549493398e-10,
+      "original_stress_tolerance": 0.005304919739327439,
+      "polar_min": 4.0011501630548735e-17,
+      "complementarity_stress_error": 4.38141347103217e-10,
+      "coaxial_stress_error": 3.6423821120832674e-19,
+      "tangent_relative_asymmetry": 8.144673348148565e-17
+    },
+    {
+      "id": 180,
+      "stress": [
+        0.08366956485543665,
+        0.0944476081663099,
+        0.03615137109516618,
+        0.0534351474216237
+      ],
+      "yield_function": 2.231705167887732e-09,
+      "original_stress_tolerance": 0.08739861205732025,
+      "polar_min": -9.507655813162557e-17,
+      "complementarity_stress_error": 1.4598854743782255e-09,
+      "coaxial_stress_error": 1.2432056655515375e-16,
+      "tangent_relative_asymmetry": 2.1342195489298132e-16
+    },
+    {
+      "id": 181,
+      "stress": [
+        0.0822244946253941,
+        0.06923993949635496,
+        0.03039589300409128,
+        0.04543932938940998
+      ],
+      "yield_function": -8.539391457840217e-09,
+      "original_stress_tolerance": 0.0922867500970614,
+      "polar_min": 1.9533855352896654e-17,
+      "complementarity_stress_error": 5.586102347201031e-09,
+      "coaxial_stress_error": 1.4370923364033512e-18,
+      "tangent_relative_asymmetry": 2.0362370311207103e-16
+    },
+    {
+      "id": 182,
+      "stress": [
+        0.04174885836988999,
+        0.03515602396282253,
+        0.015433275858201067,
+        0.023071459796483396
+      ],
+      "yield_function": -8.061508335877043e-10,
+      "original_stress_tolerance": 0.046761086030857414,
+      "polar_min": 9.385244622744312e-18,
+      "complementarity_stress_error": 5.273491797623651e-10,
+      "coaxial_stress_error": 4.641858347059893e-18,
+      "tangent_relative_asymmetry": 1.6289885592361938e-16
+    },
+    {
+      "id": 183,
+      "stress": [
+        0.021531185740658872,
+        0.018131031235182726,
+        0.007959412015324125,
+        0.011898664120053581
+      ],
+      "yield_function": -2.2459460159718336e-09,
+      "original_stress_tolerance": 0.023998253997755424,
+      "polar_min": 3.2678407199055024e-17,
+      "complementarity_stress_error": 1.4692012107736739e-09,
+      "coaxial_stress_error": 3.370086868123276e-18,
+      "tangent_relative_asymmetry": 1.6289865102081465e-16
+    },
+    {
+      "id": 184,
+      "stress": [
+        0.08317178572809672,
+        0.09388565358648401,
+        0.03593628512695449,
+        0.05311722800615826
+      ],
+      "yield_function": -1.569089164155102e-09,
+      "original_stress_tolerance": 0.09012616692817735,
+      "polar_min": -5.828294365392323e-17,
+      "complementarity_stress_error": 1.0264305824818852e-09,
+      "coaxial_stress_error": 1.3154539313725286e-16,
+      "tangent_relative_asymmetry": 1.707376537127394e-16
+    },
+    {
+      "id": 185,
+      "stress": [
+        0.08106095177699538,
+        0.06826005727053051,
+        0.029965740460592468,
+        0.044796303309340146
+      ],
+      "yield_function": -9.253270982778616e-09,
+      "original_stress_tolerance": 0.09514999355464611,
+      "polar_min": -2.685994576098358e-17,
+      "complementarity_stress_error": 6.05309158418315e-09,
+      "coaxial_stress_error": 1.2767279193164889e-17,
+      "tangent_relative_asymmetry": 8.144939238429075e-17
+    },
+    {
+      "id": 186,
+      "stress": [
+        0.04118599603684778,
+        0.03468200647899913,
+        0.015225190878069438,
+        0.022760398062018794
+      ],
+      "yield_function": 7.736727022922274e-10,
+      "original_stress_tolerance": 0.04819270742329379,
+      "polar_min": -1.018538524049e-17,
+      "complementarity_stress_error": 5.061033864818412e-10,
+      "coaxial_stress_error": 4.32920198368983e-18,
+      "tangent_relative_asymmetry": 8.144934184241387e-17
+    },
+    {
+      "id": 187,
+      "stress": [
+        0.021267213051199257,
+        0.017908725765924522,
+        0.007861821593263523,
+        0.011752780474125757
+      ],
+      "yield_function": -6.071703438637055e-09,
+      "original_stress_tolerance": 0.024714064357617655,
+      "polar_min": -6.974127699889312e-17,
+      "complementarity_stress_error": 3.9718470405910695e-09,
+      "coaxial_stress_error": 5.850027850303378e-19,
+      "tangent_relative_asymmetry": 1.6289848909713792e-16
+    },
+    {
+      "id": 188,
+      "stress": [
+        0.08764187151821437,
+        0.09893124558065947,
+        0.037867644246430736,
+        0.055971930489249644
+      ],
+      "yield_function": -7.1288116243461985e-09,
+      "original_stress_tolerance": 0.09633664348324172,
+      "polar_min": -8.69581738101644e-18,
+      "complementarity_stress_error": 4.663361693412931e-09,
+      "coaxial_stress_error": 1.378593027450288e-16,
+      "tangent_relative_asymmetry": 1.2805361981848278e-16
+    },
+    {
+      "id": 189,
+      "stress": [
+        0.054310178708026215,
+        0.06130603330643238,
+        0.023465943547221237,
+        0.0346848623967162
+      ],
+      "yield_function": 5.3992181836548525e-09,
+      "original_stress_tolerance": 0.048462389123153995,
+      "polar_min": -6.611654348605927e-18,
+      "complementarity_stress_error": 3.5319361438479936e-09,
+      "coaxial_stress_error": 7.09076603708838e-17,
+      "tangent_relative_asymmetry": 1.7073810803351685e-16
+    },
+    {
+      "id": 190,
+      "stress": [
+        0.04458444177209629,
+        0.03754379901874072,
+        0.01648149770312772,
+        0.024638471350954205
+      ],
+      "yield_function": 4.0358797553929904e-10,
+      "original_stress_tolerance": 0.051448703632052006,
+      "polar_min": 9.121532160398126e-17,
+      "complementarity_stress_error": 2.64009889137129e-10,
+      "coaxial_stress_error": 4.447158278141567e-18,
+      "tangent_relative_asymmetry": 1.628987661082384e-16
+    },
+    {
+      "id": 191,
+      "stress": [
+        0.02297349351846791,
+        0.019345564012265153,
+        0.008492585981678532,
+        0.012695716060534323
+      ],
+      "yield_function": -1.662230054988445e-09,
+      "original_stress_tolerance": 0.026342061879402176,
+      "polar_min": -6.232555456422629e-17,
+      "complementarity_stress_error": 1.087359352185442e-09,
+      "coaxial_stress_error": 8.384368821751364e-19,
+      "tangent_relative_asymmetry": 1.6289858182901296e-16
+    },
+    {
+      "id": 192,
+      "stress": [
+        0.08271011091885175,
+        0.09336429415880482,
+        0.03573677502926575,
+        0.05282231674755167
+      ],
+      "yield_function": -1.044032310604237e-08,
+      "original_stress_tolerance": 0.10415640565636458,
+      "polar_min": -5.650947745975176e-17,
+      "complementarity_stress_error": 6.829609981362044e-09,
+      "coaxial_stress_error": 1.1835348789725024e-16,
+      "tangent_relative_asymmetry": 2.987915316013083e-16
+    },
+    {
+      "id": 193,
+      "stress": [
+        0.05188308953520754,
+        0.058566349318171895,
+        0.022417260030148402,
+        0.033134828890979406
+      ],
+      "yield_function": -1.603141393941021e-08,
+      "original_stress_tolerance": 0.05237227323730228,
+      "polar_min": 1.2155774397670674e-17,
+      "complementarity_stress_error": 1.0487060953850829e-08,
+      "coaxial_stress_error": 7.10073373604348e-17,
+      "tangent_relative_asymmetry": 1.707379737339121e-16
+    },
+    {
+      "id": 194,
+      "stress": [
+        0.04161652443463059,
+        0.035044435286237914,
+        0.01538430658804456,
+        0.022998286585789174
+      ],
+      "yield_function": -3.1308035747246166e-09,
+      "original_stress_tolerance": 0.05555458494252657,
+      "polar_min": -1.1917475664117372e-16,
+      "complementarity_stress_error": 2.0480369343440962e-09,
+      "coaxial_stress_error": 2.0459816224241847e-18,
+      "tangent_relative_asymmetry": 2.0362275764573807e-16
+    },
+    {
+      "id": 195,
+      "stress": [
+        0.02157371235075809,
+        0.018166767376086933,
+        0.00797511219267071,
+        0.01192214324237284
+      ],
+      "yield_function": 3.776138620542602e-09,
+      "original_stress_tolerance": 0.028395002055808635,
+      "polar_min": -3.712410830802523e-17,
+      "complementarity_stress_error": 2.470187351241437e-09,
+      "coaxial_stress_error": 1.189892065376808e-18,
+      "tangent_relative_asymmetry": 1.628980475920057e-16
+    },
+    {
+      "id": 196,
+      "stress": [
+        0.08344937748378832,
+        0.09419845765549417,
+        0.036056153034804556,
+        0.05329434726991167
+      ],
+      "yield_function": -4.22764739882453e-10,
+      "original_stress_tolerance": 0.10338344626289579,
+      "polar_min": -3.376416502670468e-17,
+      "complementarity_stress_error": 2.7655449460793697e-10,
+      "coaxial_stress_error": 1.247156910269277e-16,
+      "tangent_relative_asymmetry": 2.1342322970041011e-16
+    },
+    {
+      "id": 197,
+      "stress": [
+        0.0522398238224712,
+        0.05896882995691451,
+        0.022571373305534277,
+        0.03336259635580063
+      ],
+      "yield_function": -5.153755200382193e-09,
+      "original_stress_tolerance": 0.05198579659764681,
+      "polar_min": -4.6306418821380564e-17,
+      "complementarity_stress_error": 3.3713648045969066e-09,
+      "coaxial_stress_error": 8.348141126040691e-17,
+      "tangent_relative_asymmetry": 1.7073853867641405e-16
+    },
+    {
+      "id": 198,
+      "stress": [
+        0.04192448341564953,
+        0.035303776656227234,
+        0.015498155225546472,
+        0.023168477443505253
+      ],
+      "yield_function": -9.333580158754629e-10,
+      "original_stress_tolerance": 0.05514803764944296,
+      "polar_min": 1.7859564512399818e-17,
+      "complementarity_stress_error": 6.105626323631044e-10,
+      "coaxial_stress_error": 4.9920995450832744e-18,
+      "tangent_relative_asymmetry": 1.6289827257938838e-16
+    },
+    {
+      "id": 199,
+      "stress": [
+        0.021727240389118822,
+        0.018296059111058423,
+        0.008031866426834972,
+        0.012006990667941864
+      ],
+      "yield_function": -2.126767827820286e-09,
+      "original_stress_tolerance": 0.02819172798904259,
+      "polar_min": -1.8680270409171076e-16,
+      "complementarity_stress_error": 1.39123996404853e-09,
+      "coaxial_stress_error": 4.081071130092595e-18,
+      "tangent_relative_asymmetry": 1.6289811170864042e-16
+    },
+    {
+      "id": 200,
+      "stress": [
+        0.0033700665466418487,
+        0.002837775965014887,
+        0.0012457791880680854,
+        0.001862352383795951
+      ],
+      "yield_function": 1.4665840941847919e-09,
+      "original_stress_tolerance": 0.01605294247779261,
+      "polar_min": -8.252220109027766e-17,
+      "complementarity_stress_error": 9.593761887542088e-10,
+      "coaxial_stress_error": 2.596396736524353e-19,
+      "tangent_relative_asymmetry": 2.4434032472113874e-16
+    },
+    {
+      "id": 201,
+      "stress": [
+        0.0030507912654864616,
+        0.0025689275948583843,
+        0.0011277550003772365,
+        0.0016859153747645905
+      ],
+      "yield_function": 6.160895097036267e-10,
+      "original_stress_tolerance": 0.008335329503928771,
+      "polar_min": -8.175316617204036e-17,
+      "complementarity_stress_error": 4.0301923998742483e-10,
+      "coaxial_stress_error": 7.855252480448128e-20,
+      "tangent_relative_asymmetry": 1.628934527728868e-16
+    },
+    {
+      "id": 202,
+      "stress": [
+        0.0028939346343721762,
+        0.002436843297686874,
+        0.0010697702008504852,
+        0.0015992332092764627
+      ],
+      "yield_function": -8.49737090587166e-11,
+      "original_stress_tolerance": 0.004476523016996847,
+      "polar_min": -2.3288163306371303e-17,
+      "complementarity_stress_error": 5.5586143102625606e-11,
+      "coaxial_stress_error": 1.8012170389307192e-19,
+      "tangent_relative_asymmetry": 2.443399181651709e-16
+    },
+    {
+      "id": 203,
+      "stress": [
+        0.002819886127352324,
+        0.0023744860875815825,
+        0.0010423959925076832,
+        0.0015583117370283617
+      ],
+      "yield_function": -1.7800366606049445e-10,
+      "original_stress_tolerance": 0.002547119773530884,
+      "polar_min": -2.0292700603133586e-17,
+      "complementarity_stress_error": 1.1644233663870766e-10,
+      "coaxial_stress_error": 3.472312701325686e-19,
+      "tangent_relative_asymmetry": 1.6289299408028886e-16
+    },
+    {
+      "id": 204,
+      "stress": [
+        0.0041825523281338204,
+        0.003521946490193644,
+        0.0015461253669566684,
+        0.0023113489819479582
+      ],
+      "yield_function": -1.8550613089911294e-09,
+      "original_stress_tolerance": 0.016895665224032082,
+      "polar_min": -3.2963496582741865e-17,
+      "complementarity_stress_error": 1.2135012602026312e-09,
+      "coaxial_stress_error": 7.887360298910303e-19,
+      "tangent_relative_asymmetry": 1.6289411686677755e-16
+    },
+    {
+      "id": 205,
+      "stress": [
+        0.0033308958229081604,
+        0.0028048010345120534,
+        0.0012313012275035583,
+        0.0018407085337912577
+      ],
+      "yield_function": -3.651021121715836e-10,
+      "original_stress_tolerance": 0.008756690717304625,
+      "polar_min": -8.061241193711305e-17,
+      "complementarity_stress_error": 2.3883408625239616e-10,
+      "coaxial_stress_error": 7.006692638353584e-19,
+      "tangent_relative_asymmetry": 1.6289400437300215e-16
+    },
+    {
+      "id": 206,
+      "stress": [
+        0.0029090102851888314,
+        0.0024495465267314917,
+        0.0010753454336853091,
+        0.0016075666369488317
+      ],
+      "yield_function": -8.552270996421696e-10,
+      "original_stress_tolerance": 0.004687203463940894,
+      "polar_min": -5.126349979803714e-17,
+      "complementarity_stress_error": 5.594527572356588e-10,
+      "coaxial_stress_error": 2.2932310969767816e-19,
+      "tangent_relative_asymmetry": 1.6289380162368228e-16
+    },
+    {
+      "id": 207,
+      "stress": [
+        0.0027043532831485012,
+        0.002277208830560757,
+        0.0009996905763589344,
+        0.0014944685884188402
+      ],
+      "yield_function": -8.659747224859515e-11,
+      "original_stress_tolerance": 0.002652459837259035,
+      "polar_min": 3.5354265599770903e-17,
+      "complementarity_stress_error": 5.664833860303638e-11,
+      "coaxial_stress_error": 2.4092845477424378e-19,
+      "tangent_relative_asymmetry": 2.036168336893753e-16
+    },
+    {
+      "id": 208,
+      "stress": [
+        0.04183633952956688,
+        0.04722556135706692,
+        0.01807635717563882,
+        0.02671857137556799
+      ],
+      "yield_function": -1.05902909358635e-09,
+      "original_stress_tolerance": 0.043699480240346866,
+      "polar_min": -1.0302557668989363e-17,
+      "complementarity_stress_error": 6.927712442502334e-10,
+      "coaxial_stress_error": 5.3754695161404525e-17,
+      "tangent_relative_asymmetry": 2.561063462152186e-16
+    },
+    {
+      "id": 209,
+      "stress": [
+        0.04111235133362218,
+        0.034620056058743354,
+        0.015197987956392534,
+        0.0227197199328657
+      ],
+      "yield_function": 2.3949014021917847e-09,
+      "original_stress_tolerance": 0.04614355760579789,
+      "polar_min": 1.205236668058445e-17,
+      "complementarity_stress_error": 1.5666414191775467e-09,
+      "coaxial_stress_error": 5.252615045023401e-18,
+      "tangent_relative_asymmetry": 1.628989624826839e-16
+    },
+    {
+      "id": 210,
+      "stress": [
+        0.020874461463827553,
+        0.01757803967617254,
+        0.007716648658109817,
+        0.011535749007634877
+      ],
+      "yield_function": -3.0748435707328436e-09,
+      "original_stress_tolerance": 0.023380634551880792,
+      "polar_min": 4.1030350023447846e-17,
+      "complementarity_stress_error": 2.0114303116400947e-09,
+      "coaxial_stress_error": 4.4033544593205985e-18,
+      "tangent_relative_asymmetry": 1.6289885591712656e-16
+    },
+    {
+      "id": 211,
+      "stress": [
+        0.01076564712110528,
+        0.009065561051158078,
+        0.003979726646935906,
+        0.005949362524233948
+      ],
+      "yield_function": 1.7498062374055046e-10,
+      "original_stress_tolerance": 0.011999173024922222,
+      "polar_min": -1.1785844197130795e-16,
+      "complementarity_stress_error": 1.144647943353153e-10,
+      "coaxial_stress_error": 7.10733740981832e-19,
+      "tangent_relative_asymmetry": 3.257973020304284e-16
+    },
+    {
+      "id": 212,
+      "stress": [
+        0.04158603560001125,
+        0.046942988449694384,
+        0.01796820611859848,
+        0.02655870606577082
+      ],
+      "yield_function": 2.799449325130432e-09,
+      "original_stress_tolerance": 0.045062756268400714,
+      "polar_min": -1.55147797031731e-17,
+      "complementarity_stress_error": 1.8312792494512338e-09,
+      "coaxial_stress_error": 6.053020769110448e-17,
+      "tangent_relative_asymmetry": 1.7073765381066643e-16
+    },
+    {
+      "id": 213,
+      "stress": [
+        0.0405303489781081,
+        0.034129920394208084,
+        0.014982826538430605,
+        0.02239807850219222
+      ],
+      "yield_function": 2.526839470301523e-09,
+      "original_stress_tolerance": 0.04757465334386211,
+      "polar_min": -3.502661198735562e-17,
+      "complementarity_stress_error": 1.6529496309967685e-09,
+      "coaxial_stress_error": 1.6048448675782329e-18,
+      "tangent_relative_asymmetry": 1.6289878478723324e-16
+    },
+    {
+      "id": 214,
+      "stress": [
+        0.020592943040501095,
+        0.017340956822121317,
+        0.007612575405119941,
+        0.01138016786717344
+      ],
+      "yield_function": 1.0287061896763205e-09,
+      "original_stress_tolerance": 0.0240961822527349,
+      "polar_min": 1.2250068489496873e-17,
+      "complementarity_stress_error": 6.729353110059412e-10,
+      "coaxial_stress_error": 1.5944603777398196e-18,
+      "tangent_relative_asymmetry": 2.443480255537397e-16
+    },
+    {
+      "id": 215,
+      "stress": [
+        0.010633577175781504,
+        0.008954337616316145,
+        0.003930901240936554,
+        0.0058763740385074925
+      ],
+      "yield_function": -1.6323854247490832e-10,
+      "original_stress_tolerance": 0.012356946707171313,
+      "polar_min": -5.079815826064886e-17,
+      "complementarity_stress_error": 1.0678362874793964e-10,
+      "coaxial_stress_error": 4.1284769622251356e-19,
+      "tangent_relative_asymmetry": 2.443477336694361e-16
+    },
+    {
+      "id": 216,
+      "stress": [
+        0.043823139916986074,
+        0.04946811148055917,
+        0.01893477685442195,
+        0.027987374589429237
+      ],
+      "yield_function": 9.736320846776003e-10,
+      "original_stress_tolerance": 0.04816813350447948,
+      "polar_min": -3.456856533523041e-17,
+      "complementarity_stress_error": 6.369082047728878e-10,
+      "coaxial_stress_error": 6.113826742620398e-17,
+      "tangent_relative_asymmetry": 1.280536200691146e-16
+    },
+    {
+      "id": 217,
+      "stress": [
+        0.02715615931222158,
+        0.030654223739708067,
+        0.011733431942587679,
+        0.017343114870527643
+      ],
+      "yield_function": -1.3320612911316143e-09,
+      "original_stress_tolerance": 0.02423110069680586,
+      "polar_min": -2.6611391969043398e-17,
+      "complementarity_stress_error": 8.713771583023075e-10,
+      "coaxial_stress_error": 3.9907169329028905e-17,
+      "tangent_relative_asymmetry": 1.2805358127428821e-16
+    },
+    {
+      "id": 218,
+      "stress": [
+        0.02229211648267278,
+        0.018771811589631853,
+        0.008240710263716072,
+        0.012319178164943878
+      ],
+      "yield_function": 2.173587594633819e-10,
+      "original_stress_tolerance": 0.025724253198109986,
+      "polar_min": -7.502036634579359e-17,
+      "complementarity_stress_error": 1.4218674915726397e-10,
+      "coaxial_stress_error": 3.491866736974098e-18,
+      "tangent_relative_asymmetry": 1.628987661047496e-16
+    },
+    {
+      "id": 219,
+      "stress": [
+        0.011486704304899464,
+        0.00967274614751628,
+        0.00424627755026882,
+        0.006347835374299393
+      ],
+      "yield_function": -2.6809390991922033e-10,
+      "original_stress_tolerance": 0.01317098188856157,
+      "polar_min": -2.2995929697647026e-18,
+      "complementarity_stress_error": 1.7537549715251277e-10,
+      "coaxial_stress_error": 2.038949606158624e-18,
+      "tangent_relative_asymmetry": 8.144929091243255e-17
+    },
+    {
+      "id": 220,
+      "stress": [
+        0.04135620650838133,
+        0.04668344628937961,
+        0.01786888467804135,
+        0.026411892706164508
+      ],
+      "yield_function": -5.534352379155116e-09,
+      "original_stress_tolerance": 0.05207788288567038,
+      "polar_min": -1.2303004734345692e-17,
+      "complementarity_stress_error": 3.620335110405178e-09,
+      "coaxial_stress_error": 6.869089433518294e-17,
+      "tangent_relative_asymmetry": 1.7073801826542594e-16
+    },
+    {
+      "id": 221,
+      "stress": [
+        0.025942106412197873,
+        0.029283810221049734,
+        0.011208878073044857,
+        0.016567773793212837
+      ],
+      "yield_function": 2.227057913084529e-09,
+      "original_stress_tolerance": 0.02618597690119458,
+      "polar_min": -2.059007578487912e-17,
+      "complementarity_stress_error": 1.4568454272657993e-09,
+      "coaxial_stress_error": 3.730054542519394e-17,
+      "tangent_relative_asymmetry": 2.1342246742530809e-16
+    },
+    {
+      "id": 222,
+      "stress": [
+        0.020808400719454393,
+        0.017522334655586665,
+        0.007692203610250568,
+        0.011499219575398456
+      ],
+      "yield_function": -3.5306008568103397e-09,
+      "original_stress_tolerance": 0.027777124644292855,
+      "polar_min": 4.808918965251545e-17,
+      "complementarity_stress_error": 2.3095671124301616e-09,
+      "coaxial_stress_error": 7.061263900271143e-19,
+      "tangent_relative_asymmetry": 8.144910307752886e-17
+    },
+    {
+      "id": 223,
+      "stress": [
+        0.010786881623820986,
+        0.009083405840820494,
+        0.003987563816898511,
+        0.005961085621947859
+      ],
+      "yield_function": -1.8591911222359814e-09,
+      "original_stress_tolerance": 0.01419741737223762,
+      "polar_min": -5.367302814092984e-17,
+      "complementarity_stress_error": 1.2162028068835804e-09,
+      "coaxial_stress_error": 1.068100994923366e-18,
+      "tangent_relative_asymmetry": 2.443470714429789e-16
+    },
+    {
+      "id": 224,
+      "stress": [
+        0.0417247837666493,
+        0.047099335716898005,
+        0.01802811634623883,
+        0.02664723458201479
+      ],
+      "yield_function": -2.5431552905241794e-09,
+      "original_stress_tolerance": 0.051691980803012356,
+      "polar_min": -3.296843869066684e-17,
+      "complementarity_stress_error": 1.6636227080669713e-09,
+      "coaxial_stress_error": 5.540103770612067e-17,
+      "tangent_relative_asymmetry": 1.7073858379365926e-16
+    },
+    {
+      "id": 225,
+      "stress": [
+        0.026119960913997636,
+        0.029484470804935617,
+        0.011285709561727343,
+        0.01668132832264746
+      ],
+      "yield_function": 7.230723450546428e-10,
+      "original_stress_tolerance": 0.025993027388405053,
+      "polar_min": -3.7935331980176214e-17,
+      "complementarity_stress_error": 4.730028048452798e-10,
+      "coaxial_stress_error": 3.622434026173635e-17,
+      "tangent_relative_asymmetry": 2.1342317338752075e-16
+    },
+    {
+      "id": 226,
+      "stress": [
+        0.020962179479139753,
+        0.017651836767784868,
+        0.007749052629841333,
+        0.011584204212795157
+      ],
+      "yield_function": -4.858240500865696e-09,
+      "original_stress_tolerance": 0.02757415432986133,
+      "polar_min": -3.9032417085194816e-17,
+      "complementarity_stress_error": 3.178051820418002e-09,
+      "coaxial_stress_error": 2.129481552257011e-18,
+      "tangent_relative_asymmetry": 1.2217370441122698e-16
+    },
+    {
+      "id": 227,
+      "stress": [
+        0.01086359973626355,
+        0.009148012483554624,
+        0.004015925281716913,
+        0.00600348305033549
+      ],
+      "yield_function": -1.8812710694815493e-09,
+      "original_stress_tolerance": 0.01409593200490968,
+      "polar_min": -9.334504212319034e-17,
+      "complementarity_stress_error": 1.230646557086307e-09,
+      "coaxial_stress_error": 9.80520992321515e-19,
+      "tangent_relative_asymmetry": 1.6289811167896216e-16
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "case": "face_support/static",
+    "policy": "legacy",
+    "status": "PASS",
+    "resume": "PASS",
+    "metrics": [
+      36.00000000000001,
+      0.9999999999999942,
+      35.99999999999999,
+      7.854842283827404e-16,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_disp_difference_from_legacy": 0.0,
+    "max_stress_difference_from_legacy": 0.0
+  },
+  {
+    "case": "face_support/static",
+    "policy": "keep10",
+    "status": "PASS",
+    "resume": "PASS",
+    "metrics": [
+      36.00000000000001,
+      0.9999999999999964,
+      36.0,
+      4.708972919608899e-16,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_disp_difference_from_legacy": 2.168404344971009e-19,
+    "max_stress_difference_from_legacy": 2.1316282072803006e-14
+  },
+  {
+    "case": "face_support/static",
+    "policy": "keep20",
+    "status": "PASS",
+    "resume": "PASS",
+    "metrics": [
+      36.00000000000001,
+      1.0000000000000144,
+      35.99999999999999,
+      1.4732198601530616e-15,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_disp_difference_from_legacy": 3.2526065174565133e-19,
+    "max_stress_difference_from_legacy": 4.263256414560601e-14
+  },
+  {
+    "case": "linear_solver/gmres_associated_plastic",
+    "policy": "legacy",
+    "status": "PASS",
+    "resume": "PASS",
+    "metrics": [
+      3159.9999999999995,
+      -2.8705926524708048e-12,
+      3160.000000000002,
+      2.123544340525194e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_disp_difference_from_legacy": 0.0,
+    "max_stress_difference_from_legacy": 0.0
+  },
+  {
+    "case": "linear_solver/gmres_associated_plastic",
+    "policy": "keep10",
+    "status": "PASS",
+    "resume": "PASS",
+    "metrics": [
+      3159.9999999999995,
+      -2.8705926524708048e-12,
+      3160.000000000002,
+      2.123544340525194e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_disp_difference_from_legacy": 0.0,
+    "max_stress_difference_from_legacy": 0.0
+  },
+  {
+    "case": "linear_solver/gmres_associated_plastic",
+    "policy": "keep20",
+    "status": "PASS",
+    "resume": "PASS",
+    "metrics": [
+      3159.9999999999995,
+      -1.0373923942097463e-11,
+      3160.0000000000027,
+      2.8850594733814663e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_disp_difference_from_legacy": 4.128109109755029e-08,
+    "max_stress_difference_from_legacy": 0.0002258374349537462
+  }
+]

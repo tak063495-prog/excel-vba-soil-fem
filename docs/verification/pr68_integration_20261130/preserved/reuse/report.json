@@ -1,0 +1,162 @@
+{
+  "passed": true,
+  "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e",
+  "records": [
+    {
+      "mode": 0,
+      "result": [
+        0,
+        true,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 1,
+      "result": [
+        -2147218206,
+        false,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 2,
+      "result": [
+        -2147218206,
+        false,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 3,
+      "result": [
+        -2147218206,
+        false,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 4,
+      "result": [
+        -2147218206,
+        false,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 5,
+      "result": [
+        -2147218206,
+        false,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 6,
+      "result": [
+        -2147218206,
+        false,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 7,
+      "result": [
+        -2147218206,
+        false,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 8,
+      "result": [
+        -2147218206,
+        false,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 9,
+      "result": [
+        -2147218206,
+        false,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 10,
+      "result": [
+        0,
+        false,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 11,
+      "result": [
+        0,
+        false,
+        true,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    },
+    {
+      "mode": 12,
+      "result": [
+        -2147218206,
+        false,
+        false,
+        false,
+        42.0,
+        7.0,
+        9.0
+      ]
+    }
+  ]
+}

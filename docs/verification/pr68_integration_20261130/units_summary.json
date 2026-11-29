@@ -1,0 +1,572 @@
+{
+  "passed": true,
+  "records": [
+    {
+      "name": "material_projection",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 8.68422689998988,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_spectral_return_excel.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\material_projection",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm"
+      ],
+      "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e"
+    },
+    {
+      "name": "apex_tangent",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 8.641056400025263,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_srm_apex_tangent_excel.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\apex_tangent",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm"
+      ],
+      "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e"
+    },
+    {
+      "name": "associated_correction",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 10.102854499942623,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_correction_excel.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\associated_correction",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm"
+      ],
+      "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e"
+    },
+    {
+      "name": "classification",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 8.769165799953043,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_shared_budget_classification_excel.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\classification",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm"
+      ],
+      "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e"
+    },
+    {
+      "name": "fos_provenance",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 9.46291849995032,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_issue67_provenance_excel.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\fos_provenance",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm"
+      ],
+      "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e"
+    },
+    {
+      "name": "psi_policy",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 8.956836899975315,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_srm_psi_policy.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\psi_policy",
+        "--embedded",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm"
+      ],
+      "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e"
+    },
+    {
+      "name": "static_step",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 14.856424800003879,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_static_step_policy.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\static_step",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "newton_progress",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 3.6095226000761613,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_newton_progress.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\newton_progress"
+      ],
+      "source_sha256": null
+    },
+    {
+      "name": "mesh_units",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 12.989068299997598,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_size_coordinate_units.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\mesh_units",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "face_tangent",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 24.884649500017986,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_face_support.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\face_tangent",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "face_ui",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 20.7797864000313,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_face_support_ui.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\face_ui",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "water_tangent",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 23.933856600080617,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_water_tangent_kernel.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\water_tangent",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\water_seed\\fresh_results.xlsm"
+      ],
+      "source_sha256": "b82a0fcb31a4ac4b67f61550406ce1b8f58d157957364ec551c1e4111c809097"
+    },
+    {
+      "name": "sparse_release",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 24.353812900022604,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_sparse_failure_release.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\sparse_release",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "long_predictor",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 77.57683799997903,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_long_predictor.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\long_predictor",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "patch_scope",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 5.844600799959153,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_t6_patch_scope.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\patch_scope",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "search_options",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 184.48138649994507,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_srm_search_options.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\search_options",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "hourglass_auto",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 21.370437199948356,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_srm_hourglass_policy.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\hourglass_auto",
+        "--native",
+        "AUTO",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "hourglass_off",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 22.037432600045577,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_srm_hourglass_policy.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\hourglass_off",
+        "--native",
+        "OFF",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "trial_tangent_auto",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 21.193621800048277,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_trial_tangent_restore.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\trial_tangent_auto",
+        "--native",
+        "AUTO",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "trial_tangent_off",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 22.18776679993607,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_trial_tangent_restore.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\trial_tangent_off",
+        "--native",
+        "OFF",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "associated_watchdog",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 24.20819889998529,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_watchdog.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\associated_watchdog",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "associated_budget",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 23.393720200052485,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_watchdog.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\associated_budget",
+        "--budget-recovery",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_auto_singular",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 23.722372699994594,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_auto_singular",
+        "--native",
+        "AUTO",
+        "--failure",
+        "singular",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_auto_restore_singular",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 24.491201400058344,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_auto_restore_singular",
+        "--native",
+        "AUTO",
+        "--failure",
+        "restore_singular",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_auto_runtime",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 22.874890099978074,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_auto_runtime",
+        "--native",
+        "AUTO",
+        "--failure",
+        "runtime",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_auto_capacity",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 23.009198099956848,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_auto_capacity",
+        "--native",
+        "AUTO",
+        "--failure",
+        "capacity",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_auto_input",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 22.742121699964628,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_auto_input",
+        "--native",
+        "AUTO",
+        "--failure",
+        "input",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_auto_cancel",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 22.820010400027968,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_auto_cancel",
+        "--native",
+        "AUTO",
+        "--failure",
+        "cancel",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_off_singular",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 22.858815599931404,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_off_singular",
+        "--native",
+        "OFF",
+        "--failure",
+        "singular",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_off_restore_singular",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 22.856159800081514,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_off_restore_singular",
+        "--native",
+        "OFF",
+        "--failure",
+        "restore_singular",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_off_runtime",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 22.559331299969926,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_off_runtime",
+        "--native",
+        "OFF",
+        "--failure",
+        "runtime",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_off_capacity",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 23.306260799989104,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_off_capacity",
+        "--native",
+        "OFF",
+        "--failure",
+        "capacity",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_off_input",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 22.825255100033246,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_off_input",
+        "--native",
+        "OFF",
+        "--failure",
+        "input",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    },
+    {
+      "name": "linear_off_cancel",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 23.7044251000043,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_associated_linear_reject.py",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\units\\linear_off_cancel",
+        "--native",
+        "OFF",
+        "--failure",
+        "cancel",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\face_static\\fresh_results.xlsm"
+      ],
+      "source_sha256": "e88da8fa1ff9a9f58acaa6c050f01fd71b669214caa6640d95678915d819cdce"
+    }
+  ],
+  "planned_jobs": 34
+}

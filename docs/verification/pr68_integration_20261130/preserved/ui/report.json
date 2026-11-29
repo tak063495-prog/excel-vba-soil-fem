@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e",
+  "records": [
+    {
+      "issue": 1,
+      "case": "unsupported_legacy_consolidation",
+      "solver": "BAND_LU",
+      "passed": true,
+      "result": "ERROR|旧CONSOL_ENABLE経路は未対応です。CONSOL_ENABLE=0とし、飽和時間圧密は工程別FIXED_STRESSを設定してください。"
+    },
+    {
+      "issue": 1,
+      "case": "unsupported_legacy_consolidation",
+      "solver": "BAND_LDLT_EXPERIMENTAL",
+      "passed": true,
+      "result": "ERROR|旧CONSOL_ENABLE経路は未対応です。CONSOL_ENABLE=0とし、飽和時間圧密は工程別FIXED_STRESSを設定してください。"
+    },
+    {
+      "issue": 38,
+      "case": "clear_previous_run_in_all_mode",
+      "passed": true
+    },
+    {
+      "issue": 69,
+      "unused_points": 0,
+      "header_preserved": true,
+      "unused_ids": [],
+      "used_coordinates": 4,
+      "passed": true
+    },
+    {
+      "issue": 69,
+      "unused_points": 1,
+      "header_preserved": true,
+      "unused_ids": [
+        99
+      ],
+      "used_coordinates": 4,
+      "passed": true
+    },
+    {
+      "issue": 69,
+      "unused_points": 2,
+      "header_preserved": true,
+      "unused_ids": [
+        99,
+        100
+      ],
+      "used_coordinates": 4,
+      "passed": true
+    },
+    {
+      "issue": 27,
+      "case": "formula_relocation_rejected_before_write",
+      "passed": true,
+      "result": "ERROR|高速化設定を並べ替える前に停止しました。操作パネル に数式があります。バックアップを作成し、元の設定位置を手動で戻すか、COPY側の定数設定を使用してください。",
+      "settings_formulas_unchanged": true,
+      "reopened": true
+    }
+  ]
+}

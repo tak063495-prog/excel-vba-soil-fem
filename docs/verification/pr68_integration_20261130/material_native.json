@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "cases": 20000,
+  "x87_control_words": {
+    "0x27f": {
+      "handled": 6959,
+      "elastic": 1619,
+      "plastic": 5340,
+      "declined": 3041,
+      "fp_bad": 93
+    },
+    "0x37f": {
+      "handled": 6959,
+      "elastic": 1619,
+      "plastic": 5340,
+      "declined": 3041,
+      "fp_bad": 93
+    }
+  },
+  "all_handled_output_bytes_equal": true,
+  "decline_and_fp_flags_equal": true,
+  "point_output_bytes": 200
+}

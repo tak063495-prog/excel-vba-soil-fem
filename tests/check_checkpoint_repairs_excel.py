@@ -15,7 +15,11 @@ def run_case(name, action):
     # Native backends are optional; exercise the workbook's normal fallback too.
     for dll in ('soilfem_native_x64.dll', 'soilfem_band_fast_x64.dll'):
         candidate=source.parent/dll
-        if candidate.exists(): shutil.copy2(candidate,out/dll)
+        # Excel can release a loaded DLL after Quit returns. Reuse the exact
+        # already-copied binary instead of trying to overwrite its mapped file.
+        target=out/dll
+        if candidate.exists() and (not target.exists() or target.read_bytes()!=candidate.read_bytes()):
+            shutil.copy2(candidate,target)
     app=win32com.client.gencache.EnsureDispatch(win32com.client.DispatchEx('Excel.Application'));app.EnableEvents=False;app.DisplayAlerts=False;app.AutomationSecurity=1
     wb=None
     try:

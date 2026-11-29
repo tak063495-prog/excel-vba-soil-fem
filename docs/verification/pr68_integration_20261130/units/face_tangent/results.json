@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "analysis": [
+    "PASS",
+    "",
+    36.00000000000001,
+    0.9999999999999934,
+    36.0,
+    1.1135908736253342e-15
+  ],
+  "cold_csr_remap": "PASS",
+  "directional_jacobian_error": 1.1346062951673773e-13,
+  "csr": false,
+  "bandwidth": 15,
+  "rigid_motion_force": 0.0,
+  "opening_force": 0.0,
+  "net_support_force": 0.0,
+  "net_support_moment": 0.0,
+  "compression_internal_force": -1000.0,
+  "band_fallback_matrix_max_error": 0.0
+}
