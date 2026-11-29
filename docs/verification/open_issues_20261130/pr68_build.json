@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "scope": "PR68-only verification, no new feature integrated into main",
+  "reference_commit": "0ee780a33db8bcc3c5e46152b33de3c8b0a27569",
+  "modules": 58,
+  "compile_passed": true,
+  "workbook_sha256": "ebee4029b3e4998c85f9ba0fc29e8c0a3a5bb33a2f34cae60ae88bac42f9fdf6"
+}

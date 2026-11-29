@@ -1,0 +1,121 @@
+{
+  "passed": true,
+  "archive": "delivery/2DSoilFEM_1m_open_issue_fix_20261130.zip",
+  "archive_root": "2DSoilFEM_1m_open_issue_fix_20261130",
+  "archive_sha256": "8694fede69f5ca1ad7201126cfdd11f1497a834e3a32f9b64ce8a5ca6f6e51c8",
+  "archive_bytes": 9952636,
+  "workbook_sha256": "0f33196c4d9812bc77b186028f734b3f413e52fb6f01a4247f56c93d2d9eefdd",
+  "dll_sha256": "5608e5b3c895162fbbb57b5ed4722e17e8c936a28d70679f02526658720d151f",
+  "build": "20261130_OPEN_ISSUES_FIX_02",
+  "input_cells_identical": 710691,
+  "nonversion_constants_unchanged": true,
+  "issues": [
+    1,
+    26,
+    27,
+    38,
+    43,
+    44,
+    45,
+    46,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    69,
+    70,
+    71,
+    78
+  ],
+  "newly_fixed_main": [
+    26,
+    67,
+    78
+  ],
+  "previously_fixed_main": [
+    1,
+    27,
+    38,
+    43,
+    44,
+    45,
+    46,
+    62,
+    63,
+    64,
+    65,
+    66,
+    69
+  ],
+  "pr68_only": [
+    70,
+    71
+  ],
+  "pr68_reference_commit": "0ee780a33db8bcc3c5e46152b33de3c8b0a27569",
+  "main_feature_integration_of_pr68": false,
+  "full_1m_srm_rerun": false,
+  "reports": {
+    "build": {
+      "path": "docs/verification/open_issues_20261130/build.json",
+      "sha256": "9ed2b2e8696b1024fc6f6d7203489ebc9143d2e0a35f5fa9a1750c273f582e91"
+    },
+    "provenance": {
+      "path": "docs/verification/open_issues_20261130/provenance.json",
+      "sha256": "db2cf8097fc80bfeecc69e9739aab969084f1f3ea8c1ff94933aed7fd97e18d2"
+    },
+    "ui": {
+      "path": "docs/verification/open_issues_20261130/ui.json",
+      "sha256": "83fb3a8b68ea07cec4eced58a06e5dcc72ac4a662e0c451f4893c2bacf757940"
+    },
+    "fixtures": {
+      "path": "docs/verification/open_issues_20261130/fixtures.json",
+      "sha256": "eeb902216d83cbdf1ebab976c52fa902050d4405d0bae5e45497473d7a9c29c8"
+    },
+    "checkpoint": {
+      "path": "docs/verification/open_issues_20261130/checkpoint.json",
+      "sha256": "706d7a226100ffd10ff12d6fef64ca6ee478db86aedb5744260db235ca8fceb0"
+    },
+    "cumulative": {
+      "path": "docs/verification/open_issues_20261130/cumulative.json",
+      "sha256": "1e2e6ab76861b996e99fba3c3c47b9f50c9634648c2c7e88e25851f263c801cb"
+    },
+    "classification": {
+      "path": "docs/verification/open_issues_20261130/classification.json",
+      "sha256": "3438179684969a7581006ab57650ce2575ea9bdfc660f6a2ca2d2e6c0d115705"
+    },
+    "reuse": {
+      "path": "docs/verification/open_issues_20261130/reuse.json",
+      "sha256": "f91e724e62d16f2cadb3598c9993eb2539d99557fc141b9d38bf5fad31835bcf"
+    },
+    "issue78_before": {
+      "path": "docs/verification/open_issues_20261130/issue78_before.json",
+      "sha256": "c3d7bdf5c171fa977b92bde719be2850d1860f5109f22b5dff70c2bd722c5d66"
+    },
+    "all_passed": {
+      "path": "docs/verification/open_issues_20261130/all_passed.json",
+      "sha256": "140a269233f64374fd5456b539930ddabcd20cd72776cae2dbaedd2ff0ff0505"
+    },
+    "issue26_physical_comparison": {
+      "path": "docs/verification/open_issues_20261130/issue26_physical_comparison.json",
+      "sha256": "7eb600bb7ae25041beff262acc9a6a12786203ee783d0b5291747ae68b14d4ca"
+    },
+    "issue67_before_reproducer": {
+      "path": "docs/verification/open_issues_20261130/issue67_before_reproducer.json",
+      "sha256": "aa068071ac883b5a7a116a9419b214abfc4eafadf6497823d208d8595bd1c03d"
+    },
+    "pr68_build": {
+      "path": "docs/verification/open_issues_20261130/pr68_build.json",
+      "sha256": "e3e59e24bb8a1cb8a27858c1cd56d03b870708d8c226b6aa051180fe52bfacd6"
+    },
+    "pr68_followups": {
+      "path": "docs/verification/open_issues_20261130/pr68_followups.json",
+      "sha256": "b38d5bd85548b363254f8e4cce3441d2c82b9d50fde1d06946b22a376bb751c7"
+    },
+    "pr68_issue71": {
+      "path": "docs/verification/open_issues_20261130/pr68_issue71.json",
+      "sha256": "dd1cf212298d58159858fc7d8993d99c44a3d4ee63f4db56fc0e39254ca94568"
+    }
+  }
+}

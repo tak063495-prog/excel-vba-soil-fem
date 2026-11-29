@@ -906,18 +906,8 @@ Public Sub GWReadCheckpoint(ByVal folder As String)
   Loop
   Close #f: f = 0
   If count <> 4 * NumberOfElement Then GWFail "水圧チェックポイントの行が不足しています。"
-  If P3SrmTrialCount > 0 Then
-    P3SrmNote = "保存水圧・Fs照査を復元。判定=" & P3FosInterpretation & " Fs下限=" & CStr(P3FosPass)
-    Set resultSheet = ThisWorkbook.Worksheets("ステージ結果")
-    For resultRow = resultSheet.cells(resultSheet.rows.count, 1).End(xlUp).row To 2 Step -1
-      If UCase$(CStr(resultSheet.cells(resultRow, 2).value2)) = "SRM" Then
-        resultSheet.cells(resultRow, 5).value2 = IIf(P3FosBracket, P3FosMid, P3FosPass)
-        resultSheet.cells(resultRow, 9).value2 = P3SrmTrialCount
-        resultSheet.cells(resultRow, 10).value2 = P3SrmNote
-        Exit For
-      End If
-    Next resultRow
-  End If
+  ' Fs result-row ownership is restored once by FEMIoRestoreFos after the
+  ' common metadata and stage identity have been validated (dry and wet).
   mOverrideProfile = profile
   GWContext = "GWRebuild"
   If Dir$(folder & Application.PathSeparator & "fixed_stress.csv") <> "" Then

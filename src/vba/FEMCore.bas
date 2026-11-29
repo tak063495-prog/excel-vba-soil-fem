@@ -247,6 +247,7 @@ Public P3FosMid As Double
 Public P3FosWidth As Double
 Public P3FosBracket As Boolean
 Public P3FosInterpretation As String
+Public P3FosSourceStageId As Long
 Public P3SrmTrialClassification As String
 Public P3FailureKind As String
 Public P3FailureLambda As Double
@@ -255,7 +256,7 @@ Public P3FailureLinearResidual As Double
 Public P3FailureCorrection As Double
 Public P3FailurePlasticPoints As Long
 Public P3FailureMaxDisp As Double
-Public Const FEM_BUILD_STAMP As String = "20261129_SRM_TANGENT_FIX_05"
+Public Const FEM_BUILD_STAMP As String = "20261130_OPEN_ISSUES_FIX_02"
 Public Const P1_FORMULATION_PLANE_STRESS As String = "PLANE_STRESS_2D"
 Public Const P1_FORMULATION_PLANE_STRAIN As String = "PLANE_STRAIN_2D"
 Public Const P1_RESULT_COUNT As Long = 22
@@ -1136,6 +1137,7 @@ End Function
 Public Sub ResetAnalysisState()
   P3FosPass = 0#: P3FosFail = 0#: P3FosMid = 0#: P3FosWidth = 0#: P3FosBracket = False
   P3FosInterpretation = "NOT_EVALUATED": P3SrmTrialClassification = "NONE"
+  P3FosSourceStageId = 0
   P3ResetFailureDiagnostics
   Dim resultId As Long
   AnalysisOK = False

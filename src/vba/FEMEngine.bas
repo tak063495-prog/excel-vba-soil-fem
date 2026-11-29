@@ -626,8 +626,10 @@ Private Sub P3RecordRejectedAttempt(ByVal lambdaTarget As Double, ByVal correcti
   triggerReason = rawReason
   ' A recovery can exhaust the SAME global iteration budget after a band
   ' direction failed. Its explicit terminal status/code takes precedence
-  ' over that earlier trigger. Genuine linear/material errors are retained.
-  If ResultStatus = RESULT_NONCONVERGED And AnalysisErrorNumber = vbObjectError + 3202 Then rawReason = "GLOBAL_ITERATION_LIMIT"
+  ' over that earlier trigger. Code3207 is emitted only at an exhausted
+  ' budget; early GLOBAL/ELASTIC_STAGNATION keeps its legacy code3202.
+  ' Genuine linear/material errors are retained.
+  If ResultStatus = RESULT_NONCONVERGED And AnalysisErrorNumber = vbObjectError + 3207 Then rawReason = "GLOBAL_ITERATION_LIMIT"
   If InStr(rawReason, "SOLVE_FAILURE") > 0 Then
     P3FailureKind = "LINEAR_SOLVER"
   ElseIf InStr(rawReason, "TANGENT_BUILD") > 0 Then
@@ -2965,7 +2967,7 @@ P3RetrySameIncrement:
         End If
         If localIteration >= P3GlobalIterationLimit() Then
           mAccelAttemptFailure = "GLOBAL_ITERATION_LIMIT"
-          SetAnalysisFailure RESULT_NONCONVERGED, "P3全体反復が上限回数に達しました。Ver=" & FEM_BUILD_STAMP & " 相対残差=" & Format$(RelativeResidualFree, "0.000E+00") & " 補正比=" & Format$(correctionRatio, "0.000E+00") & " 拘束変位誤差=" & Format$(P3MaxBoundaryDispError, "0.000E+00") & "。状態は前増分へ戻します。", vbObjectError + 3202, FailureElement, FailureGaussPoint, CurrentIncrement, CurrentIteration
+          SetAnalysisFailure RESULT_NONCONVERGED, "P3全体反復が上限回数に達しました。Ver=" & FEM_BUILD_STAMP & " 相対残差=" & Format$(RelativeResidualFree, "0.000E+00") & " 補正比=" & Format$(correctionRatio, "0.000E+00") & " 拘束変位誤差=" & Format$(P3MaxBoundaryDispError, "0.000E+00") & "。状態は前増分へ戻します。", vbObjectError + 3207, FailureElement, FailureGaussPoint, CurrentIncrement, CurrentIteration
           Exit Do
         End If
         For i = 0 To lastDof
@@ -3038,7 +3040,7 @@ P3RetrySameIncrement:
             P3RequestTangentRebuild "LINESEARCH_RETRY"
             If localIteration >= P3GlobalIterationLimit() Then
               mAccelAttemptFailure = "GLOBAL_ITERATION_LIMIT_AFTER_LINESEARCH_RETRY"
-              SetAnalysisFailure RESULT_NONCONVERGED, "P3全体反復が上限回数に達しました。Ver=" & FEM_BUILD_STAMP & " 相対残差=" & Format$(RelativeResidualFree, "0.000E+00") & " 補正比=" & Format$(correctionRatio, "0.000E+00") & " 拘束変位誤差=" & Format$(P3MaxBoundaryDispError, "0.000E+00") & "。状態は前増分へ戻します。", vbObjectError + 3202, FailureElement, FailureGaussPoint, CurrentIncrement, CurrentIteration
+              SetAnalysisFailure RESULT_NONCONVERGED, "P3全体反復が上限回数に達しました。Ver=" & FEM_BUILD_STAMP & " 相対残差=" & Format$(RelativeResidualFree, "0.000E+00") & " 補正比=" & Format$(correctionRatio, "0.000E+00") & " 拘束変位誤差=" & Format$(P3MaxBoundaryDispError, "0.000E+00") & "。状態は前増分へ戻します。", vbObjectError + 3207, FailureElement, FailureGaussPoint, CurrentIncrement, CurrentIteration
               Exit Do
             End If
           Else
@@ -3113,6 +3115,7 @@ P3NextGlobalIteration:
         AccelRememberIncrement incrementBase, targetFactor - stageFactor, localIteration, retryCount
         If AccelTrace Then P6SolverEvent "INCREMENT_ACCEPT", "fs=" & Format$(P3CurrentStrengthFactor, "0.000000000000") & ";lambda_start=" & Format$(stageFactor, "0.000000000000") & ";lambda_target=" & Format$(targetFactor, "0.000000000000") & ";delta_lambda=" & Format$(targetFactor - stageFactor, "0.000000000000") & ";iterations=" & CStr(localIteration) & ";retries=" & CStr(retryCount) & ";predictor=" & CStr(predictorUsed) & ";baseline_retry=" & CStr(AccelBaselineRetry) & ";relres=" & Format$(RelativeResidualFree, "0.000E+00")
         FEMIncrementCapture targetFactor
+        PlasticLogAccepted
         duMax = 0#
         For i = 0 To lastDof
           If NodeCond(i) = 0 Then
@@ -3122,7 +3125,6 @@ P3NextGlobalIteration:
           P3CommittedDisp(i) = TDisp(i)
         Next i
         P3CommitMaterialState
-        PlasticLogAccepted
         P3SuccessfulIncrementCount = P3SuccessfulIncrementCount + 1
         P6PerfIncrementCount = P6PerfIncrementCount + 1
         P3LastConvergedIncrement = P3SuccessfulIncrementCount
@@ -3368,9 +3370,9 @@ End Sub
 Public Sub P3FixedStressAccept(ByRef internal() As Double)
   Dim i As Long
   FEMIncrementCapture 1#
+  PlasticLogAccepted
   P3FinalInternalForce = internal: P3CommittedDisp = TDisp
   P3CommitMaterialState
-  PlasticLogAccepted
   P3SuccessfulIncrementCount = P3SuccessfulIncrementCount + 1
   P6PerfIncrementCount = P6PerfIncrementCount + 1
   P3LastConvergedIncrement = P3SuccessfulIncrementCount
@@ -3442,12 +3444,12 @@ Private Function P3RunConsolidationSteps(ByRef targetForce() As Double, ByRef in
       Exit Function
     End If
     FEMIncrementCapture 1#
+    PlasticLogAccepted
     For i = 0 To lastDof
       P3FinalInternalForce(i) = internalForce(i)
       P3CommittedDisp(i) = TDisp(i)
     Next i
     P3CommitMaterialState
-    PlasticLogAccepted
     P3SuccessfulIncrementCount = P3SuccessfulIncrementCount + 1
     P6PerfIncrementCount = P6PerfIncrementCount + 1
     P3LastConvergedIncrement = P3SuccessfulIncrementCount
@@ -4776,6 +4778,7 @@ Private Function P3ExecuteStage(ByVal stageIndex As Long) As Boolean
       End If
       Exit Function
     End If
+    P3FosSourceStageId = logNo
     If FSActive Then
       FSRecordState logNo, 0#, True
       requiredFs = 1#
@@ -6597,7 +6600,7 @@ End Function
 Private Sub P3SetGlobalBudgetFailure()
   mLineSearchFailure = "GLOBAL_ITERATION_LIMIT"
   P3LineSearchRetryCorrection = False
-  SetAnalysisFailure RESULT_NONCONVERGED, "全体反復と回復補正の合計が上限に達しました。状態は前増分へ戻します。", vbObjectError + 3202, FailureElement, FailureGaussPoint, CurrentIncrement, CurrentIteration
+  SetAnalysisFailure RESULT_NONCONVERGED, "全体反復と回復補正の合計が上限に達しました。状態は前増分へ戻します。", vbObjectError + 3207, FailureElement, FailureGaussPoint, CurrentIncrement, CurrentIteration
 End Sub
 
 Private Function P3TryNewtonWatchdog(ByRef incrementBase() As Double, ByRef targetForce() As Double, ByRef internalForce() As Double, ByRef correctionRatio As Double, ByRef localIteration As Long) As Boolean
