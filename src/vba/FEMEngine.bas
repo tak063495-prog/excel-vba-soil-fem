@@ -4,6 +4,10 @@ Private mAccelAttemptFailure As String
 Private mSrmWaterState As Object
 Private mLineSearchFailure As String, mLineSearchTries As Long, mLineSearchMaterialRejects As Long
 Private mLineSearchBestQ As Double
+' BEGIN_VERIFIED_FAILURE_DECLARATIONS
+Private mVerifiedFailurePending As Object, mVerifiedFailureActive As Object
+Private mVerifiedFailureReuseCount As Long
+' END_VERIFIED_FAILURE_DECLARATIONS
 
 
 ' P2 constitutive update, P3 Newton / stages / SRM.
@@ -617,8 +621,13 @@ Public Sub P3ResetFailureDiagnostics()
 End Sub
 
 Private Sub P3RecordRejectedAttempt(ByVal lambdaTarget As Double, ByVal correctionRatio As Double)
-  Dim i As Long, rawReason As String
+  Dim i As Long, rawReason As String, triggerReason As String
   rawReason = P3AccelFailureReason()
+  triggerReason = rawReason
+  ' A recovery can exhaust the SAME global iteration budget after a band
+  ' direction failed. Its explicit terminal status/code takes precedence
+  ' over that earlier trigger. Genuine linear/material errors are retained.
+  If ResultStatus = RESULT_NONCONVERGED And AnalysisErrorNumber = vbObjectError + 3202 Then rawReason = "GLOBAL_ITERATION_LIMIT"
   If InStr(rawReason, "SOLVE_FAILURE") > 0 Then
     P3FailureKind = "LINEAR_SOLVER"
   ElseIf InStr(rawReason, "TANGENT_BUILD") > 0 Then
@@ -640,7 +649,7 @@ Private Sub P3RecordRejectedAttempt(ByVal lambdaTarget As Double, ByVal correcti
   For i = 0 To lastDof
     If Abs(TDisp(i)) > P3FailureMaxDisp Then P3FailureMaxDisp = Abs(TDisp(i))
   Next i
-  P6SolverEvent "REJECTED_ATTEMPT", "class=" & P3FailureKind & ";reason=" & rawReason & _
+  P6SolverEvent "REJECTED_ATTEMPT", "class=" & P3FailureKind & ";reason=" & rawReason & ";trigger_reason=" & triggerReason & _
     ";lambda_target=" & Format$(lambdaTarget, "0.000000000000") & ";relres=" & Format$(P3FailureResidual, "0.000E+00") & _
     ";linear_relres=" & Format$(P3FailureLinearResidual, "0.000E+00") & ";correction=" & Format$(correctionRatio, "0.000E+00") & _
     ";plastic_points=" & CStr(P3FailurePlasticPoints) & ";umax=" & Format$(P3FailureMaxDisp, "0.000E+00")
@@ -1777,7 +1786,13 @@ Private Function P3RebuildTangentFromSpmat() As Boolean
           If Not P3FlowPolicyIsInconsistent() Then unsymFlag = P3KmatIsUnsymmetric(Elem(k).kmat)
         End If
         If Not P3FlowPolicyIsInconsistent() And unsymFlag Then
-          SetAnalysisFailure RESULT_MATERIAL_ERROR, "BAND対称ソルバは非対称接線に未対応です（非関連流れ φ≠ψ の塑性接線）。FLOW_POLICY=INCONSISTENT または DAVIS を指定してください。要素=" & CStr(k + 1), vbObjectError + 3240, k + 1, -1, CurrentIncrement, CurrentIteration
+          ' A composed associated substep map can have a genuinely nonsymmetric
+          ' derivative. Preserve that material derivative and use a compatible
+          ' elastic correction operator; never discard its antisymmetric part.
+          If P3TryAssociatedElasticCorrection(k) Then unsymFlag = False
+        End If
+        If Not P3FlowPolicyIsInconsistent() And unsymFlag Then
+          SetAnalysisFailure RESULT_MATERIAL_ERROR, "対称BAND用の要素接線で非対称を検出しました。材料の流れ則と構成則の接線評価を確認してください。要素=" & CStr(k + 1), vbObjectError + 3240, k + 1, -1, CurrentIncrement, CurrentIteration
           GoTo TangentDone
         End If
         Elem(k).TangentDirty = False
@@ -1848,6 +1863,29 @@ Private Sub P3ApplyPrefixState()
   P3HoldOrphanDofs
   P3AssembleSelfWeightOnly
 End Sub
+
+Private Function P3TryAssociatedElasticCorrection(ByVal elementId As Long) As Boolean
+  Dim materialId As Long, gp As Long, substeps As Long
+  ' This is a modified-Newton correction only. Stmat, mStmat, Dpmat and
+  ' Spmat still contain the unchanged stress update and actual derivative.
+  ' The existing residual/correction tests, line search and budgets decide
+  ' acceptance. No physical stiffness, strength or convergence limit is added.
+  If Not P3FlowPolicyIsDavis() Then Exit Function
+  If GWActive Or FSActive Or P6MixedUP Then Exit Function
+  If elementId < 0 Or elementId >= NumberOfElement Then Exit Function
+  If Elem(elementId).IsJoint Then Exit Function
+  materialId = Elem(elementId).MatNo
+  If materialId < 0 Or materialId >= NumberOfMaterial Then Exit Function
+  If Abs(Material(materialId).fai - Material(materialId).psai) > 0.000000000001 Then Exit Function
+  SetElmStiffness Material(materialId).thickness, Material(materialId).weight, Elem(elementId).bMat, Elem(elementId).Smat, Elem(elementId).kmat, Elem(elementId).ElmWeight, Elem(elementId).dj, Elem(elementId).n
+  P6AddQ8HourglassStabilization Elem(elementId), Material(materialId).thickness, True
+  If P3KmatIsUnsymmetric(Elem(elementId).kmat) Then Exit Function
+  For gp = 0 To 3
+    If Elem(elementId).P2LastSuccessfulSubsteps(gp) > substeps Then substeps = Elem(elementId).P2LastSuccessfulSubsteps(gp)
+  Next gp
+  FEMAppendRunLog "TANGENT", "ASSOCIATED_ELASTIC_CORRECTION", "element=" & CStr(elementId + 1) & ";material=" & CStr(materialId + 1) & ";substeps=" & CStr(substeps) & ";increment=" & CStr(CurrentIncrement) & ";iteration=" & CStr(CurrentIteration)
+  P3TryAssociatedElasticCorrection = True
+End Function
 
 Private Function P3KmatIsUnsymmetric(ByRef kmat() As Double) As Boolean
   Dim i As Long, j As Long, gap As Double, scaleValue As Double
@@ -4168,8 +4206,77 @@ Private Function P3CanReuseGravityForFs1() As Boolean
   P3CanReuseGravityForFs1 = True
 End Function
 
+
+' BEGIN_VERIFIED_FAILURE_REUSE
+Public Sub P3RegisterVerifiedIterationFailure(ByVal fsValue As Double, ByVal relativeRes As Double, ByVal linearRes As Double, ByVal plasticPoints As Long, ByVal loadFactor As Double, ByVal maximumDisp As Double, ByVal correction As Double, ByVal finalStep As Double, ByVal retryCount As Long, ByVal sharedIterations As Long, ByVal sourceIncrement As Long, ByVal proofId As String)
+  ' Opt-in host API, disabled in normal workbook runs. The host MUST verify
+  ' exact input/settings/mesh, numerical source, convergence constants and DLL
+  ' hashes against the completed native trial's immutable evidence first.
+  ' Only failed outcomes are reused. No displacement/stress state is loaded.
+  Dim key As String
+  If Not P2IsFinite(fsValue) Or fsValue <= 1# Then GoTo InvalidEvidence
+  If Not P2IsFinite(relativeRes) Or relativeRes <= P3_ENGINEERING_RESIDUAL Then GoTo InvalidEvidence
+  If Not P2IsFinite(linearRes) Or linearRes <> 0# Or plasticPoints < 1 Then GoTo InvalidEvidence
+  If Not P2IsFinite(loadFactor) Or loadFactor <= 0# Or loadFactor > 1# Then GoTo InvalidEvidence
+  If Not P2IsFinite(maximumDisp) Or maximumDisp < 0# Or Not P2IsFinite(correction) Or correction < 0# Then GoTo InvalidEvidence
+  If Not P2IsFinite(finalStep) Or finalStep <= 0# Or sharedIterations <> P3_MAX_GLOBAL_ITERATIONS Then GoTo InvalidEvidence
+  If retryCount < P3_MAX_STEP_RETRIES And finalStep * 0.5 >= P3_MIN_STEP_FACTOR Then GoTo InvalidEvidence
+  If sourceIncrement < 1 Or Len(proofId) = 0 Or Len(proofId) > 128 Then GoTo InvalidEvidence
+  If mVerifiedFailurePending Is Nothing Then Set mVerifiedFailurePending = CreateObject("Scripting.Dictionary")
+  key = Format$(fsValue, "0.000000000000")
+  If mVerifiedFailurePending.Exists(key) Then GoTo InvalidEvidence
+  mVerifiedFailurePending.Add key, Array(fsValue, relativeRes, linearRes, plasticPoints, loadFactor, maximumDisp, correction, finalStep, retryCount, sharedIterations, sourceIncrement, proofId)
+  Exit Sub
+InvalidEvidence:
+  Err.Raise vbObjectError + 3298, "P3RegisterVerifiedIterationFailure", "検証済み未収束試行の条件が一致しません。"
+End Sub
+
+Private Sub P3BeginVerifiedFailureReuse()
+  Dim requested As Object, i As Long
+  Set requested = mVerifiedFailurePending: Set mVerifiedFailurePending = Nothing
+  Set mVerifiedFailureActive = Nothing: mVerifiedFailureReuseCount = 0
+  If requested Is Nothing Then Exit Sub
+  ' Cold, dry GRAVITY-only replay resets the next trial's numerical state.
+  ' Preserved-state/coupled prefixes and cost-dependent search are excluded.
+  If GWActive Or FSActive Or P6MixedUP Or P3HasJointElements Or P3SrmReplayStart > 0 Or P3SrmReplayLimit < 1 Or V3CostSearchEnabled Then GoTo UnsupportedReuse
+  If Not P3FlowPolicyIsDavis() Or P6ReadSetting("SRM_FIXED_FS", 0#) <> 0# Then GoTo UnsupportedReuse
+  For i = 1 To P3SrmReplayLimit
+    If P3StageOn(i) And P3StageKind(i) <> "GRAVITY" Then GoTo UnsupportedReuse
+  Next i
+  Set mVerifiedFailureActive = requested
+  Exit Sub
+UnsupportedReuse:
+  Err.Raise vbObjectError + 3298, "P3BeginVerifiedFailureReuse", "この解析条件では未収束試行の再利用に対応していません。"
+End Sub
+
+Private Function P3TryReuseVerifiedIterationFailure(ByVal fsValue As Double) As Boolean
+  Dim key As String, item As Variant, detail As String
+  If mVerifiedFailureActive Is Nothing Then Exit Function
+  If P3UserCancel Or P3SearchFatal Then Exit Function
+  key = Format$(fsValue, "0.000000000000")
+  If Not mVerifiedFailureActive.Exists(key) Then Exit Function
+  item = mVerifiedFailureActive(key): mVerifiedFailureActive.Remove key
+  ' These are explicitly historical failure diagnostics, never a restored
+  ' material state. All successful states are recomputed in this workbook.
+  detail = "VERIFIED_FAILURE_REUSE;proof=" & CStr(item(11)) & ";source_fs=" & CStr(item(0)) & ";source_increment=" & CStr(item(10)) & ";source_load_factor=" & CStr(item(4))
+  SetAnalysisFailure RESULT_NONCONVERGED, detail, vbObjectError + 3203, -1, -1, CLng(item(10)), CLng(item(9))
+  P3FailureKind = "GLOBAL_ITERATION_LIMIT"
+  P3FailureResidual = CDbl(item(1)): P3FailureLinearResidual = CDbl(item(2)): P3FailurePlasticPoints = CLng(item(3))
+  P3FailureLambda = CDbl(item(4)): P3FailureMaxDisp = CDbl(item(5)): P3FailureCorrection = CDbl(item(6))
+  RelativeResidualFree = CDbl(item(1))
+  P3SrmTrialFailNote = detail
+  P6SolverEvent "VERIFIED_SRM_FAILURE_REUSE", detail & ";shared_iterations=" & CStr(item(9)) & ";delta_lambda=" & CStr(item(7)) & ";retry_count=" & CStr(item(8))
+  mVerifiedFailureReuseCount = mVerifiedFailureReuseCount + 1
+  P3TryReuseVerifiedIterationFailure = True
+End Function
+
+Public Function P3VerifiedFailureReuseCount() As Long
+  P3VerifiedFailureReuseCount = mVerifiedFailureReuseCount
+End Function
+' END_VERIFIED_FAILURE_REUSE
+
 Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
-  Dim coupledSuccess As Boolean
+  Dim coupledSuccess As Boolean, reusedFailure As Boolean
   P3TryStrengthFactor = False
   If V3CostSearchEnabled Then V3BeginTrialCost
   P3ClearTransientFailure
@@ -4190,10 +4297,13 @@ Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
     P3RunLogKind = P3SrmLogKind
   End If
   FEMAppendRunLog "SRM試行", "TRY", "Fs=" & Format$(strengthFactor, "0.000")
+  reusedFailure = P3TryReuseVerifiedIterationFailure(strengthFactor)
+  If Not reusedFailure Then
   If FSActive And FSSrmBranch Then
     coupledSuccess = FSRunSrmTrial()
   Else
     coupledSuccess = P3ReplayStages(P3SrmReplayLimit)
+  End If
   End If
   If coupledSuccess Then
     P3TryStrengthFactor = True
@@ -4215,7 +4325,11 @@ Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
       P3RunLogKind = P3SrmLogKind
     End If
     FEMAppendRunLog "SRM試行", "FAIL", "Fs=" & Format$(strengthFactor, "0.000") & " class=" & P3SrmTrialClassification & " cause=" & P3FailureKind & " " & P3SrmTrialFailNote
-    P6PerfEmit "SRM試行", "FAIL"
+    If reusedFailure Then
+      P6PerfEmit "SRM試行", "REUSED_FAILURE"
+    Else
+      P6PerfEmit "SRM試行", "FAIL"
+    End If
     If V3CostSearchEnabled And Not P3IsFatalFailure() Then V3RecordTrialCost False
   End If
   P3SrmTrialRunning = False
@@ -4242,6 +4356,7 @@ Private Function P3RunStrengthReduction() As Boolean
   P3SrmUpper = 0#
   P3SrmSnapReady = False
   V3CostSearchEnabled = (P6ReadSetting("ACCEL_V3_COST_SEARCH", 0#) = 1#)
+  P3BeginVerifiedFailureReuse
   V3BracketStep = 0
   V3LastPassCostSec = 0#: V3LastFailCostSec = 0#
   V3PassCostSamples = 0: V3FailCostSamples = 0
@@ -4907,6 +5022,15 @@ Function PlaCalc() As Boolean
   End If
   Exit Function
 End Function
+Public Sub P2LogMaterialStatus(ByVal eventName As String, ByRef x As P2_MaterialPointInput, ByRef y As P2_MaterialPointOutput, ByVal gp As Long)
+  Dim detail As String, i As Long
+  detail = "element=" & CStr(FailureElement + 1) & ";gp=" & CStr(gp) & ";code=" & CStr(y.failureCode) & ";stress_converged=" & CStr(y.converged) & ";correction_only=" & CStr(y.TangentCorrectionOnly) & ";substeps=" & CStr(y.UsedSubsteps)
+  detail = detail & ";young=" & CStr(x.young) & ";nu=" & CStr(x.Poisson) & ";phi=" & CStr(x.frictionAngle) & ";c=" & CStr(x.cohesion) & ";psi=" & CStr(x.dilationAngle) & ";preferred=" & CStr(x.PreferredSubsteps)
+  For i = 0 To 3: detail = detail & ";previous" & CStr(i) & "=" & CStr(x.PreviousStress(i)): Next i
+  For i = 0 To 2: detail = detail & ";strain" & CStr(i) & "=" & CStr(x.StrainIncrement(i)): Next i
+  P6SolverEvent eventName, detail & ";message=" & y.failureMessage
+End Sub
+
 Public Sub P2ResetOutput(ByRef outputState As P2_MaterialPointOutput)
   Dim i As Long, j As Long
   For i = 0 To 3
@@ -4935,6 +5059,7 @@ Public Sub P2ResetOutput(ByRef outputState As P2_MaterialPointOutput)
   outputState.iterations = 0
   outputState.UsedSubsteps = 0
   outputState.AlgorithmicTangentReady = False
+  outputState.TangentCorrectionOnly = False
 End Sub
 
 Public Function P2IsFinite(ByVal value As Double) As Boolean
@@ -5114,6 +5239,8 @@ Private Sub P2CopyOutput(ByRef sourceState As P2_MaterialPointOutput, ByRef targ
   targetState.failureMessage = sourceState.failureMessage
   targetState.iterations = sourceState.iterations
   targetState.UsedSubsteps = sourceState.UsedSubsteps
+  targetState.AlgorithmicTangentReady = sourceState.AlgorithmicTangentReady
+  targetState.TangentCorrectionOnly = sourceState.TangentCorrectionOnly
 End Sub
 
 Private Function P2MaterialConstantsAreValid(ByVal young As Double, ByVal Poisson As Double, ByVal frictionAngle As Double, ByVal cohesion As Double, ByVal dilationAngle As Double, ByVal tolerance As Double, ByRef failMessage As String) As Boolean
@@ -5498,8 +5625,15 @@ Private Function P2TryVertexReturn(ByRef inputState As P2_MaterialPointInput, By
   outputState.converged = True
   outputState.failureCode = P2_FAILURE_VERTEX
   outputState.failureMessage = "Mohr-Coulomb 3D頂点への整合戻し。"
-  ' In the strict flow-cone interior, stress is constant at the vertex.
-  outputState.AlgorithmicTangentReady = P2StrictVertexConeInterior(sinPsi, plasticEx, plasticEy, plasticGamma, plasticEz, inputState.tolerance, scaleValue, inputState.young)
+  ' The associated apex map is constant on a full-dimensional flow cone.
+  ' Its zero tangent is also a valid limiting derivative at the cone boundary.
+  ' Cross-boundary finite differences mix different return regions/columns
+  ' and need not produce one symmetric generalized derivative there.
+  If sinPsi > 0.000000000001 And Abs(inputState.frictionAngle - inputState.dilationAngle) <= 0.000000000001 Then
+    outputState.AlgorithmicTangentReady = True
+  Else
+    outputState.AlgorithmicTangentReady = P2StrictVertexConeInterior(sinPsi, plasticEx, plasticEy, plasticGamma, plasticEz, inputState.tolerance, scaleValue, inputState.young)
+  End If
   outputState.iterations = 1
   P2TryVertexReturn = True
 End Function
@@ -5666,7 +5800,9 @@ Private Function P2TrySpectralReturn(ByRef inputState As P2_MaterialPointInput, 
       If P2TryVertexReturn(inputState, trialSx, trialSy, trialSz, trialTxy, d00, d01, d22, sinPhi, cosPhi, sinPsi, outputState) Then
         P2TrySpectralReturn = True: Exit Function
       End If
-      GoTo NextCandidate
+      ' A tolerance-close edge is not necessarily in the apex flow cone.
+      ' Its independently validated associated spectral candidate remains valid.
+      If Abs(inputState.frictionAngle - inputState.dilationAngle) > 0.000000000001 Then GoTo NextCandidate
     End If
     P2ComplianceFromStressDelta inputState.young, inputState.Poisson, d22, trialSx - stressX, trialSy - stressY, trialSz - stressZ, trialTxy - shearXY, plasticEx, plasticEy, plasticEz, plasticGamma
     If Abs(sinPsi) <= 0.000000000001 Then
@@ -5913,7 +6049,7 @@ Private Function P2FillFiniteDifferenceTangent(ByRef inputState As P2_MaterialPo
   P2FillFiniteDifferenceTangent = True
 End Function
 
-Public Function P2MaterialPointUpdate(ByRef inputState As P2_MaterialPointInput, ByRef outputState As P2_MaterialPointOutput)
+Public Function P2MaterialPointUpdate(ByRef inputState As P2_MaterialPointInput, ByRef outputState As P2_MaterialPointOutput, Optional ByVal allowAssociatedElasticCorrection As Boolean = False)
   Dim stepInput As P2_MaterialPointInput, stepOutput As P2_MaterialPointOutput, failureOutput As P2_MaterialPointOutput
   Dim currentSx As Double, currentSy As Double, currentSz As Double, currentTxy As Double
   Dim totalPlastic(0 To 3) As Double, totalLambda As Double
@@ -6094,8 +6230,20 @@ Public Function P2MaterialPointUpdate(ByRef inputState As P2_MaterialPointInput,
   ' principal-direction change. A failed column never leaves a mixed matrix.
   If yieldedAny And Not (stepCount = 1 And stepOutput.AlgorithmicTangentReady) Then
     If Not P2FillFiniteDifferenceTangent(inputState, outputState, stepCount) Then
-      P2SetFailure outputState, P2_FAILURE_NOT_CONVERGED, "材料更新と整合する接線を評価できませんでした。"
-      Exit Function
+      ' All stress substeps have already passed the ORIGINAL constitutive
+      ' checks. Failure to differentiate that map is not failure of its stress.
+      ' Only an explicitly opted-in associated solver may use an elastic
+      ' modified-Newton correction. Never accept a failed stress return here.
+      If allowAssociatedElasticCorrection And Abs(inputState.frictionAngle - inputState.dilationAngle) <= 0.000000000001 Then
+        outputState.tangent(0, 0) = d00: outputState.tangent(0, 1) = d01: outputState.tangent(0, 2) = 0#
+        outputState.tangent(1, 0) = d01: outputState.tangent(1, 1) = d00: outputState.tangent(1, 2) = 0#
+        outputState.tangent(2, 0) = 0#: outputState.tangent(2, 1) = 0#: outputState.tangent(2, 2) = d22
+        outputState.TangentCorrectionOnly = True
+        outputState.AlgorithmicTangentReady = False
+      Else
+        P2SetFailure outputState, P2_FAILURE_NOT_CONVERGED, "材料更新と整合する接線を評価できませんでした。"
+        Exit Function
+      End If
     End If
   End If
   If Not yieldedAny Then

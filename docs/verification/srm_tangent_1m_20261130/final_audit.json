@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "build": "20261129_SRM_TANGENT_FIX_05",
+  "source_sha256": "97af6c25be79c35fc28d4f47a3d16971e9306ce8ea8e9b54b1750120801d755e",
+  "result_sha256": "eaf935b36daa3a65be819c08468386a1767ffe3efb1530e022ac33f0572d1b8c",
+  "nodes": 24568,
+  "elements": 12117,
+  "accepted_attempts": 82,
+  "max_iterations": 50,
+  "original_criteria_satisfied_for_all_accepted_attempts": true,
+  "source_catalog_matches_embedded_modules": 54,
+  "verified_failed_outcomes_reused": 2,
+  "successful_states_reused": false,
+  "successful_trials_recomputed": true,
+  "lower": 1.2500000000000002,
+  "upper": 1.2625000000000002,
+  "saved_result_state_fs": 1.2500000000000002,
+  "maximum_absolute_displacement_component_m": 14.923566419228,
+  "maximum_component_node": {
+    "node": "3687",
+    "x": "32.2102279357",
+    "y": "18.0055781150",
+    "ux": "-14.923566419228",
+    "uy": "2.905759110513",
+    "condx": "0",
+    "condy": "0"
+  },
+  "maximum_displacement_vector_norm_m": 15.203824212264458,
+  "maximum_norm_node": {
+    "node": "3687",
+    "x": "32.2102279357",
+    "y": "18.0055781150",
+    "ux": "-14.923566419228",
+    "uy": "2.905759110513",
+    "condx": "0",
+    "condy": "0"
+  },
+  "interpretation": "Numerical convergence bracket, not a certified design safety factor.",
+  "source_monitor_interval_hours": 3
+}

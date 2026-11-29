@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 30626,
-    "sha256": "6117ef4924d2daaedbeb294bace642be1ead55aec651159c7935ee07e61a53d3"
+    "bytes": 31793,
+    "sha256": "f2426cf98ad8ff1ee0add90873791090a18538e0912a8c732b9fb9b9502b8d8a"
   },
   {
     "path": "docs/ACCELERATION_HISTORY.md",
@@ -11491,8 +11491,8 @@
   },
   {
     "path": "src/vba/FEM.bas",
-    "bytes": 182930,
-    "sha256": "3886daffd4fee1f15ad923144c8baf1a0ab3d4b7172cb209a7bd48e57fd4fc48"
+    "bytes": 183476,
+    "sha256": "4cef55d36c4079758651d781b0a655d1b58deb332d5f3520b0a9398660147489"
   },
   {
     "path": "src/vba/FEMAccel.bas",
@@ -11506,13 +11506,13 @@
   },
   {
     "path": "src/vba/FEMCore.bas",
-    "bytes": 54183,
-    "sha256": "baf3dde14de87e6777539157148057e94e154884ae4323c7c90103390ee1c5c1"
+    "bytes": 54295,
+    "sha256": "ec0a2669d6681e1072b19024ba8da6c92c140e663a60fb9fd95fff1f0129eb83"
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 311522,
-    "sha256": "3ac6be4c7c6bb5ce2d11c5a4582a394af2b63cc259e59fa30cf1f17ce4ce07a0"
+    "bytes": 322096,
+    "sha256": "9fe7b48701f8a2255587e549f1868ddbe46f4b2cef67228907ffafbaa18f1d49"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -14526,8 +14526,8 @@
   },
   {
     "path": "tests/check_srm_gravity_delivery.py",
-    "bytes": 3670,
-    "sha256": "af92891a19799c19fbb489225a201cc313e013e7845e5913e76acf2909823755"
+    "bytes": 3669,
+    "sha256": "3b10e4143d8de2ed0cf0088e95ce271cb73ccb571be52dddd451683a00fb587c"
   },
   {
     "path": "tests/check_srm_source_import_excel.py",
@@ -14553,5 +14553,145 @@
     "path": "tests/check_issue75_excel.py",
     "bytes": 4755,
     "sha256": "17a8eb2815d2bbbc27d26078ac153e905210713b9d2b1dbdd553023ff88c6a54"
+  },
+  {
+    "path": "delivery/2DSoilFEM_1m_SRM_tangent_fix_c6000_20261130.zip",
+    "bytes": 69200974,
+    "sha256": "402b1b931e0afeb838826f1697474c336dfa3a2d4d0732c2074749dc9ec9c78d"
+  },
+  {
+    "path": "docs/SRM_TANGENT_FIX_20261130.md",
+    "bytes": 8276,
+    "sha256": "462c2298934cabe2abb198346fd7387d148a03fca17553a8df97366d955ed855"
+  },
+  {
+    "path": "docs/figures/srm_localization_1m_20261130.png",
+    "bytes": 396484,
+    "sha256": "41df322d456e490c52c6073d7847fceaa67964e16fcc0995f239147b67cca3f5"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130.json",
+    "bytes": 5185,
+    "sha256": "fed74ea42f07265353a6a1b9070828e246166a5b812819ea737b445137d2c9f0"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/apex_native_v4.json",
+    "bytes": 80678,
+    "sha256": "f169d2bb668e8abf6a01571b89a1e568ea82d0037447f4d2e4615dd984797539"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/classification_native.json",
+    "bytes": 2108,
+    "sha256": "51eb3e7c2e566a8004227884ebdebed429854afa4b2405f162fd8908a5ceea89"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/correction_native_v4.json",
+    "bytes": 13937,
+    "sha256": "15629f972f9d97599d0a0815bc0df107c155417e93f6d5f7a35ab53cd02ea94f"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/existing_native_fixtures.json",
+    "bytes": 1531,
+    "sha256": "6ee5dfaa5d11563915f1cdb65c04691390d1226063d877c851064232e6d2244f"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/final_audit.json",
+    "bytes": 1354,
+    "sha256": "62b15bbbcae7af28b8afc41f3239c4b49f6d9088bde090728f1126c4ec912488"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/input_audit.json",
+    "bytes": 849,
+    "sha256": "c341c3d3c2ff47874317a42e4a87706073357f62886d66c7031e5f378ff2d645"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/localization_plot.json",
+    "bytes": 2749,
+    "sha256": "b744acf9b4d4cdff6efa52133e6595330908a4c4055a4461131ed24c9354bf5a"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/material_comparison_v4.json",
+    "bytes": 119,
+    "sha256": "7723fc1a337fce7bb8a9b44d0abc6e6ff8373082b594c341e2bc5f10a4f3a51f"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/material_oracles_v4.json",
+    "bytes": 12641,
+    "sha256": "38ff42de8eac9d422d646647386f78f2d11fc3a22435d70ec0f86ea3c108b52c"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/material_verification_v4.json",
+    "bytes": 245036,
+    "sha256": "470dd260a1acf9dca7bdad02e4f6210a0d8b8c77a47b8fc363f0ca5afd2b9f06"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/recomputed_lower_trial.json",
+    "bytes": 683,
+    "sha256": "5bd801e55d800da0887f7b76abf3084f00850d06cc72891427afce079eaebe04"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/reuse_native.json",
+    "bytes": 2351,
+    "sha256": "e223f3aedde8da5a8434fc786ea200b730122ff4e34f37110d8d3316805d17cf"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/saved_output_audit.json",
+    "bytes": 546,
+    "sha256": "1368d822861e58e53b32c7500e19990f9b5acf0386c05f138003cf16d396fa7f"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/source_match.json",
+    "bytes": 126,
+    "sha256": "ce9c0c72b81961506a00b5b71dfade8cb8136c514fe6e3f91c818282b059d4eb"
+  },
+  {
+    "path": "docs/verification/srm_tangent_1m_20261130/spectral_native_v4.json",
+    "bytes": 116625,
+    "sha256": "30d81321b82cc736c85f7c0cd570ae7ca4f76c5ae26384676fdf537047a54da8"
+  },
+  {
+    "path": "tests/check_associated_correction_excel.py",
+    "bytes": 6072,
+    "sha256": "9ce87bd05ad2da73f01680b90543e496abf99f8f51d60fea3c058086b10713a5"
+  },
+  {
+    "path": "tests/check_associated_spectral_return_excel.py",
+    "bytes": 4393,
+    "sha256": "9818b1e0faf1f704b421a46a326a529e0deb2c027a5cd23741a4eac10e6c3823"
+  },
+  {
+    "path": "tests/check_material_correction_excel.py",
+    "bytes": 4339,
+    "sha256": "065d3ba38fe6f2859c88ac7355e4162d170e597e4c7fdd87504447563f5df193"
+  },
+  {
+    "path": "tests/check_shared_budget_classification_excel.py",
+    "bytes": 3577,
+    "sha256": "7e2f03f13dea3df5e180c064a66ef465f747522da7c24bf32c946ede35fa58c8"
+  },
+  {
+    "path": "tests/check_srm_apex_tangent_excel.py",
+    "bytes": 4677,
+    "sha256": "6e12bb346efc07653f6a5bd60f8b5adc3942c0a73ad38c63860380c5f7b6582e"
+  },
+  {
+    "path": "tests/check_srm_tangent_delivery.py",
+    "bytes": 6915,
+    "sha256": "c0b2af0953cd34ff3ac5a0b74377cad6a950697af90572288475d7c725253430"
+  },
+  {
+    "path": "tests/check_verified_failure_reuse_excel.py",
+    "bytes": 3853,
+    "sha256": "1b600af9b33a1c24cd351a1e0cb608085cc1995b5bf573facec3ff4c61090a9e"
+  },
+  {
+    "path": "tests/fixtures/associated_correction_points.json",
+    "bytes": 2765,
+    "sha256": "9af44f02c4bb1f8df52cba3dd0028a0661bed89991eb99d821336dc60e4cb734"
+  },
+  {
+    "path": "tests/fixtures/associated_near_apex_rejects.json",
+    "bytes": 62750,
+    "sha256": "aa96925279641f2d3b56bc23f6f3eab47019e6d2fe968b332bded4e4f7a9f704"
   }
 ]

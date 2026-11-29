@@ -1,0 +1,14 @@
+{
+  "saved_stage_results": {
+    "GRAVITY": "PASS",
+    "SRM": "PASS",
+    "stage_display_midpoint": 1.25625,
+    "saved_state_fs": 1.25,
+    "native_maximum_absolute_displacement_component_m": 14.923566419227672,
+    "srm_trials": 7
+  },
+  "gauss_points": 48468,
+  "all_saved_gauss_values_finite": true,
+  "maximum_saved_yield_function_kpa": 1e-12,
+  "last_failure_diagnostics": "failure_kind/failure_residual retain the last rejected Fs1.2625 trial; overall run completed PASS and final relative residual is6.098236486832803e-9."
+}

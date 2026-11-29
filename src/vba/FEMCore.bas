@@ -80,6 +80,7 @@ Public Type P2_MaterialPointOutput
   failureMessage As String
   iterations As Long
   UsedSubsteps As Long
+  TangentCorrectionOnly As Boolean ' Stress converged; tangent stores a correction operator, not a derivative
 End Type
 
 Public Type Element_Data '要素データ
@@ -254,7 +255,7 @@ Public P3FailureLinearResidual As Double
 Public P3FailureCorrection As Double
 Public P3FailurePlasticPoints As Long
 Public P3FailureMaxDisp As Double
-Public Const FEM_BUILD_STAMP As String = "20261128_ISSUE73_75_FIX_01"
+Public Const FEM_BUILD_STAMP As String = "20261129_SRM_TANGENT_FIX_05"
 Public Const P1_FORMULATION_PLANE_STRESS As String = "PLANE_STRESS_2D"
 Public Const P1_FORMULATION_PLANE_STRAIN As String = "PLANE_STRAIN_2D"
 Public Const P1_RESULT_COUNT As Long = 22
