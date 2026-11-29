@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 31793,
-    "sha256": "f2426cf98ad8ff1ee0add90873791090a18538e0912a8c732b9fb9b9502b8d8a"
+    "bytes": 32959,
+    "sha256": "7b97f4f54fa45c563e4ae8d8a9d301088ef2886da6409a7eeee37db65fcb8da0"
   },
   {
     "path": "docs/ACCELERATION_HISTORY.md",
@@ -11506,13 +11506,13 @@
   },
   {
     "path": "src/vba/FEMCore.bas",
-    "bytes": 54295,
-    "sha256": "ec0a2669d6681e1072b19024ba8da6c92c140e663a60fb9fd95fff1f0129eb83"
+    "bytes": 54356,
+    "sha256": "2e0214e53664720eabae4a11bdee02268505b8651f01ca7c26d3e4ce8b520ad8"
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 322096,
-    "sha256": "9fe7b48701f8a2255587e549f1868ddbe46f4b2cef67228907ffafbaa18f1d49"
+    "bytes": 322246,
+    "sha256": "3024adb21482038b36210cc953405eef8a9aff9ec5795b6085ba04239cd325e9"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -11561,8 +11561,8 @@
   },
   {
     "path": "src/vba/FEMIo.bas",
-    "bytes": 186010,
-    "sha256": "75470b000e18e1251d12467061c50fee847e523fb5c86db911affa1f5e412d2c"
+    "bytes": 188681,
+    "sha256": "ddefcb2ce2d33eae88d53aca8835b52235eb26a8ef299b833d9bd41496352605"
   },
   {
     "path": "src/vba/FEMJointWater.bas",
@@ -11596,8 +11596,8 @@
   },
   {
     "path": "src/vba/FEMPlasticLog.bas",
-    "bytes": 6883,
-    "sha256": "1d67525ea86d74739ff832d953b9eeb92979758b82cc1fb3b407ababf051273f"
+    "bytes": 7548,
+    "sha256": "d9cc0a665f263f617a31afa99348e9f107bc94da7cc843e758744cc6fab17cf8"
   },
   {
     "path": "src/vba/FEMPolicyLog.bas",
@@ -11701,8 +11701,8 @@
   },
   {
     "path": "src/vba/FEMWater.bas",
-    "bytes": 59216,
-    "sha256": "6936b31d52d75d06e496daea225c458c9e0ea2c15bf062e542845e69a739692f"
+    "bytes": 58712,
+    "sha256": "fb57a2cdddea93ddae47ad462795cc8b0e414230b60eb656fa39d0560883db17"
   },
   {
     "path": "src/vba/FEMWaterGeometry.bas",
@@ -14561,8 +14561,8 @@
   },
   {
     "path": "docs/SRM_TANGENT_FIX_20261130.md",
-    "bytes": 8276,
-    "sha256": "462c2298934cabe2abb198346fd7387d148a03fca17553a8df97366d955ed855"
+    "bytes": 8482,
+    "sha256": "deb806074fe073bfd741814cb19232a6c09806e509c2c3b0ff34df7046f27820"
   },
   {
     "path": "docs/figures/srm_localization_1m_20261130.png",
@@ -14666,8 +14666,8 @@
   },
   {
     "path": "tests/check_shared_budget_classification_excel.py",
-    "bytes": 3577,
-    "sha256": "7e2f03f13dea3df5e180c064a66ef465f747522da7c24bf32c946ede35fa58c8"
+    "bytes": 5342,
+    "sha256": "58cc5734f6d58f1f18ef2c55028d23240ebf9f35698ce0a4567b7e474365d396"
   },
   {
     "path": "tests/check_srm_apex_tangent_excel.py",
@@ -14676,8 +14676,8 @@
   },
   {
     "path": "tests/check_srm_tangent_delivery.py",
-    "bytes": 6915,
-    "sha256": "c0b2af0953cd34ff3ac5a0b74377cad6a950697af90572288475d7c725253430"
+    "bytes": 6928,
+    "sha256": "a40c32e3f0d06b9ba1a470626219ad1bbc87ed3154ecf8c2f830d8c688836c2c"
   },
   {
     "path": "tests/check_verified_failure_reuse_excel.py",
@@ -14693,5 +14693,140 @@
     "path": "tests/fixtures/associated_near_apex_rejects.json",
     "bytes": 62750,
     "sha256": "aa96925279641f2d3b56bc23f6f3eab47019e6d2fe968b332bded4e4f7a9f704"
+  },
+  {
+    "path": "delivery/2DSoilFEM_1m_open_issue_fix_20261130.zip",
+    "bytes": 9952636,
+    "sha256": "8694fede69f5ca1ad7201126cfdd11f1497a834e3a32f9b64ce8a5ca6f6e51c8"
+  },
+  {
+    "path": "docs/OPEN_ISSUES_AUDIT_20261130.md",
+    "bytes": 9549,
+    "sha256": "d0b71e34cf90b81eec1fdc0258ac5b6293a716689539d348ac0793476868066f"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130.json",
+    "bytes": 3886,
+    "sha256": "e7ccbe25f4cb52285e4493d385c591f3fec73fb3dd79a52b0b9d1544925f1c2b"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/all_passed.json",
+    "bytes": 4229,
+    "sha256": "140a269233f64374fd5456b539930ddabcd20cd72776cae2dbaedd2ff0ff0505"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/build.json",
+    "bytes": 671,
+    "sha256": "9ed2b2e8696b1024fc6f6d7203489ebc9143d2e0a35f5fa9a1750c273f582e91"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/checkpoint.json",
+    "bytes": 3692,
+    "sha256": "706d7a226100ffd10ff12d6fef64ca6ee478db86aedb5744260db235ca8fceb0"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/classification.json",
+    "bytes": 3539,
+    "sha256": "3438179684969a7581006ab57650ce2575ea9bdfc660f6a2ca2d2e6c0d115705"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/cumulative.json",
+    "bytes": 1070,
+    "sha256": "1e2e6ab76861b996e99fba3c3c47b9f50c9634648c2c7e88e25851f263c801cb"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/fixtures.json",
+    "bytes": 11810,
+    "sha256": "eeb902216d83cbdf1ebab976c52fa902050d4405d0bae5e45497473d7a9c29c8"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/issue26_physical_comparison.json",
+    "bytes": 2959,
+    "sha256": "7eb600bb7ae25041beff262acc9a6a12786203ee783d0b5291747ae68b14d4ca"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/issue67_before_reproducer.json",
+    "bytes": 521,
+    "sha256": "aa068071ac883b5a7a116a9419b214abfc4eafadf6497823d208d8595bd1c03d"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/issue78_before.json",
+    "bytes": 3597,
+    "sha256": "c3d7bdf5c171fa977b92bde719be2850d1860f5109f22b5dff70c2bd722c5d66"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/pr68_build.json",
+    "bytes": 292,
+    "sha256": "e3e59e24bb8a1cb8a27858c1cd56d03b870708d8c226b6aa051180fe52bfacd6"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/pr68_followups.json",
+    "bytes": 1506,
+    "sha256": "b38d5bd85548b363254f8e4cce3441d2c82b9d50fde1d06946b22a376bb751c7"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/pr68_issue71.json",
+    "bytes": 2182,
+    "sha256": "dd1cf212298d58159858fc7d8993d99c44a3d4ee63f4db56fc0e39254ca94568"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/provenance.json",
+    "bytes": 3306,
+    "sha256": "db2cf8097fc80bfeecc69e9739aab969084f1f3ea8c1ff94933aed7fd97e18d2"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/reuse.json",
+    "bytes": 2351,
+    "sha256": "f91e724e62d16f2cadb3598c9993eb2539d99557fc141b9d38bf5fad31835bcf"
+  },
+  {
+    "path": "docs/verification/open_issues_20261130/ui.json",
+    "bytes": 1805,
+    "sha256": "83fb3a8b68ea07cec4eced58a06e5dcc72ac4a662e0c451f4893c2bacf757940"
+  },
+  {
+    "path": "tests/check_issue26_cumulative_controls_excel.py",
+    "bytes": 2591,
+    "sha256": "e2c858cf0118ddccd1593b0819bc0a1c177809f32f51751fb14da1b7bc836afd"
+  },
+  {
+    "path": "tests/check_issue67_provenance_excel.py",
+    "bytes": 4774,
+    "sha256": "3ef5625de51523f55e54564091233be4f56554d7b11be4624b846bc62d5d9e59"
+  },
+  {
+    "path": "tests/check_open_issue_delivery.py",
+    "bytes": 7564,
+    "sha256": "b8ef59a4c30e8dea9b0be80ffd03241058ad44993ba5bd54ea42fb68aaf5d0b9"
+  },
+  {
+    "path": "tests/check_open_issue_fixtures_excel.py",
+    "bytes": 12415,
+    "sha256": "7666f71d3085f91749086f9683a7d86a4e6d947e62eb34f4e96c86eb3b5c082f"
+  },
+  {
+    "path": "tests/check_open_issue_ui_excel.py",
+    "bytes": 3935,
+    "sha256": "2bb91491fcdfbdc5a51f095e013d69c7197bf931cf31abeda14a3e9311872915"
+  },
+  {
+    "path": "tests/check_pr68_issue71_excel.py",
+    "bytes": 4434,
+    "sha256": "a28420bd561854c13ec8068f5e8eea39b1c03b9a12e21d54cc90da897b36659e"
+  },
+  {
+    "path": "tests/fixtures/issue43_saved_water_roundtrip.json",
+    "bytes": 2062,
+    "sha256": "fa67cedd1a568dcf907e67d78ac63d4e2531b17152a63aa433f8beeccee10e90"
+  },
+  {
+    "path": "tests/fixtures/issue67_dry_disabled_srm.json",
+    "bytes": 1756,
+    "sha256": "c9b1a56dacefb3dd3b066c255bb69816e59a980dd0350874dd3a8c38bf8e89cf"
+  },
+  {
+    "path": "tests/fixtures/issue67_wet_disabled_srm.json",
+    "bytes": 1988,
+    "sha256": "d0c39e6e3e35cf00b3000af6bee8ac7fa8ece39437bff8e38fe141802c362b7d"
   }
 ]

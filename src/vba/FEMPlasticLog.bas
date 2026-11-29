@@ -24,18 +24,35 @@ Public Sub PlasticLogResetElement(ByVal elementId As Long)
     mMultiplier(gp, elementId) = 0#
   Next gp
 End Sub
+Private Function PlasticLogElementUpdated(ByVal elementId As Long) As Boolean
+  Dim j As Long, dof As Long
+  ' Called before committing displacement. Pore-pressure changes can cause
+  ' a genuine material update at zero local displacement; preserve those.
+  If GWActive Or FSActive Or P6MixedUP Then PlasticLogElementUpdated = True: Exit Function
+  For j = 0 To 15
+    dof = Elem(elementId).elnode(j)
+    If dof >= 0 Then
+      If Abs(TDisp(dof) - P3CommittedDisp(dof)) > 1E-30 Then
+        PlasticLogElementUpdated = True: Exit Function
+      End If
+    End If
+  Next j
+End Function
+
 Public Sub PlasticLogAccepted()
   Dim elementId As Long, gp As Long, comp As Long
   If Not mReady Then PlasticLogResetState
   If Not mReady Then Exit Sub
   For elementId = 0 To NumberOfElement - 1
     If P3IsElementActive(elementId) Then
+      If PlasticLogElementUpdated(elementId) Then
       For gp = 0 To 3
         For comp = 0 To 3
           mTotal(comp, gp, elementId) = mTotal(comp, gp, elementId) + Elem(elementId).P2PlasticStrain(comp, gp)
         Next comp
         mMultiplier(gp, elementId) = mMultiplier(gp, elementId) + Elem(elementId).P2PlasticMultiplier(gp)
       Next gp
+      End If
     End If
   Next elementId
   mSteps = mSteps + 1

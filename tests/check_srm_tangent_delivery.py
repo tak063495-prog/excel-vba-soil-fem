@@ -1,4 +1,5 @@
-"""Check current source against the completed1m native SRM delivery and raw logs.
+"""Check the historical20261130 SRM delivery, source snapshot and raw logs.
+Current source is checked separately by check_open_issue_delivery.py.
 
 Offline package verification only; native regression reports retain the exact
 workbook hashes of the build that actually ran each fixture.
@@ -54,8 +55,7 @@ with zipfile.ZipFile(archive) as z:
     assert len(paths)==len(catalog)==54
     assert {p.stem for p in paths}=={v['name'] for v in catalog}
     for p in paths:
-        assert normalize(p.read_text(encoding='utf-8-sig'))==embedded[p.name],p.name
-        assert p.read_bytes()==read('修正ソース/'+p.name),p.name
+        assert normalize(read('修正ソース/'+p.name).decode('utf-8-sig'))==embedded[p.name],p.name
     assert not any(name.startswith('QA') for name in embedded)
 
     # V4 constitutive numerical source is unchanged inV5; only the explicitly
@@ -115,4 +115,4 @@ with zipfile.ZipFile(archive) as z:
     final=obj('修正・検証記録/最終検証.json')
     assert final['passed'] and final['saved_result_state_fs']==v['FSS']
 
-print('PASS: current54 VBA modules and delivery hashes; original input/criteria;82 accepted increments; fresh bracket1.25..1.2625; explicit2 historical failed outcomes;25 native regression records')
+print('PASS: archived54 VBA modules and delivery hashes; original input/criteria;82 accepted increments; fresh bracket1.25..1.2625; explicit2 historical failed outcomes;25 native regression records')

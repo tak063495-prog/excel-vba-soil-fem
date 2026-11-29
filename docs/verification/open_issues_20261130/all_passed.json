@@ -1,0 +1,100 @@
+{
+  "passed": true,
+  "commands": [
+    [
+      "tests/check_issue67_provenance_excel.py",
+      "--book",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\build\\candidate.xlsm",
+      "--out",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\release_validation_v2\\provenance"
+    ],
+    [
+      "tests/check_open_issue_ui_excel.py",
+      "--book",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\build\\candidate.xlsm",
+      "--out",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\release_validation_v2\\ui"
+    ],
+    [
+      "tests/check_open_issue_fixtures_excel.py",
+      "--book",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\build\\candidate.xlsm",
+      "--out",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\release_validation_v2\\fixtures",
+      "--fixtures",
+      "issues_xlsm/issue26_hold.json",
+      "issue67_dry_disabled_srm.json",
+      "issue67_wet_disabled_srm.json",
+      "issue43_saved_water_roundtrip.json",
+      "issues_xlsm/issue44_internal_head.json",
+      "issues_xlsm/issue44_external_linear.json",
+      "issues_xlsm/issue45_start_only.json",
+      "issues_xlsm/issue45_hidden_knot.json",
+      "issues_xlsm/issue45_equivalent.json",
+      "issues_xlsm/issue46_reordered.json",
+      "issues_xlsm/issue46_multiple.json",
+      "issues_xlsm/issue46_no_reset.json",
+      "issue62_67/dry_fixed_fs.json",
+      "issue62_67/minimum_step.json",
+      "issue62_67/joint_pressure_split.json",
+      "issue62_67/disabled_coupled_prefix.json",
+      "fixed_stress/column_smoke.json"
+    ],
+    [
+      "tests/check_checkpoint_repairs_excel.py",
+      "--runs-root",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\release_validation_v2\\fixtures_retry",
+      "--out",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\release_validation_v2\\checkpoint"
+    ],
+    [
+      "tests/check_issue26_cumulative_controls_excel.py",
+      "--fixture-book",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\release_validation_v2\\fixtures\\issue26_hold\\fresh_results.xlsm",
+      "--out",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\release_validation_v2\\cumulative"
+    ],
+    [
+      "tests/check_shared_budget_classification_excel.py",
+      "--book",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\build\\candidate.xlsm",
+      "--out",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\release_validation_v2\\classification"
+    ],
+    [
+      "tests/check_verified_failure_reuse_excel.py",
+      "--book",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\build\\candidate.xlsm",
+      "--out",
+      "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\open_issues_20261130\\release_validation_v2\\reuse"
+    ],
+    [
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_nonfinite_regression.py",
+      "-v"
+    ]
+  ],
+  "source_audit": {
+    "passed": true,
+    "compile_passed": true,
+    "source_catalog_modules": 54,
+    "all_embedded_modules": 102,
+    "input_cells_identical": 710691,
+    "all_nonversion_constants_identical": true,
+    "modified_modules": [
+      "FEMCore.bas",
+      "FEMEngine.bas",
+      "FEMIo.bas",
+      "FEMPlasticLog.bas",
+      "FEMWater.bas"
+    ],
+    "source_sha256": "97af6c25be79c35fc28d4f47a3d16971e9306ce8ea8e9b54b1750120801d755e",
+    "workbook_sha256": "0f33196c4d9812bc77b186028f734b3f413e52fb6f01a4247f56c93d2d9eefdd",
+    "scope": "Checkpoint Fs provenance, cumulative observer and early-stagnation SRM classification; constitutive math, mechanical acceptance and numerical criteria unchanged"
+  }
+}

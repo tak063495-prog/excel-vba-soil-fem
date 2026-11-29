@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "before_source_sha256": "0a4f3955ec887177d4479b6e12fcd7ed7ccb679fbc7334a808f12a98d74f7189",
+  "after_source_sha256": "0f33196c4d9812bc77b186028f734b3f413e52fb6f01a4247f56c93d2d9eefdd",
+  "scope": "Actual4-stage physical fields compared before/after cumulative observer correction; checkpoint provenance did not alter these physical fields",
+  "checks": [
+    {
+      "stage": "stg01_GRAVITY",
+      "field": "node.csv",
+      "max_difference": 0,
+      "before_sha256": "9cee0b5fdf555ddd3027a99c05c609e413a32ebc5e217aa177a4cfe49b4a480f",
+      "after_sha256": "9cee0b5fdf555ddd3027a99c05c609e413a32ebc5e217aa177a4cfe49b4a480f"
+    },
+    {
+      "stage": "stg01_GRAVITY",
+      "field": "gauss.csv",
+      "max_difference": 0,
+      "before_sha256": "6dd85a20cf74a0ce09e01cc1cbb5b2cfbd70581ce147e2408fd783dd80219f94",
+      "after_sha256": "6dd85a20cf74a0ce09e01cc1cbb5b2cfbd70581ce147e2408fd783dd80219f94"
+    },
+    {
+      "stage": "stg02_GRAVITY",
+      "field": "node.csv",
+      "max_difference": 0,
+      "before_sha256": "9cee0b5fdf555ddd3027a99c05c609e413a32ebc5e217aa177a4cfe49b4a480f",
+      "after_sha256": "9cee0b5fdf555ddd3027a99c05c609e413a32ebc5e217aa177a4cfe49b4a480f"
+    },
+    {
+      "stage": "stg02_GRAVITY",
+      "field": "gauss.csv",
+      "max_difference": 0,
+      "before_sha256": "6dd85a20cf74a0ce09e01cc1cbb5b2cfbd70581ce147e2408fd783dd80219f94",
+      "after_sha256": "6dd85a20cf74a0ce09e01cc1cbb5b2cfbd70581ce147e2408fd783dd80219f94"
+    },
+    {
+      "stage": "stg03_APPLY",
+      "field": "node.csv",
+      "max_difference": 0,
+      "before_sha256": "e6a608a3ee3b7d1d65fe889c7b572f7e6072099c01206670d911ad8d0bbcb392",
+      "after_sha256": "e6a608a3ee3b7d1d65fe889c7b572f7e6072099c01206670d911ad8d0bbcb392"
+    },
+    {
+      "stage": "stg03_APPLY",
+      "field": "gauss.csv",
+      "max_difference": 0,
+      "before_sha256": "dd39c00a90ae216ed430b918486ec9ec08522c8905a3a179a93041b1ced0e3f2",
+      "after_sha256": "dd39c00a90ae216ed430b918486ec9ec08522c8905a3a179a93041b1ced0e3f2"
+    },
+    {
+      "stage": "stg04_APPLY",
+      "field": "node.csv",
+      "max_difference": 0,
+      "before_sha256": "e6a608a3ee3b7d1d65fe889c7b572f7e6072099c01206670d911ad8d0bbcb392",
+      "after_sha256": "e6a608a3ee3b7d1d65fe889c7b572f7e6072099c01206670d911ad8d0bbcb392"
+    },
+    {
+      "stage": "stg04_APPLY",
+      "field": "gauss.csv",
+      "max_difference": 0,
+      "before_sha256": "dd39c00a90ae216ed430b918486ec9ec08522c8905a3a179a93041b1ced0e3f2",
+      "after_sha256": "dd39c00a90ae216ed430b918486ec9ec08522c8905a3a179a93041b1ced0e3f2"
+    }
+  ],
+  "hold_controls": [
+    {
+      "from_stage": "stg01_GRAVITY",
+      "to_stage": "stg02_GRAVITY",
+      "before_bug_delta": 0.0002725628813307,
+      "after_fixed_delta": 0.0
+    },
+    {
+      "from_stage": "stg03_APPLY",
+      "to_stage": "stg04_APPLY",
+      "before_bug_delta": 0.00011718927022914001,
+      "after_fixed_delta": 0.0
+    }
+  ]
+}
