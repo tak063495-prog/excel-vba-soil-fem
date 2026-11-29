@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "compiler": "w64devkit1.23.0 GCC14.1.0 with x87 strict material flags; MSVC2022 strict solver; Eigen3.4.0",
+  "toolchain_url": "https://github.com/skeeto/w64devkit/releases/tag/v1.23.0",
+  "eigen_url": "https://gitlab.com/libeigen/eigen/-/releases/3.4.0",
+  "commands": [
+    "native/build_combined.cmd",
+    "native/build_sparse.cmd <Eigen3.4.0 directory>"
+  ],
+  "source_files": {
+    "native/build.cmd": "6500ad3dba257cdc6660126bb4cf1cf4ae10634039af0b9c450681eb5863d893",
+    "native/build_combined.cmd": "31770ff80e7983eef1e1440cd36cd6b7065c62d81a603be37078d1ea28762c27",
+    "native/build_sparse.cmd": "701f5e9fb75374e5a224cd540003690e873a3a56f82f8628f269e60013733cfb",
+    "native/EIGEN_NOTICE.txt": "6be0e86f4fce9c20f53d5e8d450ce28f0ea91085225fc339ca79e109043bf3f4",
+    "native/sfn_assembly.c": "af1dae5a38f5ea1b5267c68cb034c5017566dd56fca1192a9637024f28c94456",
+    "native/sfn_assembly.h": "07240118109ed46ed7e33ae56307eb6b798e1ace5c1ecd46f8dbbf917abe68d3",
+    "native/sfn_fp.asm": "13faa67021263e8e667c91ecd7a4b75607255ee2302e5c53405a1c1fe3ccdc11",
+    "native/sfn_gmres.c": "918d7b95d3466b17fd1542bd0c6bb10a790deaf210b48b4f8ed86503af0ee676",
+    "native/sfn_simd.c": "cd9c5dbcd8ffec2485e5b49b9cab32c8a053920621cf03ca6438bfc8ddd29cdc",
+    "native/sfn_simd.h": "18d7ada306e24580b68cd8d7a4f26545d44f722b100c2d3bcabd88f41a5f3d12",
+    "native/sfn_state.c": "70403674909c63d5c18417e4da241db9b634d432b7567544cb23f707974c3315",
+    "native/sfn_state.h": "6cfb3d15a9e09a09d10fa22f1bb9d8e67e49e6d3ef093956e08e375551812509",
+    "native/soilfem_combined.def": "51b2391315cd7b719054b024c6129201ec23e59fb34e61cbac960aea29938645",
+    "native/soilfem_mat.c": "9cfc9aa71303315293e76fe90bcc1bd6bffe16b04c263673175791a07cc2e0a1",
+    "native/soilfem_native.c": "c47ba4f236a3164ee1d253799ae28ae18fd77cfa8a270850bee68e15c2f50510",
+    "native/soilfem_sparse.cpp": "23cc05386a9c194a9122f27407e2475d789710c325db7bfe6bbc217fdd8772cb",
+    "native/licenses/Eigen-BSD.txt": "51928dce36213c5333ba3172e847d735d4c6e9b7ff2722a326c49067155b82eb",
+    "native/licenses/Eigen-MPL-2.0.txt": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+    "native/strict_band/build.py": "2a4b7304983e444c851d17bea9780f87987762a867f272468ccdb6309eac46e4",
+    "native/strict_band/soilfem_band_fast.c": "96eaa530a5928373cfbd8eaf678294605d9eb8287367b0eb8f334e749c7e0eda"
+  },
+  "dll_sha256": {
+    "soilfem_band_fast_x64.dll": "5608e5b3c895162fbbb57b5ed4722e17e8c936a28d70679f02526658720d151f",
+    "soilfem_native_x64.dll": "e4d1fcfd8329523c0504b477db6893b70d03dbd6075d88ac3e5052f87d2c3050",
+    "soilfem_sparse_x64.dll": "41188a4f7718abb45a173d20d2f658625059652427c2f8b6b0f271226527cc25"
+  },
+  "strict_band_unchanged": true
+}

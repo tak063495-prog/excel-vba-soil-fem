@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "native_excel": true,
+  "result": "PASS|extensions=447|decreasing_iterations=15003|tiny_relative_decrease=1e-11|plateau,growth,invalid,reset,duplicate,disabled|recovery_reservations=4;fresh,stale,duplicate,window,disabled,reset,bounds"
+}

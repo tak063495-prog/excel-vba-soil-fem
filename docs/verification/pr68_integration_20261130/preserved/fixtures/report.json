@@ -1,0 +1,494 @@
+{
+  "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e",
+  "records": [
+    {
+      "case": "issue26_hold",
+      "status": "PASS|",
+      "seconds": 8.036267042160034,
+      "fixture_sha256": "1d77306b9b71289c612da0d2b814fb2a78dfae928c1ad24cef9df83b80090551",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        0,
+        0
+      ],
+      "passed": true,
+      "cumulative_hold_deltas": [
+        0.0,
+        0.0
+      ],
+      "real_loading_plastic_delta": 8.640683519203e-05,
+      "expected_cumulative_bug": false
+    },
+    {
+      "case": "issue67_dry_disabled_srm",
+      "status": "PASS|",
+      "seconds": 7.6660075187683105,
+      "fixture_sha256": "c9b1a56dacefb3dd3b066c255bb69816e59a980dd0350874dd3a8c38bf8e89cf",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.2,
+        1.2,
+        0.0,
+        1.2,
+        0.0,
+        "FIXED_FS_VERIFIED",
+        1,
+        2
+      ],
+      "passed": true,
+      "resumed": "PASS|",
+      "result_rows": [
+        [
+          1.0,
+          "GRAVITY",
+          null,
+          "PASS",
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          "再開スキップ（外部出力）"
+        ],
+        [
+          2.0,
+          "SRM",
+          null,
+          "PASS",
+          1.2,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          "保存Fsを復元。判定=FIXED_FS_VERIFIED Fs=1.2"
+        ],
+        [
+          3.0,
+          "SRM",
+          null,
+          "PASS",
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          "再開スキップ（外部出力）"
+        ],
+        [
+          4.0,
+          "APPLY",
+          null,
+          "PASS",
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          "再開スキップ（外部出力）"
+        ]
+      ],
+      "physical_max_error": 4.440892098500626e-13,
+      "legacy_result": "PASS|",
+      "invalid_source_controls": [
+        {
+          "source": "3",
+          "result": "INPUT_ERROR|チェックポイントのFs診断情報が不完全です。"
+        },
+        {
+          "source": "4",
+          "result": "INPUT_ERROR|チェックポイントのFs診断情報が不完全です。"
+        },
+        {
+          "source": "999",
+          "result": "INPUT_ERROR|チェックポイントのFs診断情報が不完全です。"
+        },
+        {
+          "source": "-1",
+          "result": "INPUT_ERROR|チェックポイントのFs照査元工程IDが不正です。"
+        },
+        {
+          "source": "NaN",
+          "result": "INPUT_ERROR|チェックポイントのFs照査元工程IDが不正です。"
+        },
+        {
+          "source": "2\nFOS_STAGE_ID=2",
+          "result": "INPUT_ERROR|チェックポイントのFs照査元工程IDが不正です。"
+        }
+      ]
+    },
+    {
+      "case": "issue67_wet_disabled_srm",
+      "status": "PASS|",
+      "seconds": 9.055276155471802,
+      "fixture_sha256": "d0c39e6e3e35cf00b3000af6bee8ac7fa8ece39437bff8e38fe141802c362b7d",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.2,
+        1.2,
+        0.0,
+        1.2,
+        0.0,
+        "FIXED_FS_VERIFIED",
+        1,
+        2
+      ],
+      "passed": true,
+      "resumed": "PASS|",
+      "result_rows": [
+        [
+          1.0,
+          "GRAVITY",
+          null,
+          "PASS",
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          "再開スキップ（外部出力）"
+        ],
+        [
+          2.0,
+          "SRM",
+          null,
+          "PASS",
+          1.2,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          "保存Fsを復元。判定=FIXED_FS_VERIFIED Fs=1.2"
+        ],
+        [
+          3.0,
+          "SRM",
+          null,
+          "PASS",
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          "再開スキップ（外部出力）"
+        ],
+        [
+          4.0,
+          "APPLY",
+          null,
+          "PASS",
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          "再開スキップ（外部出力）"
+        ]
+      ],
+      "physical_max_error": 4.1744385725905886e-13,
+      "legacy_result": "PASS|",
+      "invalid_source_controls": [
+        {
+          "source": "3",
+          "result": "INPUT_ERROR|チェックポイントのFs診断情報が不完全です。"
+        },
+        {
+          "source": "4",
+          "result": "INPUT_ERROR|チェックポイントのFs診断情報が不完全です。"
+        },
+        {
+          "source": "999",
+          "result": "INPUT_ERROR|チェックポイントのFs診断情報が不完全です。"
+        },
+        {
+          "source": "-1",
+          "result": "INPUT_ERROR|チェックポイントのFs照査元工程IDが不正です。"
+        },
+        {
+          "source": "NaN",
+          "result": "INPUT_ERROR|チェックポイントのFs照査元工程IDが不正です。"
+        },
+        {
+          "source": "2\nFOS_STAGE_ID=2",
+          "result": "INPUT_ERROR|チェックポイントのFs照査元工程IDが不正です。"
+        }
+      ]
+    },
+    {
+      "case": "issue43_saved_water_roundtrip",
+      "status": "PASS|",
+      "seconds": 9.164566278457642,
+      "fixture_sha256": "fa67cedd1a568dcf907e67d78ac63d4e2531b17152a63aa433f8beeccee10e90",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        "FIXED_FS_VERIFIED",
+        1,
+        3
+      ],
+      "passed": true,
+      "water_snapshot_roundtrip": "PASS: actual private snapshot restored after deliberately changed profile; not a naturally generated failed SRM trial"
+    },
+    {
+      "case": "issue44_internal_head",
+      "status": "ERROR|共有する内部透水面へHEADを指定できません。内部の注排水源は未対応です。外周の水頭境界を指定してください。",
+      "seconds": 0.05653810501098633,
+      "fixture_sha256": "f4d5634f0e44bb942fde36598ef603e974744ea3d13099695ac613c9be09e4f3",
+      "passed": true,
+      "expected_input_rejection": true
+    },
+    {
+      "case": "issue44_external_linear",
+      "status": "PASS|",
+      "seconds": 9.311975240707397,
+      "fixture_sha256": "d77348d3e888bb5cd213151c253af59b58eb701d29a2c2bd3795ff0753d16b88",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "issue45_start_only",
+      "status": "ERROR|外水位と地盤水圧場に水頭差があります。定常浸透へ切り替え、透水係数と境界条件を入力してください。",
+      "seconds": 0.05489516258239746,
+      "fixture_sha256": "1eed603709c1907f51281d705091aaae9913fee61bf83467573bce5dddbbf7d7",
+      "passed": true,
+      "expected_input_rejection": true
+    },
+    {
+      "case": "issue45_hidden_knot",
+      "status": "ERROR|外水位と地盤水圧場に水頭差があります。定常浸透へ切り替え、透水係数と境界条件を入力してください。",
+      "seconds": 0.05429697036743164,
+      "fixture_sha256": "bc5e46ce3e19c5db68305569dca8e00ad851919cf93ba0ea5a55a3549ce74886",
+      "passed": true,
+      "expected_input_rejection": true
+    },
+    {
+      "case": "issue45_equivalent",
+      "status": "PASS|",
+      "seconds": 7.976602077484131,
+      "fixture_sha256": "21b582cc5aee88cf2378769afdac549b61d94a405aa4cb626709998493194cb0",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "issue46_reordered",
+      "status": "PASS|",
+      "seconds": 7.822883129119873,
+      "fixture_sha256": "d1199219fbf950012ee6f542dab6cda660e1285a1b772e2d76fd41de1e6350d3",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        0,
+        0
+      ],
+      "passed": true,
+      "actual_result_plot_shapes": 54
+    },
+    {
+      "case": "issue46_multiple",
+      "status": "PASS|",
+      "seconds": 8.056296348571777,
+      "fixture_sha256": "6aacdf4a3dae95196eb9d38f89364fc0d00b2510b57d6217f666869d4450fb3e",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        0,
+        0
+      ],
+      "passed": true,
+      "actual_result_plot_shapes": 54
+    },
+    {
+      "case": "issue46_no_reset",
+      "status": "PASS|",
+      "seconds": 8.129565715789795,
+      "fixture_sha256": "4845b407048529bb113f45ebc62a8239c13c3101bafeed7bd67e273b568431c4",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        0,
+        0
+      ],
+      "passed": true,
+      "actual_result_plot_shapes": 54,
+      "changed_input_guard": "ERROR|-2147217794 [保存結果と入力の照合] 結果と入力の座標が一致しません。再解析してください。"
+    },
+    {
+      "case": "dry_fixed_fs",
+      "status": "PASS|",
+      "seconds": 8.264374494552612,
+      "fixture_sha256": "2b50b3a8cd66968e8014083b99ff54ef66cd587178771081c9ab25415bdc994e",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.2,
+        1.2,
+        0.0,
+        1.2,
+        0.0,
+        "FIXED_FS_VERIFIED",
+        1,
+        2
+      ],
+      "passed": true
+    },
+    {
+      "case": "minimum_step",
+      "status": "PASS|",
+      "seconds": 8.779137134552002,
+      "fixture_sha256": "ad4008f67860bebff0b5dcf13e3dc668542bfb6aad5daf0e96c5df32962d5327",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "joint_pressure_split",
+      "status": "PASS|",
+      "seconds": 9.057651042938232,
+      "fixture_sha256": "d6f5b72e40861714648344265e0d7e90f7c54044badad10670f29d7fcc2186ff",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "disabled_coupled_prefix",
+      "status": "PASS|",
+      "seconds": 8.241115808486938,
+      "fixture_sha256": "da1d7cc8518e6ce3462d5dc0db6229580e72a9e0699166aead64df402eb05c13",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "column_smoke",
+      "status": "PASS|",
+      "seconds": 12.335203409194946,
+      "fixture_sha256": "55caf696e5e7755943cd1a5732fc4e072c5d7253784e6f54088af98ad8a9a4f6",
+      "state": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "invalid_saturated_density",
+      "status": "ERROR|飽和単位体積重量は正数かつ湿潤値以上です。材料=1",
+      "seconds": 0.021677732467651367,
+      "fixture_sha256": "54ef3b9fa17c839f47862b4ce0b2c687dbac6303af8dcda5a5b0b0c15569003b",
+      "passed": true,
+      "expected_input_rejection": true
+    },
+    {
+      "case": "partial_static_default_error",
+      "status": "ERROR|水位線「W0」は対象Xを覆う2点以上が必要です。X=0",
+      "seconds": 0.05359029769897461,
+      "fixture_sha256": "c99860988d53cf7cbf78cd650b9b65b8fbf11fccd7bc7256ae7ab4d654f93c0a",
+      "passed": true,
+      "expected_input_rejection": true
+    }
+  ]
+}

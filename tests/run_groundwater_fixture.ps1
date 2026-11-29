@@ -1,6 +1,7 @@
 ﻿param([Parameter(Mandatory=$true)][string]$Book,[Parameter(Mandatory=$true)][string]$Fixture,[Parameter(Mandatory=$true)][string]$Out,[switch]$Resume,[string]$Flow="INCONSISTENT",[string]$Native="AUTO",[switch]$FrontUi,[string]$ResumeState='',[switch]$ReopenResume,[ValidateSet('','FS','FS_UI','FLAG','CAPTURE','SAVE','PLASTIC','WRITE_TIME','WRITE_STAGE','PLCSV_TIME','PLCSV_STAGE','FSCSV_TIME','FSCSV_STAGE','LEDGERCSV_TIME','LEDGERCSV_STAGE','GWCSV_TIME','GWCSV_STAGE','FSCSV_TIME_UI')][string]$CancelAt='',[ValidateSet(5,18)][int]$FaultNumber=18,[ValidateRange(0,100)][int]$CancelAfterAccepted=2,[switch]$CheckLedger,[switch]$ExpectedOrdinaryFailure,[switch]$WaterObservables)
 $ErrorActionPreference='Stop'
-if(Get-Process EXCEL -ErrorAction SilentlyContinue){throw 'Another Excel is running; do not dispatch.'}
+$preexistingExcelIds=@(Get-Process EXCEL -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
+Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public static class SoilFEMFixtureOwner {[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd,out uint processId);}'
 if(Test-Path -LiteralPath $Out){throw 'Preserve previous evidence.'}
 $Book=(Resolve-Path -LiteralPath $Book).Path;$Fixture=(Resolve-Path -LiteralPath $Fixture).Path
 $Out=[IO.Path]::GetFullPath($Out);New-Item -ItemType Directory -Path $Out | Out-Null
@@ -9,7 +10,13 @@ $copy=Join-Path $Out ($data.name+'.xlsm');Copy-Item -LiteralPath $Book -Destinat
 Copy-Item -LiteralPath (Join-Path (Split-Path $Book) 'soilfem_native_x64.dll') -Destination $Out
 $sparseDll=Join-Path (Split-Path $Book) 'soilfem_sparse_x64.dll'
 if(Test-Path -LiteralPath $sparseDll){Copy-Item -LiteralPath $sparseDll -Destination $Out}
+$bandFastDll=Join-Path (Split-Path $Book) 'soilfem_band_fast_x64.dll'
+if(Test-Path -LiteralPath $bandFastDll){Copy-Item -LiteralPath $bandFastDll -Destination $Out}
 $xl=New-Object -ComObject Excel.Application
+[uint32]$fixtureExcelPid=0
+[void][SoilFEMFixtureOwner]::GetWindowThreadProcessId([IntPtr]$xl.Hwnd,[ref]$fixtureExcelPid)
+if($fixtureExcelPid -eq 0 -or $preexistingExcelIds -contains $fixtureExcelPid){throw 'Fixture dispatch did not create a separate Excel process; existing sessions were not opened or closed.'}
+@{pid=$fixtureExcelPid;preexisting_pids=$preexistingExcelIds;owned_separate_instance=$true}|ConvertTo-Json|Set-Content (Join-Path $Out 'excel_owner.json') -Encoding UTF8
 try{
  $xl.DisplayAlerts=$false;$xl.EnableEvents=[bool]$data.shape;$xl.AutomationSecurity=1
  $wb=$xl.Workbooks.Open($copy,0,$false);$xl.EnableEvents=$false
@@ -186,6 +193,10 @@ End Function
  if($data.water.timeOptions){Rows $water 12 29 $data.water.timeOptions 10}
  if($data.water.drainSets){Rows $water 216 22 $data.water.drainSets 7}
  if($data.water.timeCurves){Rows $water 420 22 $data.water.timeCurves 3}
+ SetSetting 'MESH_GEN_COMPARE' 1
+ # These fixture copies use their explicit small mesh, not the1m prepared cache.
+ $fixtureCache=$null;try{$fixtureCache=$wb.Worksheets.Item('SRM準備メッシュ')}catch{}
+ if($null -ne $fixtureCache){$fixtureCache.Unprotect();$fixtureCache.UsedRange.ClearContents()}
  SetSetting 'EXPORT_MODE' $(if($Resume){'STAGE'}else{'OFF'});SetSetting 'EXPORT_LOAD' '';SetSetting 'FLOW_POLICY' $Flow;SetSetting 'NATIVE_DLL' $Native;SetSetting 'OUTPUT_STAGE_MODE' 'ALL'
  # A partial-profile option from the template must not leak into transient fixtures.
  SetSetting 'GW_PROFILE_OUTSIDE' 'ERROR'

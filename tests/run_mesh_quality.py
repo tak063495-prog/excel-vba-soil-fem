@@ -8,7 +8,7 @@ ap.add_argument('--book',type=Path,required=True)
 a=ap.parse_args();path=a.book.resolve();folder=path.parent
 if a.mode=='regression':
     path=folder/'quality_regression.xlsm';assert not path.exists();shutil.copy2(a.book,path)
-app=win32com.client.DispatchEx('Excel.Application');app.DisplayAlerts=False;app.EnableEvents=False;app.Visible=True
+app=win32com.client.DispatchEx('Excel.Application');app.DisplayAlerts=False;app.EnableEvents=False;app.Visible=False
 pid=win32process.GetWindowThreadProcessId(app.Hwnd)[1]
 (folder/(a.mode+'_process.json')).write_text(json.dumps({'pid':pid,'book':str(path),'python_pid':os.getpid()}),encoding='utf-8')
 wb=None
@@ -50,7 +50,8 @@ try:
         print('PREFLIGHT',app.Run(prefix+'QualityPreflight'),flush=True)
         solve=app.Run(prefix+'M6Run');print(solve,flush=True);assert solve.startswith('PASS'),solve
         local=app.Run(prefix+'QualityRefinementFixture');print(local,flush=True);assert local.startswith('PASS'),local
-        report={'status':'PASS','pure_quality':result,'validity_and_diagonal':negative,'edge_flip':flip,'mixed_patch':solve,'local_refinement':local}
+        large=app.Run(prefix+'QualityLargeDelaunay');print(large,flush=True);assert large.startswith('PASS'),large
+        report={'status':'PASS','pure_quality':result,'validity_and_diagonal':negative,'edge_flip':flip,'mixed_patch':solve,'local_refinement':local,'large_delaunay':large}
         wb.VBProject.VBComponents.Remove(helper)
     elif a.mode=='generate':
         app.Run(prefix+'MeshQualityEnsureSettings')

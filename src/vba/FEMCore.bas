@@ -80,6 +80,7 @@ Public Type P2_MaterialPointOutput
   failureMessage As String
   iterations As Long
   UsedSubsteps As Long
+  TangentCorrectionOnly As Boolean ' Stress converged; tangent stores a correction operator, not a derivative
 End Type
 
 Public Type Element_Data '要素データ
@@ -246,6 +247,7 @@ Public P3FosMid As Double
 Public P3FosWidth As Double
 Public P3FosBracket As Boolean
 Public P3FosInterpretation As String
+Public P3FosSourceStageId As Long
 Public P3SrmTrialClassification As String
 Public P3FailureKind As String
 Public P3FailureLambda As Double
@@ -254,7 +256,7 @@ Public P3FailureLinearResidual As Double
 Public P3FailureCorrection As Double
 Public P3FailurePlasticPoints As Long
 Public P3FailureMaxDisp As Double
-Public Const FEM_BUILD_STAMP As String = "20261024_FIXED_STRESS_07"
+Public Const FEM_BUILD_STAMP As String = "20261130_PR68_INTEGRATED_03"
 Public Const P1_FORMULATION_PLANE_STRESS As String = "PLANE_STRESS_2D"
 Public Const P1_FORMULATION_PLANE_STRAIN As String = "PLANE_STRAIN_2D"
 Public Const P1_RESULT_COUNT As Long = 22
@@ -508,7 +510,7 @@ Public Const P3_DEFAULT_INCREMENT_COUNT As Long = 100
 Public Const P3_INITIAL_SELF_WEIGHT_INCREMENT_COUNT As Long = 10
 Public Const P3_GRAVITY_STEP_SIZE As Double = 0.1
 Public Const P3_APPLY_STEP_SIZE As Double = 0.05
-Public Const P3_MAX_GLOBAL_ITERATIONS As Long = 100
+Public Const P3_MAX_GLOBAL_ITERATIONS As Long = 50
 Public Const P3_MAX_STEP_RETRIES As Long = 8
 Public Const P3_MAX_STRENGTH_RETRIES As Long = 25
 Public Const P3_MIN_STEP_FACTOR As Double = 0.000001
@@ -1136,6 +1138,7 @@ End Function
 Public Sub ResetAnalysisState()
   P3FosPass = 0#: P3FosFail = 0#: P3FosMid = 0#: P3FosWidth = 0#: P3FosBracket = False
   P3FosInterpretation = "NOT_EVALUATED": P3SrmTrialClassification = "NONE"
+  P3FosSourceStageId = 0
   P3ResetFailureDiagnostics
   Dim resultId As Long
   AnalysisOK = False

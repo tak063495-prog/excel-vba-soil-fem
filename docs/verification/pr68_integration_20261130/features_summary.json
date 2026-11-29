@@ -1,0 +1,383 @@
+{
+  "passed": true,
+  "records": [
+    {
+      "name": "sparse_matrix",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 359.255053000059,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_sparse_direct_option.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\sparse_matrix",
+        "--case",
+        "face_support/static",
+        "--case",
+        "mixed_t6/mixed_water",
+        "--case",
+        "linear_solver/gmres_water_plastic"
+      ]
+    },
+    {
+      "name": "gmres",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 325.16787730006035,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_gmres_solver_option.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\gmres"
+      ]
+    },
+    {
+      "name": "native_dry_water",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 167.7780330000678,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_native_dry_water.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\native_dry_water"
+      ]
+    },
+    {
+      "name": "static_steps",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 163.30480869999155,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_static_step_integration.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\static_steps"
+      ]
+    },
+    {
+      "name": "coordinate_explicit",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 42.18030990008265,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_checkpoint_coordinate_precision.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\coordinate_explicit",
+        "--material-profile",
+        "explicit"
+      ]
+    },
+    {
+      "name": "coordinate_wildcard",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 41.24371599999722,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_checkpoint_coordinate_precision.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\coordinate_wildcard",
+        "--material-profile",
+        "wildcard"
+      ]
+    },
+    {
+      "name": "coordinate_blank",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 42.23706640000455,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_checkpoint_coordinate_precision.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\coordinate_blank",
+        "--material-profile",
+        "blank"
+      ]
+    },
+    {
+      "name": "coordinate_wildcard_override",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 42.21337270003278,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_checkpoint_coordinate_precision.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\coordinate_wildcard_override",
+        "--material-profile",
+        "wildcard",
+        "--saved-profile-override"
+      ]
+    },
+    {
+      "name": "coordinate_blank_override",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 42.33993599994574,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_checkpoint_coordinate_precision.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\coordinate_blank_override",
+        "--material-profile",
+        "blank",
+        "--saved-profile-override"
+      ]
+    },
+    {
+      "name": "davis_reference_auto",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 31.329553499934264,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\fixtures\\elastic_structure\\davis_reference_auto.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\davis_reference_auto",
+        "-Flow",
+        "DAVIS",
+        "-Native",
+        "AUTO",
+        "-Resume",
+        "-ReopenResume"
+      ]
+    },
+    {
+      "name": "davis_elastic_auto",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 31.474950600066222,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\fixtures\\elastic_structure\\davis_elastic_auto.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\davis_elastic_auto",
+        "-Flow",
+        "DAVIS",
+        "-Native",
+        "AUTO",
+        "-Resume",
+        "-ReopenResume"
+      ]
+    },
+    {
+      "name": "davis_elastic_off",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 32.28050900006201,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\fixtures\\elastic_structure\\davis_elastic_off.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\davis_elastic_off",
+        "-Flow",
+        "DAVIS",
+        "-Native",
+        "OFF",
+        "-Resume",
+        "-ReopenResume"
+      ]
+    },
+    {
+      "name": "inconsistent_reference_auto",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 66.98970919998828,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\fixtures\\elastic_structure\\inconsistent_reference_auto.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\inconsistent_reference_auto",
+        "-Flow",
+        "INCONSISTENT",
+        "-Native",
+        "AUTO",
+        "-Resume",
+        "-ReopenResume"
+      ]
+    },
+    {
+      "name": "inconsistent_elastic_auto",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 31.308591300039552,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\fixtures\\elastic_structure\\inconsistent_elastic_auto.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\inconsistent_elastic_auto",
+        "-Flow",
+        "INCONSISTENT",
+        "-Native",
+        "AUTO",
+        "-Resume",
+        "-ReopenResume"
+      ]
+    },
+    {
+      "name": "inconsistent_elastic_off",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 32.92530150001403,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\fixtures\\elastic_structure\\inconsistent_elastic_off.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\inconsistent_elastic_off",
+        "-Flow",
+        "INCONSISTENT",
+        "-Native",
+        "OFF",
+        "-Resume",
+        "-ReopenResume"
+      ]
+    },
+    {
+      "name": "elastic_structure_compare",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 7.762239400064573,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_elastic_structure.py",
+        "--runs-root",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\elastic_structure_comparison.json"
+      ]
+    },
+    {
+      "name": "partial_density",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 32.65274060005322,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\fixtures\\static_density\\partial_static_density.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\partial_density",
+        "-Flow",
+        "DAVIS",
+        "-Native",
+        "AUTO",
+        "-Resume",
+        "-ReopenResume"
+      ]
+    },
+    {
+      "name": "face_csr",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 32.59549379989039,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\fixtures\\face_support\\csr.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\face_csr",
+        "-Flow",
+        "INCONSISTENT",
+        "-Native",
+        "AUTO",
+        "-Resume",
+        "-ReopenResume"
+      ]
+    },
+    {
+      "name": "face_csr_tangent",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 19.862246499978937,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\check_face_support.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\face_csr\\fresh_results.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\features\\face_csr_tangent"
+      ]
+    },
+    {
+      "name": "mesh_generation",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 17.306619900045916,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\repo\\tests\\run_mesh_quality.py",
+        "regression",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\pr68_integration_20261130\\validation_v3\\mesh_seed\\fresh_results.xlsm"
+      ]
+    }
+  ],
+  "planned_jobs": 20
+}

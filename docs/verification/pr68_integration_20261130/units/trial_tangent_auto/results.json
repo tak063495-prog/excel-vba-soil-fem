@@ -1,0 +1,11 @@
+{
+  "native": "AUTO",
+  "analysis": "PASS",
+  "plastic_gp": 4,
+  "elastic_yielded_gp": 0,
+  "dirty_after_restore": true,
+  "plastic_vs_elastic_matrix": 21978.401842809246,
+  "restored_matrix_error": 0.0,
+  "native_state_copies": 1,
+  "status": "PASS"
+}

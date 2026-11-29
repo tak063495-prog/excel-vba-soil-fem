@@ -1,0 +1,21 @@
+{
+  "rejected": true,
+  "status_after_trial": "INPUT_ERROR",
+  "error_after_trial": -2147218503,
+  "fatal_after_trial": true,
+  "rollback_displacement_error": 0.0,
+  "rollback_force_error": 0.006857751621502147,
+  "rollback_tangent_error": 0.0,
+  "committed_displacement_change": 0.0,
+  "fallback_accepted": false,
+  "fallback_residual_ratio": 7.4414879198996156,
+  "fallback_fatal": true,
+  "fallback_status": "INPUT_ERROR",
+  "committed_increment_change": 0,
+  "injections": 1,
+  "note_after_trial": "INPUT_ERROR Injected input error",
+  "fallback_note": "INPUT_ERROR Injected input error",
+  "failure": "input",
+  "native": "AUTO",
+  "expect_old_fatal": false
+}

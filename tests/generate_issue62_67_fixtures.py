@@ -26,4 +26,8 @@ joint['water']['mode']='HYDROSTATIC';joint['water']['boundaries']=[];joint['wate
 joint['water']['stagePlans']=[[2,'FIXED_STRESS','',1,1,'',100,1e-8,'']]
 for n in joint['nodes']:n[3]=n[4]=1
 (out/'joint_pressure_split.json').write_text(json.dumps(joint,indent=2),encoding='utf-8')
-print('Created three checkpoint regression fixtures')
+disabled=deepcopy(base);disabled['name']='disabled_coupled_prefix'
+disabled['stages'].insert(0,[9,'WAIT','',1,0,'disabled, never executed'])
+disabled['water']['stagePlans']=[[9,'FIXED_STRESS','',1,1,'',100,1e-8,'']]
+(out/'disabled_coupled_prefix.json').write_text(json.dumps(disabled,indent=2),encoding='utf-8')
+print('Created four checkpoint regression fixtures')

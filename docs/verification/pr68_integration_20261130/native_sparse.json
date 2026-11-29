@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "dense_and_reused_rhs_cases": 96,
+  "rejected_invalid_inputs": 12,
+  "independent_dense_max_relative_error": 6.724841855390673e-15,
+  "true_linear_max_relative_residual": 2.493583834433944e-13,
+  "independent_factor_ownership": "PASS",
+  "in_place_boundary_output": "PASS"
+}

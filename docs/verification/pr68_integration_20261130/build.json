@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "compile_passed": true,
+  "registered_modules": 60,
+  "embedded_modules": 108,
+  "source_sha256": "0f33196c4d9812bc77b186028f734b3f413e52fb6f01a4247f56c93d2d9eefdd",
+  "workbook_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e",
+  "input_cells_identical": 710691,
+  "existing_nonversion_constants_identical": true,
+  "added_modules": [
+    "FEMBodyWeight.bas",
+    "FEMFaceSupport.bas",
+    "FEMIterationProgress.bas",
+    "FEMSparse.bas",
+    "MeshQuality.bas",
+    "MeshT6Patch.bas"
+  ],
+  "scope": "Unexecuted1m integration input; all16 original input sheets preserved; six PR68 modules added to current54"
+}

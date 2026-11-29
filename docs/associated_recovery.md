@@ -1,6 +1,6 @@
 # Associated-flow residual recovery
 
-`ASSOCIATED_ENERGY_RECOVERY=1` (default) enables a bounded potential-guided
+`ASSOCIATED_ENERGY_RECOVERY=1` (opt-in; default0) enables a bounded potential-guided
 look-ahead when ordinary residual line search fails. It applies only to actual
 associated continuum materials (`phi=psi`), single-substep return mapping,
 satisfied prescribed displacements, and uncoupled static displacement analysis.

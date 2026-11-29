@@ -174,5 +174,5 @@
   "settings": {
     "GW_PROFILE_OUTSIDE": "DRY"
   },
-  "expectedPreviewError": "湿潤値以上"
+  "expectedPreviewError": "飽和"
 }

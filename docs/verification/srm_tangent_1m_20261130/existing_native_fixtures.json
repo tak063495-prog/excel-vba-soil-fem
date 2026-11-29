@@ -1,0 +1,107 @@
+[
+  {
+    "case": "column_smoke",
+    "passed": true,
+    "state": [
+      true,
+      "PASS",
+      "",
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      "NOT_EVALUATED",
+      0,
+      86400.0,
+      11,
+      86400.0,
+      false
+    ],
+    "seconds": 11.156863689422607
+  },
+  {
+    "case": "disabled_coupled_prefix",
+    "passed": true,
+    "state": [
+      true,
+      "PASS",
+      "",
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      "NOT_EVALUATED",
+      0,
+      0.0,
+      0,
+      0.0,
+      false
+    ],
+    "seconds": 7.172870635986328
+  },
+  {
+    "case": "dry_fixed_fs",
+    "passed": true,
+    "state": [
+      true,
+      "PASS",
+      "",
+      1.2,
+      1.2,
+      0.0,
+      1.2,
+      0.0,
+      "FIXED_FS_VERIFIED",
+      1,
+      0.0,
+      0,
+      0.0,
+      false
+    ],
+    "seconds": 7.324500322341919
+  },
+  {
+    "case": "joint_pressure_split",
+    "passed": true,
+    "state": [
+      true,
+      "PASS",
+      "",
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      "NOT_EVALUATED",
+      0,
+      1.0,
+      1,
+      1.0,
+      false
+    ],
+    "seconds": 7.922512769699097
+  },
+  {
+    "case": "minimum_step",
+    "passed": true,
+    "state": [
+      true,
+      "PASS",
+      "",
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      "NOT_EVALUATED",
+      0,
+      3.0,
+      4,
+      3.0,
+      false
+    ],
+    "seconds": 7.856127977371216
+  }
+]

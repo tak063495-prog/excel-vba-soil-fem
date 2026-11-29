@@ -1,0 +1,18 @@
+{
+  "legacy_analysis_resume": "PASS|",
+  "status": "PASS",
+  "fresh_and_resume": "PASS",
+  "material_profile": "wildcard",
+  "saved_profile_override": false,
+  "new_coordinate_error_m": 0.0,
+  "legacy_coordinate_error_m": 4.5000003723316695e-11,
+  "views": {
+    "legacy_fixed10": "PASS",
+    "scientific": "PASS",
+    "legacy_corrupt_pressure": "ERROR|再生成した水圧場とチェックポイントが一致しません。",
+    "scientific_rounded_coordinates": "ERROR|再生成した水圧場とチェックポイントが一致しません。"
+  },
+  "corrupt_pressure_delta_kPa": 1e-07,
+  "interior_roundoff_bound_kPa": 9.301347043829612e-10,
+  "dry_endpoint_roundoff_bound_kPa": 0.0
+}

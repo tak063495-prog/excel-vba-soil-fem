@@ -8,7 +8,7 @@ Private mReservedSample As Long
 ' line-search/watchdog states must never enter this accepted-iterate history.
 Public Sub NewtonProgressReset(ByVal baseLimit As Long)
     Dim i As Long
-    mEnabled = FEMReadSetting("NEWTON_PROGRESS_CONTINUE", 1#) >= 0.5
+    mEnabled = FEMReadSetting("NEWTON_PROGRESS_CONTINUE", 0#) >= 0.5
     mWindow = CLng(FEMReadSetting("NEWTON_PROGRESS_WINDOW", 20#))
     If mWindow < 2 Or mWindow > 1000 Then Err.Raise vbObjectError + 3027, , "Newtonの進捗確認間隔は2～1000です。"
     mBase = baseLimit: mLimit = baseLimit: mLast = -1: mPrevious = 0#: mResidual = 0#: mStoppedAt = -1: mSampleValid = False
@@ -91,7 +91,7 @@ End Function
 Public Sub NewtonProgressEnsureSettings()
     Dim ws As Worksheet, page As Worksheet, keys As Variant, values As Variant, labels As Variant, notes As Variant, i As Long, r As Long, pr As Long, found As Boolean
     keys = Array("NEWTON_PROGRESS_CONTINUE", "NEWTON_PROGRESS_WINDOW")
-    values = Array(1#, 20#)
+    values = Array(0#, 20#)
     labels = Array("残差改善中のNewton反復を継続", "延長後の進捗確認間隔")
     notes = Array("1=改善中は固定回数で終了しない / 0=従来の回数上限。収束許容値は変更しない", "2～1000反復。停滞・増大・非有限・手動中断時は延長しない")
     Set ws = ThisWorkbook.Worksheets("設定"): Set page = ThisWorkbook.Worksheets("解析設定")
@@ -117,7 +117,7 @@ Public Sub NewtonProgressEnsureSettings()
             page.Range("B10:G10").Copy Destination:=page.Cells(pr, 2)
             page.Cells(pr, 2).Value2 = labels(i): page.Cells(pr, 3).Value2 = ws.Cells(r, 3).Value2
             page.Cells(pr, 4).ClearContents: page.Cells(pr, 5).Value2 = notes(i): page.Cells(pr, 6).Value2 = keys(i): page.Cells(pr, 7).Value2 = values(i)
-            page.Cells(pr, 3).Validation.Delete: page.Rows(pr).RowHeight = 48
+            FEMUiReplaceValidation page.Cells(pr, 3): page.Rows(pr).RowHeight = 48
         End If
     Next i
     Application.CutCopyMode = False: FEMInvalidateSettingCache

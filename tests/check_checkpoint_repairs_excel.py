@@ -4,16 +4,23 @@ import argparse,json,shutil
 import win32com.client
 root=Path(__file__).resolve().parents[1]
 ap=argparse.ArgumentParser();ap.add_argument('--runs-root',type=Path);ap.add_argument('--out',type=Path);a=ap.parse_args()
-runs=a.runs_root or root/'evidence/targeted'
-out=a.out or root/'evidence/checkpoint_repairs';out.mkdir(parents=True,exist_ok=True)
+runs=(a.runs_root or root/'evidence/targeted').resolve()
+out=(a.out or root/'evidence/checkpoint_repairs').resolve();out.mkdir(parents=True,exist_ok=True)
 report=json.loads((out/'report.json').read_text(encoding='utf-8')) if (out/'report.json').exists() else {}
 
 def run_case(name, action):
     source=runs/name/'fresh_results.xlsm'
     if not source.exists(): raise RuntimeError(f'Fixture not complete: {name}')
     copy=out/f'{name}_test.xlsm';shutil.copy2(source,copy)
-    if not (out/'soilfem_native_x64.dll').exists():shutil.copy2(root/'delivery/soilfem_native_x64.dll',out/'soilfem_native_x64.dll')
-    app=win32com.client.DispatchEx('Excel.Application');app.EnableEvents=False;app.DisplayAlerts=False
+    # Native backends are optional; exercise the workbook's normal fallback too.
+    for dll in ('soilfem_native_x64.dll', 'soilfem_band_fast_x64.dll'):
+        candidate=source.parent/dll
+        # Excel can release a loaded DLL after Quit returns. Reuse the exact
+        # already-copied binary instead of trying to overwrite its mapped file.
+        target=out/dll
+        if candidate.exists() and (not target.exists() or target.read_bytes()!=candidate.read_bytes()):
+            shutil.copy2(candidate,target)
+    app=win32com.client.gencache.EnsureDispatch(win32com.client.DispatchEx('Excel.Application'));app.EnableEvents=False;app.DisplayAlerts=False;app.AutomationSecurity=1
     wb=None
     try:
         wb=app.Workbooks.Open(str(copy),UpdateLinks=0)
@@ -55,12 +62,27 @@ def dry(app,wb,call,folder):
     values=list(call('CPValues'))
     assert abs(values[0]-1.2)<1e-12 and abs(values[1]-1.2)<1e-12 and values[5]=='FIXED_FS_VERIFIED' and values[6]>0,values
     original=[list(row) for row in wb.Worksheets('ステージ結果').Range('A1:J5').Value2]
+    # Exercise every serialized interval field without changing the mechanical
+    # state or pretending this fixed-Fs fixture physically found a bracket.
+    bracket=out/'dry_interval_control';shutil.copytree(frame,bracket,dirs_exist_ok=True)
+    meta=bracket/'meta.txt';original_meta=meta.read_text(encoding='cp932')
+    def fos_line(value):
+        meta.write_text('\n'.join(value if s.startswith('FOS=') else s for s in original_meta.splitlines())+'\n',encoding='cp932')
+    fos_line('FOS=1.1,1.3,1.2,0.2,1,NUMERICAL_BRACKET,7')
+    assert call('LoadCP',str(bracket))=='PASS'
+    restored_interval=list(call('CPValues'))
+    assert restored_interval[:7]==[1.2,1.1,1.3,1.2,.2,'NUMERICAL_BRACKET',7],restored_interval
+    rejected=[]
+    for value in ['FOS=NaN,1.3,1.2,0.2,1,NUMERICAL_BRACKET,7','FOS=1.1,1.3,1.2,0.3,1,NUMERICAL_BRACKET,7']:
+        fos_line(value);failure=call('LoadCP',str(bracket))
+        assert failure.startswith('ERROR|'),failure
+        rejected.append(failure)
     legacy=out/'dry_legacy';shutil.copytree(frame,legacy,dirs_exist_ok=True)
     meta=legacy/'meta.txt';meta.write_text('\n'.join(s for s in meta.read_text(encoding='cp932').splitlines() if not s.startswith('FOS=')),encoding='cp932')
     assert call('LoadCP',str(legacy))=='PASS'
     old=list(call('CPValues'))
     assert abs(old[0]-1.2)<1e-12 and old[5]=='LEGACY_INTERVAL_UNAVAILABLE',old
-    report['67']={'status':'PASS','restored':values,'legacy':old,'restored_stage_rows':original}
+    report['67']={'status':'PASS','restored':values,'legacy':old,'restored_stage_rows':original,'seeded_interval_roundtrip':restored_interval,'invalid_interval_rejected':rejected}
 
 def missing(app,wb,call,folder):
     gravity=next(p.parent for p in checkpoints(folder) if kind(p,'GRAVITY'))
@@ -72,6 +94,12 @@ def missing(app,wb,call,folder):
     meta=bad/'meta.txt';meta.write_text('\n'.join(s for s in meta.read_text(encoding='cp932').splitlines() if not s.startswith('HYDRAULICS=')),encoding='cp932')
     legacy=call('LoadCP',str(bad));assert 'fixed_stress.csv' in legacy and legacy.startswith('ERROR|'),legacy
     report['66']={'status':'PASS','pre_coupling_checkpoint':'PASS','normal_partial_checkpoint':'PASS','missing':result,'legacy_missing':legacy}
+
+def disabled(app,wb,call,folder):
+    frame=next(p.parent for p in checkpoints(folder) if kind(p,'GRAVITY'))
+    assert not (frame/'fixed_stress.csv').exists()
+    result=call('LoadCP',str(frame)); assert result=='PASS',result
+    report['66_disabled_prefix']={'status':'PASS','disabled_prior_coupling_plan_ignored':True}
 
 def flows(app,wb,call,folder):
     frame=next(p.parent for p in checkpoints(folder) if kind(p,'WAIT') and not p.parent.name.startswith('C'))
@@ -176,6 +204,6 @@ End Function
     state=list(call('CPValues'));assert abs(state[7]-3)<1e-12 and not state[10],state
     report['63']={'status':'PASS','controlled_first_trial_failure':True,'trial_steps_seconds':takes,'legacy_adaptive_dt_0_375_resume':result2,'resumed_state':state,'legacy_test_note':'constant, fully constrained field; only saved adaptive dt changed to exercise the historical subminimum compatibility path'}
 
-for number,name,action in [('67','dry_fixed_fs',dry),('66','minimum_step',missing),('62','column_smoke',flows),('65','joint_pressure_split',split),('63','minimum_step',steps)]:
+for number,name,action in [('67','dry_fixed_fs',dry),('66','minimum_step',missing),('66_disabled_prefix','disabled_coupled_prefix',disabled),('62','column_smoke',flows),('65','joint_pressure_split',split),('63','minimum_step',steps)]:
     if number not in report:run_case(name,action)
 print('PASS: real VBA checkpoint paths for issues 62, 63, 65, 66, 67')

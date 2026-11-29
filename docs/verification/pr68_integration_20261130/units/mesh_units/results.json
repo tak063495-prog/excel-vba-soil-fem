@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "legacy_raw_coordinate_comparison": false,
+  "checks": [
+    {
+      "scale": 1.0,
+      "translation": 0.0,
+      "physical_square_area": 1.0,
+      "physical_triangle_area": 1.0,
+      "threshold_equivalent_jacobian": 0.1,
+      "size_warnings": 0,
+      "raw_min_jacobian": 0.10566243270259355
+    },
+    {
+      "scale": 1.0,
+      "translation": 0.0,
+      "physical_square_area": 1.0,
+      "physical_triangle_area": 1.0,
+      "threshold_equivalent_jacobian": 0.2,
+      "size_warnings": 0,
+      "raw_min_jacobian": 0.10566243270259355
+    },
+    {
+      "scale": 1.0,
+      "translation": 0.0,
+      "physical_square_area": 1.0,
+      "physical_triangle_area": 1.0,
+      "threshold_equivalent_jacobian": 0.3,
+      "size_warnings": 2,
+      "raw_min_jacobian": 0.10566243270259355
+    },
+    {
+      "scale": 10.0,
+      "translation": 0.0,
+      "physical_square_area": 100.0,
+      "physical_triangle_area": 100.0,
+      "threshold_equivalent_jacobian": 10.0,
+      "size_warnings": 0,
+      "raw_min_jacobian": 10.566243270259355
+    },
+    {
+      "scale": 10.0,
+      "translation": 0.0,
+      "physical_square_area": 100.0,
+      "physical_triangle_area": 100.0,
+      "threshold_equivalent_jacobian": 20.0,
+      "size_warnings": 0,
+      "raw_min_jacobian": 10.566243270259355
+    },
+    {
+      "scale": 10.0,
+      "translation": 0.0,
+      "physical_square_area": 100.0,
+      "physical_triangle_area": 100.0,
+      "threshold_equivalent_jacobian": 30.0,
+      "size_warnings": 2,
+      "raw_min_jacobian": 10.566243270259355
+    },
+    {
+      "scale": 1.0,
+      "translation": 1234.0,
+      "physical_square_area": 1.0,
+      "physical_triangle_area": 1.0,
+      "threshold_equivalent_jacobian": 0.1,
+      "size_warnings": 0,
+      "raw_min_jacobian": 0.10566243270259355
+    },
+    {
+      "scale": 1.0,
+      "translation": 1234.0,
+      "physical_square_area": 1.0,
+      "physical_triangle_area": 1.0,
+      "threshold_equivalent_jacobian": 0.2,
+      "size_warnings": 0,
+      "raw_min_jacobian": 0.10566243270259355
+    },
+    {
+      "scale": 1.0,
+      "translation": 1234.0,
+      "physical_square_area": 1.0,
+      "physical_triangle_area": 1.0,
+      "threshold_equivalent_jacobian": 0.3,
+      "size_warnings": 2,
+      "raw_min_jacobian": 0.10566243270259355
+    }
+  ],
+  "validity_and_shape_controls": [
+    {
+      "test": "QualityRegression",
+      "result": "PASS|T6 mean ratio 0.433012701892219 -> 0.866025403784439|moved=1|Q8=0\uff08\u5f62\u72b6\u76ee\u6a19\u59160\uff09\u3001T6=4\uff08\u5f62\u72b6\u76ee\u6a19\u59160\uff09\u3001\u30b5\u30a4\u30ba\u76ee\u6a19\u5916=0\u3001\u6700\u5c0f\u9762\u7a4d=2.500E-01\u3001\u6700\u5c0fJacobian=2.642E-02\u3001\u6700\u5c0f\u89d2\u5ea6=45.0\u00b0\u3001\u6700\u5927\u30a2\u30b9\u30da\u30af\u30c8\u6bd4=1.41"
+    },
+    {
+      "test": "QualityValidityAndDiagonal",
+      "result": "PASS|best diagonal selected; size-only conversion avoided; invalid geometry rejected"
+    },
+    {
+      "test": "QualityEdgeFlip",
+      "result": "PASS|neighbor T6 edge improved; boundary/midpoint conformity preserved"
+    }
+  ]
+}

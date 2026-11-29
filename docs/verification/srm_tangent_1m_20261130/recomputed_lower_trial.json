@@ -1,0 +1,9 @@
+{
+  "fs": 1.25,
+  "accepted_increments": 52,
+  "all_accepted_increment_targets_iterations_residuals_and_corrections_exactly_identical": true,
+  "first_rejected_attempt_differs": true,
+  "reason": "The cached failed trial does not restore solver-history P3AfterCutback. This allows one extra LS50 reuse in the first rejected attempt. Both reject under unchanged50-iteration budget; all7 subsequent rejected attempts match numerical event records after excluding elapsed time, cumulative counter, build and added trigger diagnostic. All52 accepted increment records then match exactly.",
+  "matched_rejected_attempts_after_first": 7,
+  "conditions_or_criteria_changed": false
+}

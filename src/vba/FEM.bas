@@ -2445,6 +2445,7 @@ Public Function Nrf(Smat() As Double, Spmat() As Double, UE() As Double, Stmat()
   Dim workDpmat(0 To 2, 0 To 2, 0 To 3) As Double
   Dim s As Double, avg As Double, waterOld As Double, waterNew As Double
   Dim errNumber As Long, errDescription As String
+  Dim allowAssociatedElasticCorrection As Boolean
   Nrf = False
   On Error GoTo ErrLabel
   If P3CurrentElementZeroIncrement And CurrentIncrement >= 0 And Not GWActive Then
@@ -2464,6 +2465,7 @@ Public Function Nrf(Smat() As Double, Spmat() As Double, UE() As Double, Stmat()
   inputState.cohesion = cohesion
   inputState.dilationAngle = psai
   inputState.tolerance = P2_DEFAULT_TOLERANCE
+  allowAssociatedElasticCorrection = P3TrialStateInitialized And Not GWActive And Not FSActive And Not P6MixedUP And Not P6NeedsFullNonsymmetric() And Abs(fai - psai) <= 0.000000000001
   inputState.maxIterations = P2_DEFAULT_MAX_ITERATIONS
   inputState.maxSubsteps = P2_DEFAULT_MAX_SUBSTEPS
   inputState.EnableSubstepping = True
@@ -2507,7 +2509,8 @@ Public Function Nrf(Smat() As Double, Spmat() As Double, UE() As Double, Stmat()
       End If
     End If
     P2ResetOutput outputState
-    If Not P2MaterialPointUpdate(inputState, outputState, P6MaterialKindOf(materialIndex) = "STRUCT_ELASTIC") Then
+    If Not P2MaterialPointUpdate(inputState, outputState, allowAssociatedElasticCorrection, P6MaterialKindOf(materialIndex) = "STRUCT_ELASTIC") Then
+      P2LogMaterialStatus "P2_MATERIAL_REJECT", inputState, outputState, im
       If outputState.failureCode = 0 Then
         errNumber = vbObjectError + P2_FAILURE_NOT_CONVERGED
       Else
@@ -2518,7 +2521,9 @@ Public Function Nrf(Smat() As Double, Spmat() As Double, UE() As Double, Stmat()
       SetAnalysisFailure RESULT_MATERIAL_ERROR, errDescription, errNumber, FailureElement, im, CurrentIncrement, CurrentIteration
       Exit Function
     End If
-    ' Preserve the complete algorithmic tangent from the constitutive update.
+    If outputState.TangentCorrectionOnly Then P2LogMaterialStatus "P2_CORRECTION_ONLY", inputState, outputState, im
+    ' Store the actual derivative, or the explicitly flagged elastic correction
+    ' when only differentiation failed. The converged stress is unchanged.
     workStmat(0, im) = outputState.Stress(0) + waterNew
     workStmat(1, im) = outputState.Stress(1) + waterNew
     workStmat(2, im) = outputState.Stress(2)

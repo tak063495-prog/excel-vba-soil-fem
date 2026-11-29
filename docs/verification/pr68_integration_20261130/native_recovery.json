@@ -1,0 +1,487 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": false,
+      "damping": 1e-08,
+      "precision_mode": 1,
+      "true_normal_residual": 1.5594458084124604e-16,
+      "direction_error": 3.303202176323615e-16,
+      "seconds": 1.9900035113096237e-05
+    },
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": false,
+      "damping": 1e-08,
+      "precision_mode": 2,
+      "true_normal_residual": 1.5594458084124604e-16,
+      "direction_error": 3.303202176323615e-16,
+      "seconds": 4.700035788118839e-06
+    },
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": false,
+      "damping": 0.0001,
+      "precision_mode": 1,
+      "true_normal_residual": 3.477534120107361e-16,
+      "direction_error": 5.892440912620712e-16,
+      "seconds": 3.200024366378784e-06
+    },
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": false,
+      "damping": 0.0001,
+      "precision_mode": 2,
+      "true_normal_residual": 3.477534120107361e-16,
+      "direction_error": 5.892440912620712e-16,
+      "seconds": 3.00002284348011e-06
+    },
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": false,
+      "damping": 0.25,
+      "precision_mode": 1,
+      "true_normal_residual": 1.8254949793833073e-16,
+      "direction_error": 1.445543710457745e-16,
+      "seconds": 2.800021320581436e-06
+    },
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": false,
+      "damping": 0.25,
+      "precision_mode": 2,
+      "true_normal_residual": 1.8254949793833073e-16,
+      "direction_error": 1.445543710457745e-16,
+      "seconds": 2.6999041438102722e-06
+    },
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": true,
+      "damping": 1e-08,
+      "precision_mode": 1,
+      "true_normal_residual": 1.7880804935986686e-16,
+      "direction_error": 2.6184427113447586e-16,
+      "seconds": 3.700028173625469e-06
+    },
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": true,
+      "damping": 1e-08,
+      "precision_mode": 2,
+      "true_normal_residual": 1.7880804935986686e-16,
+      "direction_error": 2.6184427113447586e-16,
+      "seconds": 3.00002284348011e-06
+    },
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": true,
+      "damping": 0.0001,
+      "precision_mode": 1,
+      "true_normal_residual": 1.814970430963696e-16,
+      "direction_error": 3.0024858663988973e-16,
+      "seconds": 2.600019797682762e-06
+    },
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": true,
+      "damping": 0.0001,
+      "precision_mode": 2,
+      "true_normal_residual": 1.814970430963696e-16,
+      "direction_error": 3.0024858663988973e-16,
+      "seconds": 2.500019036233425e-06
+    },
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": true,
+      "damping": 0.25,
+      "precision_mode": 1,
+      "true_normal_residual": 1.931347671149018e-16,
+      "direction_error": 1.7290561127653182e-16,
+      "seconds": 2.500019036233425e-06
+    },
+    {
+      "n": 12,
+      "bw": 2,
+      "symmetric": true,
+      "damping": 0.25,
+      "precision_mode": 2,
+      "true_normal_residual": 1.931347671149018e-16,
+      "direction_error": 1.7290561127653182e-16,
+      "seconds": 2.300017513334751e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": false,
+      "damping": 1e-08,
+      "precision_mode": 1,
+      "true_normal_residual": 1.7999575128385302e-16,
+      "direction_error": 2.8171351631737573e-16,
+      "seconds": 9.70007386058569e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": false,
+      "damping": 1e-08,
+      "precision_mode": 2,
+      "true_normal_residual": 1.7989745001630542e-16,
+      "direction_error": 2.8164074328085075e-16,
+      "seconds": 7.5999414548277855e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": false,
+      "damping": 0.0001,
+      "precision_mode": 1,
+      "true_normal_residual": 1.7416452620899225e-16,
+      "direction_error": 2.342334296039558e-16,
+      "seconds": 6.900052540004253e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": false,
+      "damping": 0.0001,
+      "precision_mode": 2,
+      "true_normal_residual": 1.7360502130215052e-16,
+      "direction_error": 2.3355956436075684e-16,
+      "seconds": 6.600050255656242e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": false,
+      "damping": 0.25,
+      "precision_mode": 1,
+      "true_normal_residual": 1.4424514366882033e-16,
+      "direction_error": 2.326343531350433e-16,
+      "seconds": 6.3999323174357414e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": false,
+      "damping": 0.25,
+      "precision_mode": 2,
+      "true_normal_residual": 1.437537813087376e-16,
+      "direction_error": 2.325562922794923e-16,
+      "seconds": 6.300047971308231e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": true,
+      "damping": 1e-08,
+      "precision_mode": 1,
+      "true_normal_residual": 2.8523149785084606e-16,
+      "direction_error": 2.9114196376601903e-16,
+      "seconds": 7.800059393048286e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": true,
+      "damping": 1e-08,
+      "precision_mode": 2,
+      "true_normal_residual": 2.852961730532372e-16,
+      "direction_error": 2.9113821834788235e-16,
+      "seconds": 6.800051778554916e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": true,
+      "damping": 0.0001,
+      "precision_mode": 1,
+      "true_normal_residual": 3.060481286265423e-16,
+      "direction_error": 2.2959990268316053e-16,
+      "seconds": 6.900052540004253e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": true,
+      "damping": 0.0001,
+      "precision_mode": 2,
+      "true_normal_residual": 3.0602229196880964e-16,
+      "direction_error": 2.296584827714769e-16,
+      "seconds": 6.800051778554916e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": true,
+      "damping": 0.25,
+      "precision_mode": 1,
+      "true_normal_residual": 3.6046067117320816e-16,
+      "direction_error": 3.1878203742779433e-16,
+      "seconds": 6.4999330788850784e-06
+    },
+    {
+      "n": 37,
+      "bw": 3,
+      "symmetric": true,
+      "damping": 0.25,
+      "precision_mode": 2,
+      "true_normal_residual": 3.58120588151079e-16,
+      "direction_error": 3.1652702503652774e-16,
+      "seconds": 6.400048732757568e-06
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": false,
+      "damping": 1e-08,
+      "precision_mode": 1,
+      "true_normal_residual": 2.769279271242923e-16,
+      "direction_error": 3.6122275226957445e-16,
+      "seconds": 4.800001624971628e-05
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": false,
+      "damping": 1e-08,
+      "precision_mode": 2,
+      "true_normal_residual": 2.748469379045683e-16,
+      "direction_error": 3.781940502369255e-16,
+      "seconds": 4.3899985030293465e-05
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": false,
+      "damping": 0.0001,
+      "precision_mode": 1,
+      "true_normal_residual": 2.962971312130621e-16,
+      "direction_error": 5.601851561338465e-16,
+      "seconds": 4.2199972085654736e-05
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": false,
+      "damping": 0.0001,
+      "precision_mode": 2,
+      "true_normal_residual": 2.711263061004201e-16,
+      "direction_error": 5.428590639548517e-16,
+      "seconds": 4.229997284710407e-05
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": false,
+      "damping": 0.25,
+      "precision_mode": 1,
+      "true_normal_residual": 2.340369798335488e-16,
+      "direction_error": 3.124119075277342e-16,
+      "seconds": 5.409994628280401e-05
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": false,
+      "damping": 0.25,
+      "precision_mode": 2,
+      "true_normal_residual": 2.322984299749359e-16,
+      "direction_error": 3.2856140150104054e-16,
+      "seconds": 4.339998122304678e-05
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": true,
+      "damping": 1e-08,
+      "precision_mode": 1,
+      "true_normal_residual": 2.530689139426488e-16,
+      "direction_error": 2.724816014914887e-16,
+      "seconds": 4.1599967516958714e-05
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": true,
+      "damping": 1e-08,
+      "precision_mode": 2,
+      "true_normal_residual": 2.2384385332007337e-16,
+      "direction_error": 2.657789789545663e-16,
+      "seconds": 4.069996066391468e-05
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": true,
+      "damping": 0.0001,
+      "precision_mode": 1,
+      "true_normal_residual": 2.1894278425868032e-16,
+      "direction_error": 3.648470451693138e-16,
+      "seconds": 3.8899946957826614e-05
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": true,
+      "damping": 0.0001,
+      "precision_mode": 2,
+      "true_normal_residual": 2.2761425352828757e-16,
+      "direction_error": 3.698504936570299e-16,
+      "seconds": 4.199997056275606e-05
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": true,
+      "damping": 0.25,
+      "precision_mode": 1,
+      "true_normal_residual": 2.4043902408845677e-16,
+      "direction_error": 2.6213037518154644e-16,
+      "seconds": 3.820005804300308e-05
+    },
+    {
+      "n": 111,
+      "bw": 7,
+      "symmetric": true,
+      "damping": 0.25,
+      "precision_mode": 2,
+      "true_normal_residual": 2.3240396809791783e-16,
+      "direction_error": 2.683652299607493e-16,
+      "seconds": 3.869994543492794e-05
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": false,
+      "damping": 1e-08,
+      "precision_mode": 1,
+      "true_normal_residual": 3.35353011694845e-16,
+      "direction_error": 5.61170473305984e-16,
+      "seconds": 0.0002277999883517623
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": false,
+      "damping": 1e-08,
+      "precision_mode": 2,
+      "true_normal_residual": 3.652159919789485e-16,
+      "direction_error": 5.942156481275454e-16,
+      "seconds": 0.00020290003158152103
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": false,
+      "damping": 0.0001,
+      "precision_mode": 1,
+      "true_normal_residual": 3.420073331315798e-16,
+      "direction_error": 6.099407659644577e-16,
+      "seconds": 0.0002519999397918582
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": false,
+      "damping": 0.0001,
+      "precision_mode": 2,
+      "true_normal_residual": 3.339271211172655e-16,
+      "direction_error": 5.973773106915316e-16,
+      "seconds": 0.00021430000197142363
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": false,
+      "damping": 0.25,
+      "precision_mode": 1,
+      "true_normal_residual": 3.23852373726543e-16,
+      "direction_error": 5.629296117440228e-16,
+      "seconds": 0.0002470000181347132
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": false,
+      "damping": 0.25,
+      "precision_mode": 2,
+      "true_normal_residual": 3.336926196185393e-16,
+      "direction_error": 5.553741787817079e-16,
+      "seconds": 0.00021570001263171434
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": true,
+      "damping": 1e-08,
+      "precision_mode": 1,
+      "true_normal_residual": 2.431765529623274e-16,
+      "direction_error": 5.405241729342924e-16,
+      "seconds": 0.00023230002261698246
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": true,
+      "damping": 1e-08,
+      "precision_mode": 2,
+      "true_normal_residual": 2.5461378005792967e-16,
+      "direction_error": 5.267422808585845e-16,
+      "seconds": 0.00023110001347959042
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": true,
+      "damping": 0.0001,
+      "precision_mode": 1,
+      "true_normal_residual": 2.9645103680577753e-16,
+      "direction_error": 5.361058093718763e-16,
+      "seconds": 0.00022449996322393417
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": true,
+      "damping": 0.0001,
+      "precision_mode": 2,
+      "true_normal_residual": 2.660238480567553e-16,
+      "direction_error": 4.954474314119408e-16,
+      "seconds": 0.0002133999951183796
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": true,
+      "damping": 0.25,
+      "precision_mode": 1,
+      "true_normal_residual": 3.0553917917168346e-16,
+      "direction_error": 6.082229203050788e-16,
+      "seconds": 0.00024039996787905693
+    },
+    {
+      "n": 257,
+      "bw": 13,
+      "symmetric": true,
+      "damping": 0.25,
+      "precision_mode": 2,
+      "true_normal_residual": 3.2316949218515854e-16,
+      "direction_error": 5.9696263968999e-16,
+      "seconds": 0.00021760002709925175
+    }
+  ],
+  "strict_declines_unchanged": true,
+  "rejection_controls": true
+}

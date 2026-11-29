@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "checks": {
+    "dry_no_external_IDs": "PASS",
+    "joint_blocks_moves_and_compaction": "PASS",
+    "hydraulic_model_skipped": "PASS",
+    "TOP_DISP": "PASS",
+    "LEFT_FIX": "PASS",
+    "42_DISP": "PASS",
+    "BOX_DISP": "PASS",
+    "TOP_FORCE": "PASS"
+  },
+  "original_unchanged": true
+}

@@ -1,0 +1,200 @@
+[
+  {
+    "case": "gmres_water_plastic",
+    "mode": "AUTO",
+    "status": "PASS",
+    "solver": "CSR_GMRES",
+    "metrics": [
+      3159.9999999999995,
+      4.5713477447861806e-10,
+      3159.99999999991,
+      1.8505982444704447e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native": "NATIVE(soilfem_native_x64.dll;precision=AVX2_FMA;factor=0;solve=0;nonsym=0;statecopy=0;gmres_simd=6;fallback=0);band_fast=NATIVE(soilfem_band_fast_x64.dll;STRICT_X87;factor=0;solve=0)|VBA(PHYSICAL_WATER_VBA_MATERIAL)",
+    "seconds": 8.6723143
+  },
+  {
+    "case": "gmres_water_plastic",
+    "mode": "OFF",
+    "status": "PASS",
+    "solver": "CSR_GMRES",
+    "metrics": [
+      3159.9999999999995,
+      4.566089728541556e-10,
+      3159.999999999911,
+      1.850598242317729e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native": "VBA(OFF_SELECTED);band_fast=VBA(OFF_SELECTED)|VBA(PHYSICAL_WATER_VBA_MATERIAL)",
+    "seconds": 8.7891226
+  },
+  {
+    "case": "gmres_water_plastic",
+    "mode": "BAND",
+    "status": "PASS",
+    "solver": "NONSYM_BAND_LU",
+    "metrics": [
+      3159.9999999999995,
+      -1.2221335055073723e-12,
+      3159.999999999999,
+      1.8505982584649476e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native": "NATIVE(soilfem_native_x64.dll;precision=AVX2_FMA;factor=0;solve=0;nonsym=6;statecopy=0;gmres_simd=0;fallback=0);band_fast=NATIVE(soilfem_band_fast_x64.dll;STRICT_X87;factor=0;solve=0)|VBA(PHYSICAL_WATER_VBA_MATERIAL)",
+    "seconds": 8.7087388
+  },
+  {
+    "case": "gmres_mixed_gravity",
+    "mode": "AUTO",
+    "status": "PASS",
+    "solver": "CSR_GMRES",
+    "metrics": [
+      36.0,
+      -1.3322676295501878e-15,
+      35.99999999999999,
+      7.159875117501955e-16,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native": "NATIVE(soilfem_native_x64.dll;precision=STRICT;factor=0;solve=0;nonsym=0;statecopy=0;gmres_simd=0;fallback=0);band_fast=NATIVE(soilfem_band_fast_x64.dll;STRICT_X87;factor=0;solve=0)|NATIVE(soilfem_native_x64.dll;eval_calls=7;eval_elements=21;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=1;tangent_elements=3;fallback=0;dry_water_elements=0)",
+    "seconds": 7.8537684
+  },
+  {
+    "case": "gmres_mixed_gravity",
+    "mode": "OFF",
+    "status": "PASS",
+    "solver": "CSR_GMRES",
+    "metrics": [
+      36.0,
+      -1.3322676295501878e-15,
+      35.99999999999999,
+      7.159875117501955e-16,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native": "VBA(OFF_SELECTED);band_fast=VBA(OFF_SELECTED)|VBA(OFF_SELECTED)",
+    "seconds": 7.465758
+  },
+  {
+    "case": "gmres_mixed_gravity",
+    "mode": "BAND",
+    "status": "PASS",
+    "solver": "NONSYM_BAND_LU",
+    "metrics": [
+      36.0,
+      -8.881784197001252e-16,
+      35.999999999999986,
+      8.428719080333385e-16,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native": "NATIVE(soilfem_native_x64.dll;precision=STRICT;factor=0;solve=0;nonsym=1;statecopy=0;gmres_simd=0;fallback=0);band_fast=NATIVE(soilfem_band_fast_x64.dll;STRICT_X87;factor=0;solve=0)|NATIVE(soilfem_native_x64.dll;eval_calls=7;eval_elements=21;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=1;tangent_elements=3;fallback=0;dry_water_elements=0)",
+    "seconds": 7.433698
+  },
+  {
+    "case": "gmres_elastic_start",
+    "mode": "AUTO",
+    "status": "PASS",
+    "solver": "BAND_LU",
+    "metrics": [
+      3159.9999999999995,
+      5.684341886080802e-14,
+      3160.000000000001,
+      9.440826487914699e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native": "NATIVE(soilfem_native_x64.dll;precision=AVX2_FMA;factor=12;solve=107;nonsym=0;statecopy=0;gmres_simd=0;fallback=0);band_fast=NATIVE(soilfem_band_fast_x64.dll;STRICT_X87;factor=12;solve=107)|VBA(PHYSICAL_WATER_VBA_MATERIAL)",
+    "seconds": 8.5516346
+  },
+  {
+    "case": "gmres_elastic_start",
+    "mode": "OFF",
+    "status": "PASS",
+    "solver": "BAND_LU",
+    "metrics": [
+      3159.9999999999995,
+      5.684341886080802e-14,
+      3160.000000000001,
+      9.440826487914699e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native": "VBA(OFF_SELECTED);band_fast=VBA(OFF_SELECTED)|VBA(PHYSICAL_WATER_VBA_MATERIAL)",
+    "seconds": 8.9040513
+  },
+  {
+    "case": "gmres_associated_plastic",
+    "mode": "AUTO",
+    "status": "PASS",
+    "solver": "BAND_LU",
+    "metrics": [
+      3159.9999999999995,
+      -2.8705926524708048e-12,
+      3160.000000000002,
+      2.123544340525194e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native": "NATIVE(soilfem_native_x64.dll;precision=AVX2_FMA;factor=10;solve=10;nonsym=0;statecopy=0;gmres_simd=0;fallback=0);band_fast=NATIVE(soilfem_band_fast_x64.dll;STRICT_X87;factor=10;solve=10)|VBA(PHYSICAL_WATER_VBA_MATERIAL)",
+    "seconds": 8.7458761
+  },
+  {
+    "case": "gmres_associated_plastic",
+    "mode": "OFF",
+    "status": "PASS",
+    "solver": "BAND_LU",
+    "metrics": [
+      3159.9999999999995,
+      -2.8705926524708048e-12,
+      3160.000000000002,
+      2.123544340525194e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native": "VBA(OFF_SELECTED);band_fast=VBA(OFF_SELECTED)|VBA(PHYSICAL_WATER_VBA_MATERIAL)",
+    "seconds": 7.6667328
+  },
+  {
+    "case": "gmres_associated_plastic",
+    "mode": "BAND",
+    "status": "PASS",
+    "solver": "BAND_LU",
+    "metrics": [
+      3159.9999999999995,
+      -2.8705926524708048e-12,
+      3160.000000000002,
+      2.123544340525194e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native": "NATIVE(soilfem_native_x64.dll;precision=AVX2_FMA;factor=10;solve=10;nonsym=0;statecopy=0;gmres_simd=0;fallback=0);band_fast=NATIVE(soilfem_band_fast_x64.dll;STRICT_X87;factor=10;solve=10)|VBA(PHYSICAL_WATER_VBA_MATERIAL)",
+    "seconds": 8.5150986
+  }
+]

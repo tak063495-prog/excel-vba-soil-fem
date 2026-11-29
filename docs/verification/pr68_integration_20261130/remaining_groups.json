@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "records": [
+    {
+      "name": "initialize1m",
+      "passed": true,
+      "reused_completed_report": true,
+      "report": "initialize1m/report.json"
+    },
+    {
+      "name": "preserved",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 0.08604490000288934
+    },
+    {
+      "name": "features",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 17.39899549994152
+    }
+  ]
+}

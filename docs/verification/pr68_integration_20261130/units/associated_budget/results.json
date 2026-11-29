@@ -1,0 +1,15 @@
+{
+  "accepted": true,
+  "intermediate_residual_ratio": 7.441487919898797,
+  "positive_endpoint_work": 1.3015507806949311e-11,
+  "accepted_residual_ratio": 0.9301859899858399,
+  "committed_displacement_change": 0.0,
+  "negative_work_rejected": true,
+  "rollback_displacement_error": 0.0,
+  "committed_increment_change": 0,
+  "old_budget": 100,
+  "reserved_budget": 139,
+  "accepted_iteration": 101,
+  "status": "PASS",
+  "damped_test_solves": true
+}

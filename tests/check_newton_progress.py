@@ -32,6 +32,8 @@ Public Sub FEMAppendRunLog(ByVal scope As String, ByVal eventName As String, ByV
 End Sub
 Public Sub FEMInvalidateSettingCache()
 End Sub
+Public Sub FEMUiReplaceValidation(ByVal target As Range, Optional ByVal choices As String = "")
+End Sub
 Private Sub Check(ByVal ok As Boolean, ByVal message As String)
  If Not ok Then Err.Raise 1001,,message
 End Sub

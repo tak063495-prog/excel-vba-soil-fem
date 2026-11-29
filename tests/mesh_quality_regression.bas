@@ -163,3 +163,54 @@ Public Function QualityEdgeFlip() As String
     Exit Function
 Failed: QualityEdgeFlip = "ERROR|" & Err.Description
 End Function
+
+Public Function QualityLargeDelaunay() As String
+    On Error GoTo Failed
+    Dim ws As Worksheet, e As Long, j As Long, a As Long, b As Long, c As Long
+    Dim totalArea As Double, signedArea As Double, nodeCount As Long, triangleCount As Long, caught As Long
+    Set ws = ThisWorkbook.Worksheets("図形定義")
+    ws.Range("B2:C70000").ClearContents
+    ws.Range("E3:BZL3").ClearContents
+    ws.Range("H1").Value2 = 4: ws.Range("J1").Value2 = 0
+    ws.Range("D3").Value2 = 1: ws.Range("D24").Value2 = 0
+    ws.Range("E3").Value2 = 4: ws.Range("F3").Value2 = 0.5
+    ws.Range("B2:C5").Value2 = Array2DRectangle()
+    For j = 1 To 4: ws.Cells(3, 6 + j).Value2 = j: Next j
+    CER
+    P5PrepareGeometryDefinitionWorkspace
+    If UBound(px) <> 60003 Or UBound(jnb) <> 60000 Then Err.Raise 5, , "real/virtual capacity separation lost"
+    On Error Resume Next
+    AssertMeshNodeCapacity 60001
+    caught = Err.Number: Err.Clear
+    On Error GoTo Failed
+    If caught = 0 Then Err.Raise 5, , "virtual slot accepted as real node"
+    PINPUT NEX, NIN, ibex, ibin, ibno, NOB, NIB, px, py, delx, xlok
+    TROUTPUT NEX, NIN, ibex, ibin, ibno, NOB, NIB, px, py, delx, xlok
+    TRMODEL NEX, NIN, ibex, ibin, ibno, NOB, NIB, mindex, node, px, py, NELM, mtj, jac, idm, ifix, delx, xlok
+    nodeCount = node: triangleCount = NELM
+    If nodeCount <= 2003 Then Err.Raise 5, , "fixture did not cross old virtual slots"
+    If ia <> 60001 Or ib <> 60002 Or ic <> 60003 Then Err.Raise 5, , "virtual triangle uses real slots"
+    For e = 1 To NELM
+        For j = 1 To 3
+            If mtj(e, j) < 1 Or mtj(e, j) > node Then Err.Raise 5, , "output contains virtual or invalid node"
+        Next j
+        a = mtj(e, 1): b = mtj(e, 2): c = mtj(e, 3)
+        signedArea = ((px(b) - px(a)) * (py(c) - py(a)) - (py(b) - py(a)) * (px(c) - px(a))) / 2#
+        If Abs(signedArea) < 0.000000000001 Then Err.Raise 5, , "degenerate triangle"
+        totalArea = totalArea + Abs(signedArea)
+    Next e
+    If Abs(totalArea - 600#) > 0.000001 Then Err.Raise 5, , "rectangle area not preserved"
+    P5ReleaseGeometryDefinitionWorkspace
+    QualityLargeDelaunay = "PASS|nodes=" & CStr(nodeCount) & "|triangles=" & CStr(triangleCount) & "|area=" & CStr(totalArea)
+    Exit Function
+Failed:
+    QualityLargeDelaunay = "ERROR|" & Err.Description
+    On Error Resume Next
+    P5ReleaseGeometryDefinitionWorkspace
+End Function
+
+Private Function Array2DRectangle() As Variant
+    Dim values(1 To 4, 1 To 2) As Double
+    values(2, 1) = 30#: values(3, 1) = 30#: values(3, 2) = 20#: values(4, 2) = 20#
+    Array2DRectangle = values
+End Function

@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "front_setting_write_through": true,
+  "front_edit_dirty_flags": [
+    false,
+    0,
+    false
+  ],
+  "raw_edit_dirty_flags": [
+    false,
+    0,
+    false
+  ],
+  "remesh_preserved_nodes": true,
+  "stiffness_value": 1000000.0,
+  "solver_options": {
+    "NATIVE_SPARSE_DIRECT": {
+      "page": "\u9ad8\u901f\u5316\u8a2d\u5b9a",
+      "row": 33,
+      "preserved_value": 1.0,
+      "write_through": "PASS"
+    },
+    "NATIVE_WATER_TANGENT": {
+      "page": "\u9ad8\u901f\u5316\u8a2d\u5b9a",
+      "row": 34,
+      "preserved_value": 1.0,
+      "write_through": "PASS"
+    },
+    "ASSOCIATED_ENERGY_RECOVERY": {
+      "page": "\u89e3\u6790\u8a2d\u5b9a",
+      "row": 55,
+      "preserved_value": 0.0,
+      "write_through": "PASS"
+    },
+    "ASSOCIATED_ENERGY_FIRST": {
+      "page": "\u89e3\u6790\u8a2d\u5b9a",
+      "row": 56,
+      "preserved_value": 1.0,
+      "write_through": "PASS"
+    },
+    "STATIC_KEEP_ACCEPTED_STEP": {
+      "page": "\u89e3\u6790\u8a2d\u5b9a",
+      "row": 57,
+      "preserved_value": 1.0,
+      "write_through": "PASS"
+    },
+    "STATIC_INITIAL_STEPS": {
+      "page": "\u89e3\u6790\u8a2d\u5b9a",
+      "row": 58,
+      "preserved_value": 20.0,
+      "write_through": "PASS"
+    }
+  }
+}

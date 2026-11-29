@@ -97,7 +97,7 @@ End Function
  assert count==1,count
  code=code[:start]+fragment+code[end:];cm.DeleteLines(1,cm.CountOfLines);cm.AddFromString(code)
  prefix="'"+w.Name+"'!"
- for key,value in [('FLOW_POLICY','DAVIS'),('NATIVE_SPARSE_DIRECT',0.),('ASSOCIATED_ENERGY_RECOVERY',1.),('ASSOCIATED_ENERGY_FIRST',1.),('EXPORT_LOAD','')]:app.Run(prefix+('FEMWriteTextSetting' if isinstance(value,str) else 'FEMWriteNumericSetting'),key,value)
+ for key,value in [('NEWTON_PROGRESS_CONTINUE',1. if a.budget_recovery else 0.),('FLOW_POLICY','DAVIS'),('NATIVE_SPARSE_DIRECT',0.),('ASSOCIATED_ENERGY_RECOVERY',1.),('ASSOCIATED_ENERGY_FIRST',1.),('EXPORT_LOAD','')]:app.Run(prefix+('FEMWriteTextSetting' if isinstance(value,str) else 'FEMWriteNumericSetting'),key,value)
  cc=app.VBE.CommandBars.FindControl(1,578)
  if cc.Enabled:cc.Execute()
  assert not app.VBE.CommandBars.FindControl(1,578).Enabled,'Probe compile failed'

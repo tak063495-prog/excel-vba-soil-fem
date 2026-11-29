@@ -16,6 +16,7 @@ try:
   cm=c.CodeModule;cm.DeleteLines(1,cm.CountOfLines);cm.AddFromString(source.read_text(encoding='utf-8-sig'))
  cm=w.VBProject.VBComponents('FEMEngine').CodeModule;cm.AddFromString('''
 Public Function WaterTangentAudit() As Variant
+ On Error GoTo Failed
  Dim saved() As Double,stress() As Double,weight() As Double,sw() As Double
  Dim e As Long,i As Long,j As Long,g As Long,k As Long,calls As Long,evalCalls As Long
  Dim maxK As Double,maxStress As Double,maxWeight As Double,maxSW As Double
@@ -47,6 +48,8 @@ Public Function WaterTangentAudit() As Variant
  For i=0 To lastDof:If Abs(sw(i)-P3SelfWeightForce(i))>maxSW Then maxSW=Abs(sw(i)-P3SelfWeightForce(i))
  Next i
  WaterTangentAudit=Array(ResultStatus,calls,evalCalls,maxK,maxStress,maxWeight,maxSW)
+ Exit Function
+Failed:WaterTangentAudit=Array("ERROR|" & Err.Description)
 End Function
 ''')
  prefix="'"+w.Name+"'!"

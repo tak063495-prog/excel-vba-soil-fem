@@ -73,10 +73,7 @@ Public Sub GWEnsureProfileSetting()
     page.range("B10:G10").Copy Destination:=page.cells(pr, 2)
     page.cells(pr, 2).value2 = "水位線範囲外の扱い": page.cells(pr, 3).value2 = ws.cells(r, 3).value2
     page.cells(pr, 4).ClearContents: page.cells(pr, 5).value2 = note: page.cells(pr, 6).value2 = "GW_PROFILE_OUTSIDE": page.cells(pr, 7).value2 = "ERROR（既定）"
-    With page.cells(pr, 3).Validation
-      .Delete: .Add Type:=xlValidateList, AlertStyle:=xlValidAlertStop, Formula1:="ERROR,DRY"
-      .ShowError = True
-    End With
+    FEMUiReplaceValidation page.cells(pr, 3), "ERROR,DRY"
     page.rows(pr).RowHeight = 48
   End If
   ws.cells(r, 3).NumberFormat = "General"

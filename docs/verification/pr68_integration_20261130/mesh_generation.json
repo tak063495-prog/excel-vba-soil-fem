@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "pure_quality": "PASS|T6 mean ratio 0.433012701892219 -> 0.866025403784439|moved=1|Q8=0（形状目標外0）、T6=4（形状目標外0）、サイズ目標外=0、最小面積=2.500E-01、最小Jacobian=2.642E-02、最小角度=45.0°、最大アスペクト比=1.41",
+  "validity_and_diagonal": "PASS|best diagonal selected; size-only conversion avoided; invalid geometry rejected",
+  "edge_flip": "PASS|neighbor T6 edge improved; boundary/midpoint conformity preserved",
+  "mixed_patch": "PASS|weight=45|reaction=45|residual=1.39360889278196E-15",
+  "local_refinement": "PASS|6:1 Q8 -> two 3:1 Q8|選択：既存接続＋局所細分化 / 要素 1 → 2 / 節点 8 → 13\r\n最適化前：1要素、合格0 / 警告1 / 不合格0、角度 90.000～90.000°\r\n角度最適化：1要素、合格0 / 警告1 / 不合格0、角度 90.000～90.000°\r\n地形追従：比較設定OFF\r\n採用優先：両方合格ならデローニ修正 (MESH_GEN_COMPARE=1)\r\n局所細分化1：2要素、合格2 / 警告0 / 不合格0、角度 90.000～90.000°（品質改善のため採用）\r\nQ8の設定目標で形状を判定。30～150°外は重点修正対象。採用後は再解析が必要です。",
+  "large_delaunay": "PASS|nodes=2501|triangles=4800|area=600",
+  "seconds": 7.969992300029844
+}

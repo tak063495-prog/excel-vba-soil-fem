@@ -3,6 +3,33 @@
 ' Input validation for the five user-facing settings pages.
 ' Unknown keys are deliberately left untouched so older/newer workbooks remain compatible.
 
+Public Sub FEMUiReplaceValidation(ByVal target As Range, Optional ByVal choices As String = "")
+  Dim ws As Worksheet, protected As Boolean, drawings As Boolean, contents As Boolean, scenarios As Boolean
+  Dim errorNumber As Long, errorText As String, errorSource As String
+  Set ws = target.Worksheet
+  drawings = ws.ProtectDrawingObjects: contents = ws.ProtectContents: scenarios = ws.ProtectScenarios
+  protected = drawings Or contents Or scenarios
+  On Error GoTo Failed
+  ' Excel rejects Validation.Add/Delete on protected sheets even when
+  ' UserInterfaceOnly permits ordinary macro writes. Restore protection on error.
+  If protected Then ws.Unprotect Password:=""
+  With target.Validation
+    .Delete
+    If Len(choices) > 0 Then
+      .Add Type:=xlValidateList, AlertStyle:=xlValidAlertStop, Formula1:=choices
+      .ShowError = True
+    End If
+  End With
+RestoreProtection:
+  On Error GoTo 0
+  If protected Then ws.Protect Password:="", DrawingObjects:=drawings, Contents:=contents, Scenarios:=scenarios, UserInterfaceOnly:=True
+  If errorNumber <> 0 Then Err.Raise errorNumber, errorSource, errorText
+  Exit Sub
+Failed:
+  errorNumber = Err.number: errorText = Err.description: errorSource = Err.Source
+  Resume RestoreProtection
+End Sub
+
 Private Function FEMUiValidationPages() As Variant
   FEMUiValidationPages = Array("メッシュ設定", "解析設定", "高速化設定", "出力・表示", "詳細設定")
 End Function
@@ -28,7 +55,7 @@ Private Function FEMUiValidationList(ByVal keyName As String) As String
     Case "VIEW_DETAIL_MODE": FEMUiValidationList = "SIMPLE,DETAIL"
     Case "VIEW_RESULT_SOURCE": FEMUiValidationList = "SMOOTHED,ELEMENT,RAW_GAUSS"
     Case "MESH_T6_FALLBACK", "MESH_QUALITY_REFINE", "NEWTON_PROGRESS_CONTINUE", "ASSOCIATED_ENERGY_RECOVERY", "ASSOCIATED_ENERGY_FIRST", "NATIVE_SPARSE_DIRECT", "NATIVE_WATER_TANGENT", "STATIC_KEEP_ACCEPTED_STEP": FEMUiValidationList = "0,1"
-    Case "MESH_GEN_COMPARE": FEMUiValidationList = "0,1,2"
+    Case "MESH_GEN_COMPARE": FEMUiValidationList = "0,1,2,3"
     Case "NATIVE_DLL": FEMUiValidationList = "AUTO,BAND,OFF"
     Case "NATIVE_PRECISION": FEMUiValidationList = "STRICT,SSE2,AUTO,AVX2"
     Case "ACCEL_ADAPTIVE", "ACCEL_V1_PREDICTOR", "ACCEL_V2A_REUSE", "ACCEL_V2B_COST", "ACCEL_V3_COST_SEARCH", "ACCEL_V4_ANDERSON", "ACCEL_V5_GMRES_LU", "ACCEL_TRACE", "ACCEL_STEP_RECOVERY", "ACCEL_STEP_FRESH_LU", "NATIVE_STATE_COPY", "NATIVE_ASSEMBLY", "NATIVE_GMRES_SIMD", "NATIVE_GMRES_TUNED", "NATIVE_GMRES_PREPARED", "IO_FAST_PATH", "EVENT_LOG_FAST", "MESH_REPAIR_TERRAIN_COMPARE": FEMUiValidationList = "0,1"

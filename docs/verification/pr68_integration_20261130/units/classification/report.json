@@ -1,0 +1,177 @@
+{
+  "passed": true,
+  "expected_old_bug": false,
+  "expected_stagnation_bug": false,
+  "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e",
+  "scope": "Actual VBA failure classification and SRM abort with controlled diagnostic inputs, not a physical nonassociated model",
+  "records": [
+    {
+      "mode": 0,
+      "result": [
+        "GLOBAL_ITERATION_LIMIT",
+        "NONCONVERGENCE_BOUNDARY",
+        -2147218297,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "BAND_SOLVE_FAILURE"
+      ]
+    },
+    {
+      "mode": 1,
+      "result": [
+        "LINEAR_SOLVER",
+        "NUMERICAL_FAILURE",
+        -2147218199,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "BAND_SOLVE_FAILURE"
+      ]
+    },
+    {
+      "mode": 2,
+      "result": [
+        "LINEAR_SOLVER",
+        "NUMERICAL_FAILURE",
+        -2147218199,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "BAND_SOLVE_FAILURE"
+      ]
+    },
+    {
+      "mode": 3,
+      "result": [
+        "CONSTITUTIVE_UPDATE",
+        "NUMERICAL_FAILURE",
+        -2147217401,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "TRIAL_STATE_FAILURE"
+      ]
+    },
+    {
+      "mode": 4,
+      "result": [
+        "GLOBAL_ITERATION_LIMIT",
+        "NUMERICAL_FAILURE",
+        -2147218297,
+        9.382158546960674e-05,
+        0.0,
+        0,
+        0.002146322153,
+        6.503e-10,
+        "BAND_SOLVE_FAILURE"
+      ]
+    },
+    {
+      "mode": 5,
+      "result": [
+        "LINE_SEARCH",
+        "NONCONVERGENCE_BOUNDARY",
+        -2147218300,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "LINESEARCH_NO_REDUCTION"
+      ]
+    },
+    {
+      "mode": 6,
+      "result": [
+        "LINEAR_SOLVER",
+        "NUMERICAL_FAILURE",
+        18,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "BAND_SOLVE_FAILURE"
+      ]
+    },
+    {
+      "mode": 7,
+      "result": [
+        "GLOBAL_STAGNATION",
+        "NUMERICAL_FAILURE",
+        -2147218302,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "GLOBAL_STAGNATION"
+      ]
+    },
+    {
+      "mode": 8,
+      "result": [
+        "GLOBAL_STAGNATION",
+        "NUMERICAL_FAILURE",
+        -2147218302,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "ELASTIC_STAGNATION"
+      ]
+    },
+    {
+      "mode": 9,
+      "result": [
+        "LINEAR_SOLVER",
+        "NUMERICAL_FAILURE",
+        -2147218302,
+        9.382158546960674e-05,
+        0.0,
+        861,
+        0.002146322153,
+        6.503e-10,
+        "BAND_SOLVE_FAILURE"
+      ]
+    }
+  ],
+  "abort_controls": [
+    {
+      "mode": 7,
+      "result": [
+        true,
+        "NUMERICAL_FAILURE",
+        "UNDETERMINED",
+        false,
+        0.0,
+        0.0,
+        0.0,
+        1.1
+      ]
+    },
+    {
+      "mode": 8,
+      "result": [
+        true,
+        "NUMERICAL_FAILURE",
+        "UNDETERMINED",
+        false,
+        0.0,
+        0.0,
+        0.0,
+        1.1
+      ]
+    }
+  ]
+}

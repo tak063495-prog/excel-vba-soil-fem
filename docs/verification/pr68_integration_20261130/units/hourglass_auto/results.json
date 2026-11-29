@@ -1,0 +1,12 @@
+{
+  "execution": "PASS",
+  "srm_force_label_difference": 0.0,
+  "srm_tangent_label_difference": 0.0,
+  "stress_label_difference": 0.0,
+  "ordinary_static_force_difference": 0.0,
+  "committed_change": 0.0,
+  "nonzero_hourglass_control_force": 0.07236660788395098,
+  "material_backend": "NATIVE(soilfem_native_x64.dll;eval_calls=44;eval_elements=22;declined=22[joint=0,material=22,substep=0,point=0,fp=0,dof=0];tangent_calls=7;tangent_elements=8;fallback=0;dry_water_elements=0)",
+  "status": "PASS",
+  "native": "AUTO"
+}

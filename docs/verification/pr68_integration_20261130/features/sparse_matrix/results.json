@@ -1,0 +1,224 @@
+[
+  {
+    "case": "face_support/static",
+    "mode": "SPARSE",
+    "status": "PASS",
+    "solver": "SPARSE_LDLT",
+    "metrics": [
+      36.00000000000001,
+      1.0000000000000115,
+      36.0,
+      1.148759760149383e-15,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 8.196129
+  },
+  {
+    "case": "face_support/static",
+    "mode": "BAND",
+    "status": "PASS",
+    "solver": "BAND_LU",
+    "metrics": [
+      36.00000000000001,
+      0.9999999999999942,
+      35.99999999999999,
+      7.854842283827404e-16,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 7.8576657,
+    "max_disp_difference": 4.336808689942018e-19,
+    "max_stress_difference": 5.684341886080802e-14
+  },
+  {
+    "case": "face_support/static",
+    "mode": "OFF",
+    "status": "PASS",
+    "solver": "BAND_LU",
+    "metrics": [
+      36.00000000000001,
+      0.9999999999999942,
+      35.99999999999999,
+      7.854842283827404e-16,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 6.8568361,
+    "max_disp_difference": 4.336808689942018e-19,
+    "max_stress_difference": 5.684341886080802e-14
+  },
+  {
+    "case": "face_support/static",
+    "mode": "MISSING",
+    "status": "PASS",
+    "solver": "BAND_LU",
+    "metrics": [
+      36.00000000000001,
+      0.9999999999999934,
+      36.0,
+      1.1135908736253342e-15,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 8.0258942,
+    "max_disp_difference": 5.89534931288993e-19,
+    "max_stress_difference": 1.2079226507921703e-13
+  },
+  {
+    "case": "mixed_t6/mixed_water",
+    "mode": "SPARSE",
+    "status": "PASS",
+    "solver": "SPARSE_LDLT",
+    "metrics": [
+      37.09150635095,
+      -1.3322676295501878e-15,
+      37.091506350949984,
+      6.547195471488121e-16,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 8.1707803
+  },
+  {
+    "case": "mixed_t6/mixed_water",
+    "mode": "BAND",
+    "status": "PASS",
+    "solver": "BAND_LU",
+    "metrics": [
+      37.09150635095,
+      -4.440892098500626e-16,
+      37.09150635094998,
+      8.180885596672319e-16,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 8.0245911,
+    "max_disp_difference": 4.336808689942018e-19,
+    "max_stress_difference": 2.4158453015843406e-13
+  },
+  {
+    "case": "mixed_t6/mixed_water",
+    "mode": "OFF",
+    "status": "PASS",
+    "solver": "BAND_LU",
+    "metrics": [
+      37.09150635095,
+      -4.440892098500626e-16,
+      37.09150635094998,
+      8.180885596672319e-16,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 7.2541037,
+    "max_disp_difference": 4.336808689942018e-19,
+    "max_stress_difference": 2.4158453015843406e-13
+  },
+  {
+    "case": "mixed_t6/mixed_water",
+    "mode": "MISSING",
+    "status": "PASS",
+    "solver": "BAND_LU",
+    "metrics": [
+      37.09150635095,
+      -4.440892098500626e-16,
+      37.09150635094998,
+      8.180885596672319e-16,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 8.0359614,
+    "max_disp_difference": 4.336808689942018e-19,
+    "max_stress_difference": 2.4158453015843406e-13
+  },
+  {
+    "case": "linear_solver/gmres_water_plastic",
+    "mode": "SPARSE",
+    "status": "PASS",
+    "solver": "CSR_GMRES",
+    "metrics": [
+      3159.9999999999995,
+      4.5713477447861806e-10,
+      3159.99999999991,
+      1.8505982444704447e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 8.2359792
+  },
+  {
+    "case": "linear_solver/gmres_water_plastic",
+    "mode": "BAND",
+    "status": "PASS",
+    "solver": "CSR_GMRES",
+    "metrics": [
+      3159.9999999999995,
+      4.5713477447861806e-10,
+      3159.99999999991,
+      1.8505982444704447e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 8.816763,
+    "max_disp_difference": 0.0,
+    "max_stress_difference": 0.0
+  },
+  {
+    "case": "linear_solver/gmres_water_plastic",
+    "mode": "OFF",
+    "status": "PASS",
+    "solver": "CSR_GMRES",
+    "metrics": [
+      3159.9999999999995,
+      4.566089728541556e-10,
+      3159.999999999911,
+      1.850598242317729e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 8.4828051,
+    "max_disp_difference": 1.942890293094024e-16,
+    "max_stress_difference": 4.050093593832571e-12
+  },
+  {
+    "case": "linear_solver/gmres_water_plastic",
+    "mode": "MISSING",
+    "status": "PASS",
+    "solver": "CSR_GMRES",
+    "metrics": [
+      3159.9999999999995,
+      4.5713477447861806e-10,
+      3159.99999999991,
+      1.8505982444704447e-06,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "seconds": 8.4957729,
+    "max_disp_difference": 0.0,
+    "max_stress_difference": 0.0
+  }
+]

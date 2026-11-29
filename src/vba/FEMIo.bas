@@ -1,6 +1,7 @@
 ﻿Option Explicit
 Private femIoViewingCheckpoint As Boolean
 Private femIoResumeFosText As String
+Private femIoResumeFosStageId As Long, femIoResumeHasFosStageId As Boolean
 Private mEvBuf As String, mEvPath As String, mEvHeader As String, mEvCount As Long
 Private mIoFast As Boolean, mIoBookIdentity As String, mIoCachedDir As String, mIoSep As String
 Private mEventFast As Boolean, mEvUsed As Long
@@ -117,7 +118,7 @@ Private Sub FEMRebuildSettingsLayout(ByVal ws As Worksheet)
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "FLOW_POLICY", "解析", "非関連の扱い", "INCONSISTENT", "INCONSISTENT=非関連流れ・非対称整合接線・全Newton / DAVIS=等価関連c*,φ*（JOINTには掛けない）", True
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "NONSYM_SOLVER", "解析", "非対称線形解法", "BAND", "BAND=帯域LU（既定） / GMRES=大規模向けCSR・ILU0右前処理。非関連流れのc・φ・ψを保持し真残差で判定", True
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "NONSYM_ELASTIC_START_DOF", "解析", "非関連の補助開始規模", 2000#, "GMRES選択時、この自由度数以上では弾性補助から開始。材料則・残差判定は維持。0=通常Newton開始。必要時は通常Newtonへ再試行", True
-  FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "ASSOCIATED_ENERGY_RECOVERY", "解析", "関連流れの停滞回復", 1, "1=関連流れ・単一材料更新の静的解析で、ポテンシャル降下を確認する限定試行。元の自由節点残差を減らす補正だけ受理。0=従来の回復経路。", False
+  FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "ASSOCIATED_ENERGY_RECOVERY", "解析", "関連流れの停滞回復", 0, "1=関連流れ・単一材料更新の静的解析で、ポテンシャル降下を確認する限定試行。元の自由節点残差を減らす補正だけ受理。0=従来の回復経路。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "ASSOCIATED_ENERGY_FIRST", "解析", "関連流れの先行回復試行", 0, "1=適用可能な通常Newton補正で限定回復を先に試す。受理条件は元の自由節点残差の減少。0=ラインサーチ失敗後のみ。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "STATIC_KEEP_ACCEPTED_STEP", "解析", "収束済み増分幅の維持", 0, "1=通常Newtonが収束した増分を反復回数だけでは縮小しない。失敗時の縮小・残差判定は維持。0=従来の適応刻み。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "STATIC_INITIAL_STEPS", "解析", "静的初期分割数", 0, "0=自重10・載荷20分割の従来値。1～100000の整数=各静的段階の初期増分1/分割数。失敗時は自動縮小。", False
@@ -178,7 +179,7 @@ Private Sub FEMRebuildSettingsLayout(ByVal ws As Worksheet)
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MESH_REPAIR_ANGLE_ITERATIONS", "修正", "角度最適化反復", 2000#, "1～5000", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MESH_REPAIR_TERRAIN_COMPARE", "修正", "地形追従比較", 1#, "1=地形追従と角度最適化を比較 / 0=しない", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MESH_T6_FALLBACK", "修正", "不適合Q8をT6へ置換", 0#, "0=OFF / 1=ON。品質修正後の不合格Q8だけをT6へ分割。不正形状は停止", False
-  FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MESH_GEN_COMPARE", "修正", "生成方式", 1#, "0=品質比較 / 1=デローニ優先 / 2=地形格子を直接生成（適用不可は停止）", False
+  FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MESH_GEN_COMPARE", "修正", "生成方式", 1#, "0=品質比較 / 1=デローニ / 2=地形格子 / 3=添付形状用メッシュを復元", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MESH_TERRAIN_COUNT_MIN", "修正", "格子要素数下限比", 0.55, "デローニ要素数に対する比", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MESH_TERRAIN_COUNT_MAX", "修正", "格子要素数上限比", 1.8, "デローニ要素数に対する比", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "ADAPT_MAX_ELEMENT_RATIO", "適応", "要素数倍率上限", 2#, "再メッシュの増加上限", False
@@ -2566,6 +2567,7 @@ Private Sub FEMIoWriteMeta(ByVal stageFolder As String, ByVal stageNo As Long, B
   Print #fileNumber, "ORIGIN=" & IIf(P3OriginSnapReady, "1", "0")
   Print #fileNumber, "REPLAY_START=" & CStr(P3SrmReplayStart)
   Print #fileNumber, "HYDRAULICS=" & IIf(FSActive, "FIXED_STRESS", "ONE_WAY")
+  Print #fileNumber, "FOS_STAGE_ID=" & CStr(P3FosSourceStageId)
   Print #fileNumber, "FOS=" & FEMIoFosNumber(P3FosPass) & "," & FEMIoFosNumber(P3FosFail) & "," & FEMIoFosNumber(P3FosMid) & "," & FEMIoFosNumber(P3FosWidth) & "," & IIf(P3FosBracket, "1", "0") & "," & P3FosInterpretation & "," & CStr(P3SrmTrialCount)
   Close #fileNumber
 End Sub
@@ -2904,6 +2906,7 @@ Public Function FEMIoTryResume(Optional ByVal explicitFolder As String = "", Opt
   Dim metaHydraulics As String, requiresCoupled As Boolean, planRow As Long
   FEMIoTryResume = 0
   femIoResumeFosText = ""
+  femIoResumeFosStageId = 0: femIoResumeHasFosStageId = False
   femIoViewingCheckpoint = viewing
   femIoResumeIndex = 0
   femIoResumeFs = 1#
@@ -2968,6 +2971,17 @@ ReadSelectedCheckpoint:
     If left$(lineText, 5) = "PLAN=" Then metaPlan = mid$(lineText, 6)
     If left$(lineText, 7) = "STATUS=" Then metaStatus = UCase$(Trim$(mid$(lineText, 8)))
     If left$(lineText, 11) = "HYDRAULICS=" Then metaHydraulics = mid$(lineText, 12)
+    If left$(lineText, 13) = "FOS_STAGE_ID=" Then
+      If femIoResumeHasFosStageId Or Not FEMIoParseLong(mid$(lineText, 14), femIoResumeFosStageId) Then
+        SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントのFs照査元工程IDが不正です。", vbObjectError + 3099, -1, -1, 0, 0
+        Exit Function
+      End If
+      If femIoResumeFosStageId < 0 Then
+        SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントのFs照査元工程IDが不正です。", vbObjectError + 3099, -1, -1, 0, 0
+        Exit Function
+      End If
+      femIoResumeHasFosStageId = True
+    End If
     If left$(lineText, 4) = "FOS=" Then femIoResumeFosText = mid$(lineText, 5)
     If left$(lineText, 6) = "STAGE=" Then
       rhs = mid$(lineText, 7)
@@ -3063,7 +3077,7 @@ ReadSelectedCheckpoint:
   requiresCoupled = (metaHydraulics = "FIXED_STRESS")
   For stageIndex = 1 To femIoResumeIndex
     planRow = FSPlanRow(P3StageId(stageIndex))
-    If planRow > 0 And P3StageKind(stageIndex) <> "SRM" Then
+    If P3StageOn(stageIndex) And planRow > 0 And P3StageKind(stageIndex) <> "SRM" Then
       If UCase$(Trim$(CStr(ThisWorkbook.Worksheets("水条件").cells(planRow, 13).value2))) = "FIXED_STRESS" Then requiresCoupled = True
     End If
   Next stageIndex
@@ -3372,9 +3386,22 @@ Private Function FEMIoFosNumber(ByVal value As Double) As String
   FEMIoFosNumber = Replace$(Format$(value, "0.0000000000000000E+00"), Application.International(xlDecimalSeparator), ".")
 End Function
 
+Private Function FEMIoFosSourceIndex(ByVal requestedId As Long, ByVal explicitId As Boolean) As Long
+  Dim i As Long, limit As Long
+  limit = femIoResumeIndex
+  If limit < 1 Or limit > P3StageN Then Exit Function
+  For i = 1 To limit
+    If P3StageOn(i) And P3StageKind(i) = "SRM" Then
+      If (Not explicitId) Or P3StageId(i) = requestedId Then FEMIoFosSourceIndex = i
+    End If
+  Next i
+End Function
+
 Private Function FEMIoRestoreFos() As Boolean
   Dim parts() As String, values(0 To 3) As Double, i As Long, trials As Long
-  Dim ws As Worksheet, r As Long
+  Dim ws As Worksheet, r As Long, sourceIndex As Long, sourceId As Long
+  Dim evaluated As Boolean
+  evaluated = (P3FosInterpretation <> "NOT_EVALUATED" And P3FosInterpretation <> "LEGACY_SOURCE_UNAVAILABLE")
   If Len(femIoResumeFosText) > 0 Then
     parts = Split(femIoResumeFosText, ",")
     If UBound(parts) <> 6 Then GoTo Invalid
@@ -3389,6 +3416,20 @@ Private Function FEMIoRestoreFos() As Boolean
       If values(1) <= values(0) Or Abs(values(3) - (values(1) - values(0))) > 0.000000001 Then GoTo Invalid
       If Abs(values(2) - 0.5 * (values(0) + values(1))) > 0.000000001 Then GoTo Invalid
     End If
+    evaluated = (parts(5) <> "NOT_EVALUATED" And parts(5) <> "LEGACY_SOURCE_UNAVAILABLE")
+  ElseIf Not GWActive And femIoResumeKind = "SRM" Then
+    evaluated = True
+  End If
+  If evaluated Then
+    sourceIndex = FEMIoFosSourceIndex(femIoResumeFosStageId, femIoResumeHasFosStageId)
+    If femIoResumeHasFosStageId And sourceIndex = 0 Then GoTo Invalid
+    If sourceIndex > 0 Then sourceId = P3StageId(sourceIndex)
+  ElseIf femIoResumeHasFosStageId And femIoResumeFosStageId <> 0 Then
+    GoTo Invalid
+  End If
+  ' Validate provenance before changing Fs values or any result row.
+  P3FosSourceStageId = sourceId
+  If Len(femIoResumeFosText) > 0 Then
     P3FosPass = values(0): P3FosFail = values(1): P3FosMid = values(2): P3FosWidth = values(3)
     P3FosBracket = (parts(4) = "1"): P3FosInterpretation = parts(5): P3SrmTrialCount = trials
   ElseIf Not GWActive And femIoResumeKind = "SRM" Then
@@ -3399,13 +3440,23 @@ Private Function FEMIoRestoreFos() As Boolean
   If P3FosInterpretation <> "NOT_EVALUATED" Then
     P3SrmNote = "保存Fsを復元。判定=" & P3FosInterpretation & " Fs=" & CStr(P3FosMid)
     Set ws = ThisWorkbook.Worksheets("ステージ結果")
-    For r = ws.cells(ws.rows.count, 1).End(xlUp).row To 2 Step -1
-      If UCase$(CStr(ws.cells(r, 2).value2)) = "SRM" Then
-        ws.cells(r, 5).value2 = IIf(P3FosBracket, P3FosMid, P3FosPass)
-        ws.cells(r, 9).value2 = P3SrmTrialCount: ws.cells(r, 10).value2 = P3SrmNote
-        Exit For
-      End If
-    Next r
+    If sourceId = 0 Then
+      ' Keep the mechanical FSS, but do not certify an interval with no source.
+      P3FosPass = 0#: P3FosFail = 0#: P3FosMid = 0#: P3FosWidth = 0#
+      P3FosBracket = False: P3SrmTrialCount = 0
+      P3FosInterpretation = "LEGACY_SOURCE_UNAVAILABLE"
+      P3SrmNote = "旧保存の照査元工程は識別不能。Fs区間は未評価、工程行への割当なし。保存FSS=" & CStr(FSS)
+    Else
+      For r = ws.cells(ws.rows.count, 1).End(xlUp).row To 2 Step -1
+        If UCase$(CStr(ws.cells(r, 2).value2)) = "SRM" And IsNumeric(ws.cells(r, 1).value2) Then
+          If CDbl(ws.cells(r, 1).value2) = CDbl(sourceId) Then
+            ws.cells(r, 5).value2 = IIf(P3FosBracket, P3FosMid, P3FosPass)
+            ws.cells(r, 9).value2 = P3SrmTrialCount: ws.cells(r, 10).value2 = P3SrmNote
+            Exit For
+          End If
+        End If
+      Next r
+    End If
   End If
   FEMIoRestoreFos = True
   Exit Function
@@ -3813,7 +3864,7 @@ Private Function FEMSettingChoiceList(ByVal keyName As String) As String
     Case "MESH_T6_FALLBACK"
       FEMSettingChoiceList = "0,1"
     Case "MESH_GEN_COMPARE"
-      FEMSettingChoiceList = "0,1,2"
+      FEMSettingChoiceList = "0,1,2,3"
     Case Else
       FEMSettingChoiceList = vbNullString
   End Select
