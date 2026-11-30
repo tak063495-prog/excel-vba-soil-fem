@@ -256,7 +256,7 @@ Public P3FailureLinearResidual As Double
 Public P3FailureCorrection As Double
 Public P3FailurePlasticPoints As Long
 Public P3FailureMaxDisp As Double
-Public Const FEM_BUILD_STAMP As String = "20261130_PR68_INTEGRATED_03"
+Public Const FEM_BUILD_STAMP As String = "20261130_ISSUES80_82_FIX_01"
 Public Const P1_FORMULATION_PLANE_STRESS As String = "PLANE_STRESS_2D"
 Public Const P1_FORMULATION_PLANE_STRAIN As String = "PLANE_STRAIN_2D"
 Public Const P1_RESULT_COUNT As Long = 22

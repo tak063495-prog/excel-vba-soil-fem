@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "source_sha256": "7b1edad680132e603b0075258e393efe41fb7ccb2547d3d519dd6076383c5973",
+  "result": [
+    "PASS",
+    24568,
+    12117,
+    50,
+    4,
+    0.0,
+    0.0,
+    6000.0,
+    6000.0,
+    3.0
+  ],
+  "scope": "Actual Excel prepared geometry/mesh and effective settings validation only; no1m gravity or SRM solve"
+}

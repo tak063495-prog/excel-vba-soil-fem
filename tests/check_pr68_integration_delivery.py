@@ -1,4 +1,4 @@
-"""Verify the current PR68 integration and distinguish archived analysis results."""
+"""Verify the frozen PR68 integration and distinguish archived analysis results."""
 from pathlib import Path
 import hashlib,json,re,zipfile
 from check_embedded_sources import normalize
@@ -21,11 +21,10 @@ with zipfile.ZipFile(archive) as z:
     book=read('2DSoilFEM_1m_PR68_integrated_c6000.xlsm')
     assert sha(book)==evidence['workbook_sha256']
     code=modules(book);assert len(code)==108
-    catalog=json.loads((ROOT/'src/vba/modules.json').read_bytes());assert len(catalog)==60
-    assert {v['file'] for v in catalog}=={p.name for p in (ROOT/'src/vba').glob('*.bas')}|{'ThisWorkbook.cls'}
+    catalog=obj('src/vba/modules.json');assert len(catalog)==60
+    assert len({v['file'] for v in catalog})==60
     for item in catalog:
-        file=item['file'];source=(ROOT/'src/vba'/file).read_bytes()
-        assert source==read('src/vba/'+file),file
+        file=item['file'];source=read('src/vba/'+file)
         assert normalize(source.decode('utf-8-sig'))==code[file],file
     assert not any(re.search(r'(?mi)^\s*(public |private )?(sub|function) qa\w*',v) for v in code.values())
     assert not any('EXPECTED_INPUT_INITIALIZATION_BOUNDARY' in v for v in code.values())
@@ -60,4 +59,4 @@ with zipfile.ZipFile(archive) as z:
         for line in source.splitlines():
             if re.match(r'\s*(public |private )?const ',line,re.I) and 'fem_build_stamp' not in line.lower():
                 assert line in code[name].splitlines(),(name,line)
-print('PASS: current60 sources/108 embedded modules; original710691 input cells and constants;3 DLL identities; completed integration regressions;1m full SRM not claimed')
+print('PASS: archived60 sources/108 embedded modules; original710691 input cells and constants;3 DLL identities; completed integration regressions;1m full SRM not claimed')

@@ -1,0 +1,514 @@
+{
+  "passed": true,
+  "expect_bugs": false,
+  "source_sha256": "c20881fae1c9c10741699ae1d2f54d54c96cdaa6f36b5207dc3bb60f0395a7e7",
+  "issue80": [
+    {
+      "case": "duplicate",
+      "iteration": 0,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "duplicate",
+      "iteration": 1,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "duplicate",
+      "iteration": 2,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "duplicate",
+      "iteration": 3,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "duplicate",
+      "iteration": 4,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "duplicate",
+      "iteration": 5,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "duplicate",
+      "iteration": 6,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "duplicate",
+      "iteration": 7,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "duplicate",
+      "iteration": 8,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "duplicate",
+      "iteration": 9,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "nan",
+      "iteration": 0,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "nan",
+      "iteration": 1,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "nan",
+      "iteration": 2,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "nan",
+      "iteration": 3,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "nan",
+      "iteration": 4,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "nan",
+      "iteration": 5,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "nan",
+      "iteration": 6,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "nan",
+      "iteration": 7,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "nan",
+      "iteration": 8,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "nan",
+      "iteration": 9,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "negative",
+      "iteration": 0,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "negative",
+      "iteration": 1,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "negative",
+      "iteration": 2,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "negative",
+      "iteration": 3,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "negative",
+      "iteration": 4,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "negative",
+      "iteration": 5,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "negative",
+      "iteration": 6,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "negative",
+      "iteration": 7,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "negative",
+      "iteration": 8,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    },
+    {
+      "case": "negative",
+      "iteration": 9,
+      "result": [
+        2,
+        2,
+        -2147218405,
+        "INPUT_ERROR",
+        0
+      ]
+    }
+  ],
+  "issue80_valid_resume_after_rejections": [
+    "PASS",
+    0,
+    1,
+    1,
+    1.0,
+    1.587817558730789e-15,
+    35.999999999999986
+  ],
+  "issue81": [
+    {
+      "kind": "GRAVITY",
+      "result": "PASS"
+    },
+    {
+      "kind": "WEIGHT",
+      "result": "PASS"
+    },
+    {
+      "kind": "自重",
+      "result": "PASS"
+    },
+    {
+      "kind": "LOAD",
+      "result": "PASS"
+    },
+    {
+      "kind": "APPLY",
+      "result": "PASS"
+    },
+    {
+      "kind": "DISP",
+      "result": "PASS"
+    },
+    {
+      "kind": "載荷",
+      "result": "PASS"
+    },
+    {
+      "kind": "UNLOAD",
+      "result": "PASS"
+    },
+    {
+      "kind": "除荷",
+      "result": "PASS"
+    },
+    {
+      "kind": "SRM",
+      "result": "PASS"
+    },
+    {
+      "kind": "FS",
+      "result": "PASS"
+    },
+    {
+      "kind": "強度低減",
+      "result": "PASS"
+    },
+    {
+      "kind": "  自重  ",
+      "result": "PASS"
+    },
+    {
+      "kind": " gravity ",
+      "result": "PASS"
+    },
+    {
+      "kind": "BIRTH",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "誕生",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "盛土",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "DEATH",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "死滅",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "掘削",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "KILL",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "RESET_U",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "変位リセット",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "RESET_STRESS",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "応力リセット",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "MATSET",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    },
+    {
+      "kind": "材料変更",
+      "result": "ERROR|-2147218010|壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。",
+      "expected_rejection": true
+    }
+  ],
+  "issue82": [
+    {
+      "scale": 1.0,
+      "warm_scale": 1.0,
+      "result": "PASS|T6局所節点改善：平滑化0回 / 目標外 2 / 局所再分割：改善候補なし",
+      "cold": "PASS|T6局所節点改善：平滑化0回 / 目標外 2 / 局所再分割：改善候補なし",
+      "identical_to_cold": true
+    },
+    {
+      "scale": 1.0,
+      "warm_scale": 100000000.0,
+      "result": "PASS|T6局所節点改善：平滑化0回 / 目標外 2 / 局所再分割：改善候補なし",
+      "cold": "PASS|T6局所節点改善：平滑化0回 / 目標外 2 / 局所再分割：改善候補なし",
+      "identical_to_cold": true
+    },
+    {
+      "scale": 0.001,
+      "warm_scale": 1.0,
+      "result": "PASS|T6局所節点改善：平滑化0回 / 目標外 2 / 局所再分割：改善候補なし",
+      "cold": "PASS|T6局所節点改善：平滑化0回 / 目標外 2 / 局所再分割：改善候補なし",
+      "identical_to_cold": true
+    },
+    {
+      "scale": 0.001,
+      "warm_scale": 100000000.0,
+      "result": "PASS|T6局所節点改善：平滑化0回 / 目標外 2 / 局所再分割：改善候補なし",
+      "cold": "PASS|T6局所節点改善：平滑化0回 / 目標外 2 / 局所再分割：改善候補なし",
+      "identical_to_cold": true
+    },
+    {
+      "iterations": 0,
+      "rebuild": 0,
+      "result": "PASS|T6局所改善：平滑化・再分割ともOFF"
+    },
+    {
+      "iterations": 1,
+      "rebuild": 0,
+      "result": "PASS|T6局所節点改善：目標外 2→2 / 移動節点 0"
+    },
+    {
+      "iterations": 1,
+      "rebuild": 1,
+      "result": "PASS|T6局所節点改善：目標外 2→2 / 移動節点 0 / 局所再分割：改善候補なし"
+    }
+  ]
+}

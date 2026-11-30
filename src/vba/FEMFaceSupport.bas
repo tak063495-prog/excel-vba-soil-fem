@@ -101,7 +101,7 @@ NextInput:
   Set stages = ThisWorkbook.Worksheets("ステージ")
   For r = 2 To stages.cells(stages.rows.count, 1).End(xlUp).row
     If Val(CStr(stages.cells(r, 5).value2)) <> 0# Then
-      mode = UCase$(Trim$(CStr(stages.cells(r, 2).value2)))
+      mode = P3NormalizeStageKind(CStr(stages.cells(r, 2).value2))
       If mode <> "GRAVITY" And mode <> "LOAD" And mode <> "UNLOAD" And mode <> "APPLY" And mode <> "SRM" Then SupportFail "壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。"
     End If
   Next r

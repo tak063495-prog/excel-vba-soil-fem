@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "base_main": "83a96d5ed2984561f3d4d1edfa1bf47182189386",
+  "build": "20261130_ISSUES80_82_FIX_01",
+  "issues": [
+    80,
+    81,
+    82
+  ],
+  "archive": "delivery/2DSoilFEM_1m_issues80_82_c6000_20261130.zip",
+  "archive_root": "2DSoilFEM_issues80_82_20261130",
+  "archive_sha256": "6df894ad60970e0e5b8287b669f41bd27dec1c3bf625133249c7a5fd4d1fd201",
+  "archive_bytes": 9805134,
+  "workbook_sha256": "7b1edad680132e603b0075258e393efe41fb7ccb2547d3d519dd6076383c5973",
+  "registered_modules": 60,
+  "embedded_modules": 108,
+  "input_cells_identical": 710691,
+  "existing_nonversion_constants_identical": true,
+  "dll_sha256": {
+    "soilfem_band_fast_x64.dll": "5608e5b3c895162fbbb57b5ed4722e17e8c936a28d70679f02526658720d151f",
+    "soilfem_native_x64.dll": "e4d1fcfd8329523c0504b477db6893b70d03dbd6075d88ac3e5052f87d2c3050",
+    "soilfem_sparse_x64.dll": "41188a4f7718abb45a173d20d2f658625059652427c2f8b6b0f271226527cc25"
+  },
+  "full_1m_srm_rerun": false,
+  "reports": {
+    "after.json": "895d91d4d401d85c9f1fcfeadcf7621202dd7fb70a03e743f60c5683428dd4b2",
+    "alias_comparison.json": "7171ecc250dad97753304335527ed008dd3e6996963344829ba687aa84a8ae87",
+    "before.json": "5ff444c4b84a38e00ec73dd3a1b9d1ed2a8ff86512d0fcfa41d60211bee927c9",
+    "build.json": "03fe1fc62b4c8de764e8201f60f0018d0592d77db1740694b00bb86de1a302e4",
+    "fos_provenance.json": "3bde03d8d08a5c9fbf279380952ffe2d5d2a7e18a2552d32e366973fa59c5d44",
+    "initialize1m.json": "b06dd94009dc2bcb58d5e8761288fe40910d723f8a9d15f2c516682eb7394f98",
+    "input1m.json": "167592cb19b15a2bf8870864db4858a71f92b204fd18fb6d87e8bea0f0ddfc6c",
+    "mesh_quality.json": "c840fdf24ef946b19bfa8d27bdbd493a44ccdefdf5d8417ad53269f03178e1c8",
+    "patch_scope.json": "c30fa152aee3b8624b5ae1db93a5eae9b6070f5db891e919d84b8c1beff0257b",
+    "protected_ui.json": "398e064dad25726b27fcfab9330baf8644643a57fa528159afb2fd97aa9108c0",
+    "regressions.json": "4d2ba0db26315d697824f52e51e5c5fba5cd140b7a0b91c536c72344168ad522"
+  }
+}

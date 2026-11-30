@@ -2973,10 +2973,12 @@ ReadSelectedCheckpoint:
     If left$(lineText, 11) = "HYDRAULICS=" Then metaHydraulics = mid$(lineText, 12)
     If left$(lineText, 13) = "FOS_STAGE_ID=" Then
       If femIoResumeHasFosStageId Or Not FEMIoParseLong(mid$(lineText, 14), femIoResumeFosStageId) Then
+        Close #fileNumber
         SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントのFs照査元工程IDが不正です。", vbObjectError + 3099, -1, -1, 0, 0
         Exit Function
       End If
       If femIoResumeFosStageId < 0 Then
+        Close #fileNumber
         SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントのFs照査元工程IDが不正です。", vbObjectError + 3099, -1, -1, 0, 0
         Exit Function
       End If

@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "records": [
+    {
+      "case": "english",
+      "passed": true,
+      "displacement_difference": 0.0,
+      "stress_difference": 0.0,
+      "relative_residual": 1.587817558730789e-15,
+      "reaction_y": 35.999999999999986,
+      "Fs": 1.0,
+      "source_sha256": "7b1edad680132e603b0075258e393efe41fb7ccb2547d3d519dd6076383c5973"
+    },
+    {
+      "case": "japanese",
+      "passed": true,
+      "displacement_difference": 0.0,
+      "stress_difference": 0.0,
+      "relative_residual": 1.587817558730789e-15,
+      "reaction_y": 35.999999999999986,
+      "Fs": 1.0,
+      "source_sha256": "7b1edad680132e603b0075258e393efe41fb7ccb2547d3d519dd6076383c5973"
+    },
+    {
+      "case": "legacy_alias",
+      "passed": true,
+      "displacement_difference": 0.0,
+      "stress_difference": 0.0,
+      "relative_residual": 1.587817558730789e-15,
+      "reaction_y": 35.999999999999986,
+      "Fs": 1.0,
+      "source_sha256": "7b1edad680132e603b0075258e393efe41fb7ccb2547d3d519dd6076383c5973"
+    },
+    {
+      "case": "japanese_off",
+      "passed": true,
+      "displacement_difference": 0.0,
+      "stress_difference": 0.0,
+      "relative_residual": 1.587817558730789e-15,
+      "reaction_y": 35.999999999999986,
+      "Fs": 1.0,
+      "source_sha256": "7b1edad680132e603b0075258e393efe41fb7ccb2547d3d519dd6076383c5973"
+    }
+  ]
+}
