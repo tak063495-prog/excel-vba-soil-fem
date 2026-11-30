@@ -1,3 +1,5 @@
+> このページはPR #68統合時の凍結履歴です。最新の修正版は[Issues #80〜#82](ISSUES_80_82_20261130.md)を参照してください。
+
 # PR #68の統合と検証（2026-11-30）
 
 [統合版1m入力・DLL・ソース・検証記録](../delivery/2DSoilFEM_1m_PR68_integrated_c6000_20261130.zip?raw=true)／[検証集計](verification/pr68_integration_20261130.json)

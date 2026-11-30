@@ -3512,7 +3512,7 @@ Private Function P3RunConsolidationSteps(ByRef targetForce() As Double, ByRef in
   P3RunConsolidationSteps = True
 End Function
 
-Private Function P3NormalizeStageKind(ByVal rawKind As String) As String
+Public Function P3NormalizeStageKind(ByVal rawKind As String) As String
   Dim kindText As String
   kindText = UCase$(Trim$(rawKind))
   If kindText = "自重" Or kindText = "GRAVITY" Or kindText = "WEIGHT" Then

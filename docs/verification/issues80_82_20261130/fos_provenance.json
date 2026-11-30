@@ -1,0 +1,195 @@
+{
+  "passed": true,
+  "expected_bug": false,
+  "source_sha256": "7b1edad680132e603b0075258e393efe41fb7ccb2547d3d519dd6076383c5973",
+  "scope": "Actual VBA metadata restore; synthetic diagnostic/state transfer, not a physical SRM result",
+  "records": [
+    {
+      "mode": 0,
+      "result": [
+        true,
+        "PASS",
+        0,
+        20,
+        1.2,
+        1.0,
+        7.0,
+        0.0,
+        "FIXED_FS_VERIFIED",
+        1.2,
+        "保存Fsを復元。判定=FIXED_FS_VERIFIED Fs=1.2",
+        1.2
+      ]
+    },
+    {
+      "mode": 1,
+      "result": [
+        true,
+        "PASS",
+        0,
+        20,
+        1.2,
+        1.0,
+        7.0,
+        0.0,
+        "FIXED_FS_VERIFIED",
+        1.2,
+        "保存Fsを復元。判定=FIXED_FS_VERIFIED Fs=1.2",
+        1.2
+      ]
+    },
+    {
+      "mode": 2,
+      "result": [
+        false,
+        "INPUT_ERROR",
+        -2147218405,
+        777,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        9.0,
+        "",
+        1.2
+      ]
+    },
+    {
+      "mode": 3,
+      "result": [
+        false,
+        "INPUT_ERROR",
+        -2147218405,
+        777,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        9.0,
+        "",
+        1.2
+      ]
+    },
+    {
+      "mode": 4,
+      "result": [
+        true,
+        "PASS",
+        0,
+        90,
+        1.2,
+        1.0,
+        7.0,
+        0.0,
+        "FIXED_FS_VERIFIED",
+        1.2,
+        "保存Fsを復元。判定=FIXED_FS_VERIFIED Fs=1.2",
+        1.2
+      ]
+    },
+    {
+      "mode": 5,
+      "result": [
+        false,
+        "INPUT_ERROR",
+        -2147218405,
+        777,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        9.0,
+        "",
+        1.2
+      ]
+    },
+    {
+      "mode": 6,
+      "result": [
+        true,
+        "PASS",
+        0,
+        0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        "NOT_EVALUATED",
+        0.0,
+        "",
+        1.2
+      ]
+    },
+    {
+      "mode": 7,
+      "result": [
+        true,
+        "PASS",
+        0,
+        20,
+        1.2,
+        1.0,
+        0.0,
+        0.0,
+        "LEGACY_INTERVAL_UNAVAILABLE",
+        1.2,
+        "保存Fsを復元。判定=LEGACY_INTERVAL_UNAVAILABLE Fs=1.2",
+        1.2
+      ]
+    },
+    {
+      "mode": 8,
+      "result": [
+        true,
+        "PASS",
+        0,
+        20,
+        1.2,
+        1.0,
+        7.0,
+        0.0,
+        "NUMERICAL_BRACKET",
+        1.1,
+        "保存Fsを復元。判定=NUMERICAL_BRACKET Fs=1.2",
+        1.2
+      ]
+    },
+    {
+      "mode": 9,
+      "result": [
+        true,
+        "PASS",
+        0,
+        0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        "LEGACY_SOURCE_UNAVAILABLE",
+        0.0,
+        "旧保存の照査元工程は識別不能。Fs区間は未評価、工程行への割当なし。保存FSS=1.2",
+        1.2
+      ]
+    },
+    {
+      "mode": 10,
+      "result": [
+        true,
+        "PASS",
+        0,
+        0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        "LEGACY_SOURCE_UNAVAILABLE",
+        0.0,
+        "旧保存の照査元工程は識別不能。Fs区間は未評価、工程行への割当なし。保存FSS=1.2",
+        1.2
+      ]
+    }
+  ]
+}

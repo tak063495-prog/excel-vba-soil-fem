@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "source_sha256": "7b1edad680132e603b0075258e393efe41fb7ccb2547d3d519dd6076383c5973",
+  "first": "PASS",
+  "idempotent": "PASS",
+  "reopened": "PASS",
+  "failed_validation_restored_protection": [
+    "ERROR",
+    true
+  ],
+  "existing_formula_unchanged": true,
+  "original_last_row": 19,
+  "updated_last_row": 52
+}

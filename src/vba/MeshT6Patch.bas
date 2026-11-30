@@ -91,7 +91,7 @@ Public Sub MeshT6PatchSmooth(ByRef x() As Double, ByRef y() As Double, ByRef rs(
     tLo = FEMReadSetting("MESH_T6_MIN_ANGLE_DEG", 20#): tHi = FEMReadSetting("MESH_T6_MAX_ANGLE_DEG", 140#): tAsp = FEMReadSetting("MESH_T6_MAX_ASPECT_RATIO", 5#)
     limit = CLng(FEMReadSetting("MESH_T6_PATCH_ITERATIONS", 40#))
     If limit < 0 Or limit > 100 Then Err.Raise vbObjectError + 3980, , "T6局所改善の反復は0～100です。"
-    moved = 0: If limit = 0 Then Exit Sub
+    moved = 0
     n = UBound(x): ne = UBound(rs, 1): ox = x: oy = y
     Dim minX As Double, maxX As Double, minY As Double, maxY As Double, span As Double
     minX = x(1): maxX = x(1): minY = y(1): maxY = y(1)
@@ -103,6 +103,13 @@ Public Sub MeshT6PatchSmooth(ByRef x() As Double, ByRef y() As Double, ByRef rs(
     Next a
     span = maxX - minX: If maxY - minY > span Then span = maxY - minY
     crossFloor = span * span * 0.00000000000001: If crossFloor < 1E-24 Then crossFloor = 1E-24
+    ' Rebuild also runs with smoothing disabled; never reuse another mesh's floors.
+    scoreFloor = 0#: Measure x, y, rs, beforeBad, beforePenalty, minimum
+    scoreFloor = minimum
+    If limit = 0 Then
+        MeshT6PatchLastDetail = "T6局所節点改善：平滑化0回 / 目標外 " & CStr(beforeBad)
+        Exit Sub
+    End If
 
     ReDim adj(1 To n): ReDim neighbors(1 To n): ReDim bounds(1 To n): ReDim fixed(1 To n): ReDim active(1 To n): ReDim slideA(1 To n): ReDim slideB(1 To n)
     Set edges = CreateObject("Scripting.Dictionary")
@@ -161,8 +168,7 @@ Public Sub MeshT6PatchSmooth(ByRef x() As Double, ByRef y() As Double, ByRef rs(
             End If
         End If
     Next a
-    scoreFloor = 0#: Measure x, y, rs, beforeBad, beforePenalty, minimum
-    scoreFloor = minimum: bestBad = beforeBad: bestPenalty = beforePenalty: bx = x: by = y
+    bestBad = beforeBad: bestPenalty = beforePenalty: bx = x: by = y
     For pass = 1 To limit
         changes = 0
         For a = 1 To n
@@ -222,6 +228,10 @@ Public Sub MeshT6PatchCurrentSheet()
     Dim n As Long, ne As Long, j As Long, e As Long, moved As Long
     If AnalysisRunning Then Err.Raise 5, , "解析中です。"
     If FEMReadSetting("MESH_T6_PATCH_ENABLE", 1#) < 0.5 Or Not FEMMeshSheetHasT6() Then Exit Sub
+    If FEMReadSetting("MESH_T6_PATCH_ITERATIONS", 40#) = 0# And FEMReadSetting("MESH_T6_PATCH_REBUILD", 1#) < 0.5 Then
+        MeshT6PatchLastDetail = "T6局所改善：平滑化・再分割ともOFF"
+        Exit Sub
+    End If
     If Not PatchScopeAllowed() Then
         MeshT6PatchLastDetail = "T6局所改善は載荷・接合・水理IDの条件保持のため省略"
         FEMWriteTextSetting "MESH_GEN_LAST_T6_PATCH", MeshT6PatchLastDetail

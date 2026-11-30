@@ -1,0 +1,195 @@
+{
+  "passed": true,
+  "records": [
+    {
+      "name": "japanese",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 36.45502180000767,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\japanese.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\japanese",
+        "-Flow",
+        "INCONSISTENT",
+        "-Native",
+        "AUTO",
+        "-Resume",
+        "-ReopenResume"
+      ]
+    },
+    {
+      "name": "legacy_alias",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 34.68182930001058,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\legacy_alias.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\legacy_alias",
+        "-Flow",
+        "INCONSISTENT",
+        "-Native",
+        "AUTO",
+        "-Resume",
+        "-ReopenResume"
+      ]
+    },
+    {
+      "name": "japanese_off",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 34.831226400099695,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\japanese.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\japanese_off",
+        "-Flow",
+        "INCONSISTENT",
+        "-Native",
+        "OFF",
+        "-Resume",
+        "-ReopenResume"
+      ]
+    },
+    {
+      "name": "issues80_82",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 22.56586949992925,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "tests/check_issues80_82_excel.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\english\\fresh_results.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\issues80_82",
+        "--valid-checkpoint",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\english\\issue81_english_out\\stg03_UNLOAD"
+      ]
+    },
+    {
+      "name": "fos_provenance",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 9.549389399937354,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "tests/check_issue67_provenance_excel.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\fos_provenance"
+      ]
+    },
+    {
+      "name": "patch_scope",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 6.233122900011949,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "tests/check_t6_patch_scope.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\patch_scope"
+      ]
+    },
+    {
+      "name": "protected_ui",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 11.899819600046612,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "tests/check_pr68_protected_ui_excel.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\protected_ui"
+      ]
+    },
+    {
+      "name": "input1m",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 6.747203000006266,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "tests/check_pr68_1m_input_excel.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\input1m"
+      ]
+    },
+    {
+      "name": "initialize1m",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 20.52819889993407,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "tests/check_pr68_1m_initialization_excel.py",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\build\\candidate.xlsm",
+        "--out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\initialize1m"
+      ]
+    },
+    {
+      "name": "mesh_seed",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 31.019584499998018,
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\repo\\tests\\run_groundwater_fixture.ps1",
+        "-Book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\build\\candidate.xlsm",
+        "-Fixture",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\repo\\tests\\fixtures\\mixed_t6\\mixed_water.json",
+        "-Out",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\mesh_source",
+        "-Resume"
+      ]
+    },
+    {
+      "name": "mesh_quality",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 19.197242399910465,
+      "command": [
+        "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "tests/run_mesh_quality.py",
+        "regression",
+        "--book",
+        "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues80_82_20261130\\validation\\mesh_source\\fresh_results.xlsm"
+      ]
+    }
+  ]
+}

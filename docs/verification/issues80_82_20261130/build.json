@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "compile_passed": true,
+  "registered_modules": 60,
+  "embedded_modules": 108,
+  "source_sha256": "055d72c60d4bfe2e994dd0fb496d9cd41196dad1c92f03d5657b68aace217d6e",
+  "workbook_sha256": "7b1edad680132e603b0075258e393efe41fb7ccb2547d3d519dd6076383c5973",
+  "input_cells_identical": 710691,
+  "existing_nonversion_constants_identical": true,
+  "added_modules": [],
+  "scope": "Issues80-82 correction input; all16 prior1m input sheets and existing nonversion constants preserved; no full1m solve"
+}
