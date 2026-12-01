@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 36163,
-    "sha256": "46c470ad97a1679624d159289a33c68aaa02e734ba1d00cdf6d97a5574c34c47"
+    "bytes": 36279,
+    "sha256": "cbbece79db7764a82a816d940b4dab2c51678a7314096d23798cf63742d13898"
   },
   {
     "path": "docs/ACCELERATION_HISTORY.md",
@@ -15691,8 +15691,8 @@
   },
   {
     "path": "docs/FULL_SRM_1M_20261201.md",
-    "bytes": 6560,
-    "sha256": "40f2b4d8fcb55f5f5532293604ebe483b80ce51d74d38b3f634ecefb073379a8"
+    "bytes": 6973,
+    "sha256": "7094e663694e001fa12f421803cd35b6d1ef73338380feccfaccab3369773bb2"
   },
   {
     "path": "docs/verification/full_srm_1m_20261201.json",
@@ -15701,12 +15701,37 @@
   },
   {
     "path": "tests/check_full_srm_1m_delivery.py",
-    "bytes": 5752,
-    "sha256": "c06ff272c02599340b1b5e1b20e25afcaa6669f862b1de49e5fe5a3fc8577074"
+    "bytes": 6613,
+    "sha256": "85748839174b9b03d486d55d3c38545ca90e119457137e379eeb8f3afae600c7"
   },
   {
     "path": "delivery/2DSoilFEM_1m_full_SRM_c6000_20261201.zip",
     "bytes": 48257737,
     "sha256": "c99bc0086d34fe57bc1763952b4e360b46da3861e0b68a2f92203703475e83db"
+  },
+  {
+    "path": "tests/check_issue85_full_srm_guards.py",
+    "bytes": 8997,
+    "sha256": "c22b2a0fb91e3f31bf9dfe4bc0f037ef3eec55d687fe30ce41fb834a1cabab11"
+  },
+  {
+    "path": "docs/ISSUE85_FULL_SRM_VERIFICATION.md",
+    "bytes": 3581,
+    "sha256": "b6394f8eb2059ec41f976ab0869a01f3feebbc351c3767b85321f47dda7c039a"
+  },
+  {
+    "path": "docs/verification/issue85_20261201.json",
+    "bytes": 822,
+    "sha256": "e7a69983b99123d1deea9732822bad375fa8b15ce68e60e7df92ca8ab3545a66"
+  },
+  {
+    "path": "docs/verification/issue85_20261201/before.json",
+    "bytes": 1973,
+    "sha256": "9fdb03d6f0e9a4204274dcc6b0c315084d3ef93213b1adafff2f730e0c3d1447"
+  },
+  {
+    "path": "docs/verification/issue85_20261201/after.json",
+    "bytes": 2291,
+    "sha256": "fe99e2ce8fa7f67cbba38e686f04fda39d63c07246c7e18f1d9166087b8c9793"
   }
 ]

@@ -20,8 +20,11 @@ with zipfile.ZipFile(p) as z:
     assert run['status'] == 'completed' and run['fresh_full_search_no_historical_reuse']
     assert run['merged_commit'] == e['computed_main_commit']
     assert run['checked_build_and_convergence'] == ['20261130_ISSUES80_82_FIX_01', 1e-5, 1e-4, 1e-8, 50, 4]
-    for n, h in run['dll_sha256'].items(): assert sha(read(n)) == h
     base = json.loads((ROOT / 'docs/verification/issues80_82_20261130.json').read_bytes())
+    expected_dlls = base['dll_sha256']
+    assert set(expected_dlls) == {'soilfem_band_fast_x64.dll', 'soilfem_native_x64.dll', 'soilfem_sparse_x64.dll'}
+    assert run.get('dll_sha256') == expected_dlls, 'DLL list/hashes differ from baseline'
+    for n, h in expected_dlls.items(): assert sha(read(n)) == h, 'DLL bytes differ from baseline: ' + n
     with zipfile.ZipFile(ROOT / base['archive']) as old:
         source = old.read(base['archive_root'] + '/2DSoilFEM_1m_issues80_82_c6000.xlsm')
     assert sha(source) == run['source_sha256'] == base['workbook_sha256']
@@ -57,12 +60,22 @@ with zipfile.ZipFile(p) as z:
         rows = E.fromstring(wb.read(path)).findall('m:sheetData/m:row', NS)[1:]
         values = [{re.match('[A-Z]+', c.get('r'))[0]: c.find('m:v', NS).text
             for c in r.findall('m:c', NS) if c.find('m:v', NS) is not None} for r in rows]
-    cp = {int(r['node']): r for r in csv.DictReader(io.StringIO(read(e['logs'] + '/stg02_SRM/node.csv').decode('cp932')))}
-    assert len(values) == len(cp) == 24568
-    for r in values:
+    def unique_nodes(rows, column, label):
+        indexed = {}
+        for row in rows:
+            node = int(row[column])
+            assert node not in indexed, 'Duplicate node ID in ' + label + ': ' + str(node)
+            indexed[node] = row
+        return indexed
+    result_nodes = unique_nodes(values, 'B', 'result workbook')
+    cp = unique_nodes(csv.DictReader(io.StringIO(read(e['logs'] + '/stg02_SRM/node.csv').decode('cp932'))), 'node', 'checkpoint CSV')
+    expected_nodes = {int(v[0]) for c, v in a['節点データ'].items() if re.fullmatch('A[0-9]+', c) and int(c[1:]) >= 2}
+    assert len(expected_nodes) == 24568
+    assert set(result_nodes) == set(cp) == expected_nodes, 'Node ID sets differ from original input'
+    for node, r in result_nodes.items():
         assert r['A'] == '2'
         for col, field in [('C', 'x'), ('D', 'y'), ('E', 'ux'), ('F', 'uy')]:
-            assert math.isclose(float(r[col]), float(cp[int(r['B'])][field]), rel_tol=2e-13, abs_tol=1e-11)
+            assert math.isclose(float(r[col]), float(cp[node][field]), rel_tol=2e-13, abs_tol=1e-11)
     assert abs(math.fsum(float(r['G']) + float(r['I']) for r in values)) < 1e-7
     assert abs(math.fsum(float(r['H']) + float(r['J']) for r in values)) < 1e-7
     inc = list(csv.DictReader(io.StringIO(read(e['logs'] + '/increment_summary.csv').decode('cp932'))))

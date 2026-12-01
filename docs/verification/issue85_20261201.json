@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "issue": 85,
+  "before_commit": "fab1cff54f07e85000b375c46277eab10716da2b",
+  "reports": {
+    "before.json": "9fdb03d6f0e9a4204274dcc6b0c315084d3ef93213b1adafff2f730e0c3d1447",
+    "after.json": "fe99e2ce8fa7f67cbba38e686f04fda39d63c07246c7e18f1d9166087b8c9793"
+  },
+  "checker_sha256": "85748839174b9b03d486d55d3c38545ca90e119457137e379eeb8f3afae600c7",
+  "regression_runner_sha256": "c22b2a0fb91e3f31bf9dfe4bc0f037ef3eec55d687fe30ce41fb834a1cabab11",
+  "scenarios_each_version": 10,
+  "previously_missed_invalid_cases": 6,
+  "normal_archive_passed": true,
+  "all9_modified_archives_rejected": true,
+  "source_archive_sha256": "c99bc0086d34fe57bc1763952b4e360b46da3861e0b68a2f92203703475e83db",
+  "analysis_code_conditions_and_results_unchanged": true,
+  "full_1m_rerun": false
+}
