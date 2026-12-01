@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 34971,
-    "sha256": "96cc94588cd652109c08c1bca56c44df0215934e29e7ffd7005a634451dc4f71"
+    "bytes": 36279,
+    "sha256": "cbbece79db7764a82a816d940b4dab2c51678a7314096d23798cf63742d13898"
   },
   {
     "path": "docs/ACCELERATION_HISTORY.md",
@@ -14561,8 +14561,8 @@
   },
   {
     "path": "docs/SRM_TANGENT_FIX_20261130.md",
-    "bytes": 8546,
-    "sha256": "8ea3f16439b8d8bc5b18b96dc69a9f5079a0061a80c7accf1335e7cc28511ddd"
+    "bytes": 8685,
+    "sha256": "8355038a7c60d0610a08b5968017331c849779414c685dbc77537b2db2c62fd6"
   },
   {
     "path": "docs/figures/srm_localization_1m_20261130.png",
@@ -15688,5 +15688,50 @@
     "path": "tests/fixtures/issues80_82/legacy_alias.json",
     "bytes": 2819,
     "sha256": "9539872173c6d0a0ccde9ce021280d4376613f4bad94a45a4c2f84e99fee27e2"
+  },
+  {
+    "path": "docs/FULL_SRM_1M_20261201.md",
+    "bytes": 6973,
+    "sha256": "7094e663694e001fa12f421803cd35b6d1ef73338380feccfaccab3369773bb2"
+  },
+  {
+    "path": "docs/verification/full_srm_1m_20261201.json",
+    "bytes": 5095,
+    "sha256": "a756005c6a5ab11366e0677f4eeb756d38e64953b79e80c5a5a66aab1245aae8"
+  },
+  {
+    "path": "tests/check_full_srm_1m_delivery.py",
+    "bytes": 6613,
+    "sha256": "85748839174b9b03d486d55d3c38545ca90e119457137e379eeb8f3afae600c7"
+  },
+  {
+    "path": "delivery/2DSoilFEM_1m_full_SRM_c6000_20261201.zip",
+    "bytes": 48257737,
+    "sha256": "c99bc0086d34fe57bc1763952b4e360b46da3861e0b68a2f92203703475e83db"
+  },
+  {
+    "path": "tests/check_issue85_full_srm_guards.py",
+    "bytes": 8997,
+    "sha256": "c22b2a0fb91e3f31bf9dfe4bc0f037ef3eec55d687fe30ce41fb834a1cabab11"
+  },
+  {
+    "path": "docs/ISSUE85_FULL_SRM_VERIFICATION.md",
+    "bytes": 3581,
+    "sha256": "b6394f8eb2059ec41f976ab0869a01f3feebbc351c3767b85321f47dda7c039a"
+  },
+  {
+    "path": "docs/verification/issue85_20261201.json",
+    "bytes": 822,
+    "sha256": "e7a69983b99123d1deea9732822bad375fa8b15ce68e60e7df92ca8ab3545a66"
+  },
+  {
+    "path": "docs/verification/issue85_20261201/before.json",
+    "bytes": 1973,
+    "sha256": "9fdb03d6f0e9a4204274dcc6b0c315084d3ef93213b1adafff2f730e0c3d1447"
+  },
+  {
+    "path": "docs/verification/issue85_20261201/after.json",
+    "bytes": 2291,
+    "sha256": "fe99e2ce8fa7f67cbba38e686f04fda39d63c07246c7e18f1d9166087b8c9793"
   }
 ]

@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "vulnerable_checker": false,
+  "checker_sha256": "85748839174b9b03d486d55d3c38545ca90e119457137e379eeb8f3afae600c7",
+  "source_archive_sha256": "c99bc0086d34fe57bc1763952b4e360b46da3861e0b68a2f92203703475e83db",
+  "mutation_method": "Full ZIP/XLSM repacking; inner manifests, result hashes and outer evidence hashes updated consistently",
+  "records": [
+    {
+      "case": "normal",
+      "accepted": true,
+      "expected_accepted": true,
+      "passed": true,
+      "diagnostic": null
+    },
+    {
+      "case": "dll_replaced_and_rehashed",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": "DLL list/hashes differ from baseline"
+    },
+    {
+      "case": "dll_empty_list",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": "DLL list/hashes differ from baseline"
+    },
+    {
+      "case": "dll_missing_entry",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": "DLL list/hashes differ from baseline"
+    },
+    {
+      "case": "dll_extra_entry",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": "DLL list/hashes differ from baseline"
+    },
+    {
+      "case": "dll_bytes_only",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": "DLL bytes differ from baseline"
+    },
+    {
+      "case": "workbook_duplicate",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": "Duplicate node ID in result workbook"
+    },
+    {
+      "case": "csv_duplicate",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": "Duplicate node ID in checkpoint CSV"
+    },
+    {
+      "case": "node_sets_differ",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": "Node ID sets differ from original input"
+    },
+    {
+      "case": "matching_foreign_ids",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": "Node ID sets differ from original input"
+    }
+  ]
+}

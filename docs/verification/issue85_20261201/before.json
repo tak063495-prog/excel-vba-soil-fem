@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "vulnerable_checker": true,
+  "checker_sha256": "c06ff272c02599340b1b5e1b20e25afcaa6669f862b1de49e5fe5a3fc8577074",
+  "source_archive_sha256": "c99bc0086d34fe57bc1763952b4e360b46da3861e0b68a2f92203703475e83db",
+  "mutation_method": "Full ZIP/XLSM repacking; inner manifests, result hashes and outer evidence hashes updated consistently",
+  "records": [
+    {
+      "case": "normal",
+      "accepted": true,
+      "expected_accepted": true,
+      "passed": true,
+      "diagnostic": null
+    },
+    {
+      "case": "dll_replaced_and_rehashed",
+      "accepted": true,
+      "expected_accepted": true,
+      "passed": true,
+      "diagnostic": null
+    },
+    {
+      "case": "dll_empty_list",
+      "accepted": true,
+      "expected_accepted": true,
+      "passed": true,
+      "diagnostic": null
+    },
+    {
+      "case": "dll_missing_entry",
+      "accepted": true,
+      "expected_accepted": true,
+      "passed": true,
+      "diagnostic": null
+    },
+    {
+      "case": "dll_extra_entry",
+      "accepted": true,
+      "expected_accepted": true,
+      "passed": true,
+      "diagnostic": null
+    },
+    {
+      "case": "dll_bytes_only",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": null
+    },
+    {
+      "case": "workbook_duplicate",
+      "accepted": true,
+      "expected_accepted": true,
+      "passed": true,
+      "diagnostic": null
+    },
+    {
+      "case": "csv_duplicate",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": null
+    },
+    {
+      "case": "node_sets_differ",
+      "accepted": false,
+      "expected_accepted": false,
+      "passed": true,
+      "diagnostic": null
+    },
+    {
+      "case": "matching_foreign_ids",
+      "accepted": true,
+      "expected_accepted": true,
+      "passed": true,
+      "diagnostic": null
+    }
+  ]
+}
