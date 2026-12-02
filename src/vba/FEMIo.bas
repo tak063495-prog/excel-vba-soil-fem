@@ -2487,10 +2487,14 @@ Public Sub FEMIoExportStage(ByVal stageNo As Long, ByVal kindText As String, ByV
     If Not GWWriteCheckpoint(tmpFolder) Then GoTo ExportFail
     If Not FSWriteCheckpoint(tmpFolder) Then GoTo ExportFail
     If Not FEMReferenceWrite(tmpFolder) Then GoTo ExportFail
+    If Not FEMRestartNumericsWrite(tmpFolder, stageNo) Then GoTo ExportFail
     If FSActive Then
       If Not FEMIncrementWriteFile(tmpFolder) Then GoTo ExportFail
     End If
-    If Not PlasticLogWrite(tmpFolder) Then FEMIoLog "累積塑性診断", "WARN", "plastic_cumulative.csvを保存できませんでした。"
+    If Not PlasticLogWrite(tmpFolder) Then
+      If FEMDeformationMode() Then GoTo ExportFail
+      FEMIoLog "累積塑性診断", "WARN", "plastic_cumulative.csvを保存できませんでした。"
+    End If
     If Not FEMIoWriteDofLock(tmpFolder) Then GoTo ExportFail
     If Not FEMIoWriteOrigin(tmpFolder) Then GoTo ExportFail
   End If
@@ -2525,6 +2529,7 @@ Public Function FEMIoExportTime(ByVal folder As String, ByVal stageId As Long, B
   If Not GWWriteCheckpoint(tmp) Then GoTo Failed
   If Not FSWriteCheckpoint(tmp) Then GoTo Failed
   If Not FEMReferenceWrite(tmp) Then GoTo Failed
+  If Not FEMRestartNumericsWrite(tmp, stageId) Then GoTo Failed
   If Not FEMIncrementWriteFile(tmp) Then GoTo Failed
   If Not PlasticLogWrite(tmp) Then GoTo Failed
   If branch Then
@@ -2601,7 +2606,7 @@ Private Function FEMIoWriteGauss(ByVal stageFolder As String) As Boolean
   Print #fileNumber, "elem,gp,sx,sy,txy,sz,ex_pl,ey_pl,gxy_pl,ez_pl,mult,f,yielded"
   For k = 0 To NumberOfElement - 1
     For im = 0 To 3
-      Print #fileNumber, CStr(k + 1) & "," & CStr(im) & "," & Format$(Elem(k).Stmat(0, im), "0.000000000000") & "," & Format$(Elem(k).Stmat(1, im), "0.000000000000") & "," & Format$(Elem(k).Stmat(2, im), "0.000000000000") & "," & Format$(Elem(k).Stmat(16, im), "0.000000000000") & "," & Format$(Elem(k).P2PlasticStrain(0, im), "0.000000000000") & "," & Format$(Elem(k).P2PlasticStrain(1, im), "0.000000000000") & "," & Format$(Elem(k).P2PlasticStrain(2, im), "0.000000000000") & "," & Format$(Elem(k).P2PlasticStrain(3, im), "0.000000000000") & "," & Format$(Elem(k).P2PlasticMultiplier(im), "0.000000000000") & "," & Format$(Elem(k).P2YieldFunction(im), "0.000000000000") & "," & IIf(Elem(k).P2Yielded(im), "1", "0")
+      Print #fileNumber, CStr(k + 1) & "," & CStr(im) & "," & FEMCheckpointNumber(Elem(k).Stmat(0, im)) & "," & FEMCheckpointNumber(Elem(k).Stmat(1, im)) & "," & FEMCheckpointNumber(Elem(k).Stmat(2, im)) & "," & FEMCheckpointNumber(Elem(k).Stmat(16, im)) & "," & FEMCheckpointNumber(Elem(k).P2PlasticStrain(0, im)) & "," & FEMCheckpointNumber(Elem(k).P2PlasticStrain(1, im)) & "," & FEMCheckpointNumber(Elem(k).P2PlasticStrain(2, im)) & "," & FEMCheckpointNumber(Elem(k).P2PlasticStrain(3, im)) & "," & FEMCheckpointNumber(Elem(k).P2PlasticMultiplier(im)) & "," & FEMCheckpointNumber(Elem(k).P2YieldFunction(im)) & "," & IIf(Elem(k).P2Yielded(im), "1", "0")
     Next im
   Next k
   Close #fileNumber
@@ -2639,7 +2644,7 @@ Private Function FEMIoWriteDofLock(ByVal stageFolder As String) As Boolean
       apValue = P3LockedApplied(intDof)
       bdValue = P3BoundaryDisp(intDof)
       condValue = NodeCond(intDof)
-      Print #fileNumber, CStr(origDof) & "," & Format$(swValue, "0.000000000000") & "," & Format$(apValue, "0.000000000000") & "," & Format$(bdValue, "0.000000000000") & "," & CStr(condValue)
+      Print #fileNumber, CStr(origDof) & "," & FEMCheckpointNumber(swValue) & "," & FEMCheckpointNumber(apValue) & "," & FEMCheckpointNumber(bdValue) & "," & CStr(condValue)
     Next localDof
   Next origFree
   Close #fileNumber
@@ -3497,6 +3502,10 @@ Public Function FEMIoFinishResume() As Boolean
   End If
   If femIoResumeFss > 0# Then FSS = femIoResumeFss
   If Not FEMIoRebuildResumeGeometry() Then Exit Function
+  If Not FEMRestartNumericsRead(femIoResumeFolder, femIoResumeStage) Then
+    SetAnalysisFailure RESULT_INPUT_ERROR, "接線・局所積分の保存状態が不完全なため変形解析を再開できません。", vbObjectError + 8257, -1, -1, 0, 0
+    Exit Function
+  End If
   GWReadCheckpoint femIoResumeFolder
   If Not FEMIoRestoreFos() Then Exit Function
   P3AssembleSelfWeightOnly
@@ -3510,9 +3519,9 @@ Public Function FEMIoFinishResume() As Boolean
     If P3HasJointElements Then FEMPracticalSaveJointResults femIoResumeStage
     If UCase$(Trim$(FEMReadTextSetting("OUTPUT_STAGE_MODE", "FINAL"))) = "ALL" Then GWWriteResults femIoResumeStage
   End If
-  If FSActive Then
+  If FSActive Or FEMDeformationMode() Then
     If Not PlasticLogRead(femIoResumeFolder) Then
-      SetAnalysisFailure RESULT_INPUT_ERROR, "累積塑性履歴が不完全なため時間連成を再開できません。", vbObjectError + 3099, -1, -1, 0, 0
+      SetAnalysisFailure RESULT_INPUT_ERROR, "累積塑性履歴が不完全なため解析を再開できません。", vbObjectError + 3099, -1, -1, 0, 0
       Exit Function
     End If
   Else

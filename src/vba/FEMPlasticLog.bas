@@ -1,5 +1,5 @@
 ﻿Option Explicit
-' Diagnostic only. No values in this module feed the solver or checkpoint restore.
+' Diagnostic accumulation. Restored for output continuity; never enters the force law.
 Private mReady As Boolean, mComplete As Boolean, mSteps As Long
 Private mTotal() As Double, mMultiplier() As Double
 Private mSnapTotal() As Double, mSnapMultiplier() As Double
@@ -100,6 +100,7 @@ Public Function PlasticLogMultiplierTotal(ByVal gp As Long, ByVal elementId As L
   PlasticLogMultiplierTotal = mMultiplier(gp, elementId)
 End Function
 Private Function PLNum(ByVal v As Double) As String
+  If FEMDeformationMode() Then PLNum = FEMCheckpointNumber(v): Exit Function
   PLNum = Replace(Format$(v, "0.000000000000E+00"), Application.International(xlDecimalSeparator), ".")
 End Function
 Public Function PlasticLogWrite(ByVal folder As String) As Boolean

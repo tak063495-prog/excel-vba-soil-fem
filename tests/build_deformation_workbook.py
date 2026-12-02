@@ -15,6 +15,7 @@ app=win32com.client.gencache.EnsureDispatch(win32com.client.DispatchEx('Excel.Ap
 app.Visible=False;app.DisplayAlerts=False;app.EnableEvents=False;app.AutomationSecurity=1
 try:
     w=app.Workbooks.Open(str(target),UpdateLinks=0)
+    for ws in w.Worksheets:ws.Unprotect()
     catalog=json.loads((root/'src/vba/modules.json').read_bytes())
     for item in catalog:
         try:component=w.VBProject.VBComponents(item['name'])
@@ -27,6 +28,7 @@ try:
     if ctl.Enabled:ctl.Execute()
     assert not app.VBE.CommandBars.FindControl(1,578).Enabled
     for name in ['FEMEnsureStageSheets','FEMUiPrepareInputs','FEMUiBindSettings','FEMUiValidateSettings']:
+        for ws in w.Worksheets:ws.Unprotect()
         app.Run("'"+w.Name+"'!"+name)
     app.Run("'"+w.Name+"'!FEMWriteBuildStamp",False)
     assert app.Run("'"+w.Name+"'!FEMReadSetting",'DEFORMATION_MODE',-999)==0

@@ -303,5 +303,9 @@
         "name":  "FEMDeformation",
         "file":  "FEMDeformation.bas",
         "type":  1
-    }
+    },
+  {
+    "name": "FEMRestartNumerics",
+    "file": "FEMRestartNumerics.bas"
+  }
 ]

@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "build": "20261202_DEFORMATION_RESTART_02",
+  "base_main_commit": "8dc51c01ac62da82093f49e550d275453e94fbbe",
+  "packages": [
+    {
+      "path": "2DSoilFEM_1m_Fs1_Excel_20261202.zip",
+      "bytes": 94570752,
+      "sha256": "facbb967ad71e5a8c22680fa888b76294f960bf97394006ce10b3895ea98453f"
+    },
+    {
+      "path": "2DSoilFEM_1m_Fs1_Evidence_20261202.zip",
+      "bytes": 81101823,
+      "sha256": "2440c96e4fe5e6e9e60be9e80430d1f189f89531425f5dc119f6eed8253d9a6b"
+    }
+  ]
+}
