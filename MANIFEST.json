@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 36837,
-    "sha256": "ee7710ba0fbb1894c0deeeddded627a90e55f3216b27152a5abb62f4d3b4eb4f"
+    "bytes": 36979,
+    "sha256": "fca93aa1b3efe401395cd67ed4bba60d2da5874c1e3cb70a24cb1c5e312c0985"
   },
   {
     "path": "docs/ACCELERATION_HISTORY.md",
@@ -15756,8 +15756,8 @@
   },
   {
     "path": "docs/verification/deformation_20261202/delivery.json",
-    "bytes": 354,
-    "sha256": "17ef3695b4214d646920bfe0e08bf6232581b16ab3144f9a8aec9fbbb642371a"
+    "bytes": 446,
+    "sha256": "a9d85fa21fb96b5a60f53dbc4c0cf2820c78128e645b53a76b7a6b0761c47820"
   },
   {
     "path": "docs/verification/deformation_20261202/historical_archives.json",
@@ -15833,5 +15833,10 @@
     "path": "tests/package_deformation_priorities.py",
     "bytes": 6590,
     "sha256": "2463919e361688dfbcc4f275e17c476f6b992f5830a0c5f1774c3930851a5d07"
+  },
+  {
+    "path": "delivery/2DSoilFEM_deformation_priorities_20261202.zip",
+    "bytes": 23457577,
+    "sha256": "e4df7c3e52e4b6cb0d7766f362eacee3a3adaf9a5caf7e7c5e849aeeaef2b720"
   }
 ]
