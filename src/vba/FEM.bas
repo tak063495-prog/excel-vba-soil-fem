@@ -2447,10 +2447,10 @@ Public Function Nrf(Smat() As Double, Spmat() As Double, UE() As Double, Stmat()
   Dim workDpmat(0 To 2, 0 To 2, 0 To 3) As Double
   Dim s As Double, avg As Double, waterOld As Double, waterNew As Double
   Dim errNumber As Long, errDescription As String
-  Dim allowAssociatedElasticCorrection As Boolean
+  Dim allowAssociatedElasticCorrection As Boolean, pointOK As Boolean
   Nrf = False
   On Error GoTo ErrLabel
-  If P3CurrentElementZeroIncrement And CurrentIncrement >= 0 And Not GWActive Then
+  If P3CurrentElementZeroIncrement And CurrentIncrement >= 0 And Not GWActive And Not FEMGroundHasMaterial(materialIndex) Then
     ' 増分開始時は試行ひずみがゼロなので、確定応力を再利用する。
     ' 構成則の降伏判定・リターンマップは非ゼロ増分時に必ず実行する。
     For im = 0 To 3
@@ -2511,7 +2511,12 @@ Public Function Nrf(Smat() As Double, Spmat() As Double, UE() As Double, Stmat()
       End If
     End If
     P2ResetOutput outputState
-    If Not P2MaterialPointUpdate(inputState, outputState, allowAssociatedElasticCorrection, P6MaterialKindOf(materialIndex) = "STRUCT_ELASTIC") Then
+    If FEMGroundHasMaterial(materialIndex) Then
+      pointOK = FEMGroundEvaluate(FailureElement, im, materialIndex, inputState, outputState)
+    Else
+      pointOK = P2MaterialPointUpdate(inputState, outputState, allowAssociatedElasticCorrection, P6MaterialKindOf(materialIndex) = "STRUCT_ELASTIC")
+    End If
+    If Not pointOK Then
       P2LogMaterialStatus "P2_MATERIAL_REJECT", inputState, outputState, im
       If outputState.failureCode = 0 Then
         errNumber = vbObjectError + P2_FAILURE_NOT_CONVERGED
@@ -2550,7 +2555,7 @@ Public Function Nrf(Smat() As Double, Spmat() As Double, UE() As Double, Stmat()
       If outputState.yielded Xor Elem(FailureElement).P2Yielded(im) Then
         P3PlasticStateChangeCount = P3PlasticStateChangeCount + 1
       End If
-      If outputState.yielded Or Elem(FailureElement).P2Yielded(im) Then
+      If outputState.yielded Or Elem(FailureElement).P2Yielded(im) Or FEMGroundHasMaterial(materialIndex) Then
         Elem(FailureElement).TangentDirty = True
       End If
       If outputState.PlasticOccurred Then P3PlasticPointUpdateCount = P3PlasticPointUpdateCount + 1
@@ -2563,7 +2568,9 @@ Public Function Nrf(Smat() As Double, Spmat() As Double, UE() As Double, Stmat()
       For i = 0 To 2
         Elem(FailureElement).P2PrincipalStress(i, im) = outputState.PrincipalStress(i)
       Next i
-      If outputState.Elastic Then
+      If FEMGroundHasMaterial(materialIndex) Then
+        ' This model integrates compliance directly, independently of MC substep hints.
+      ElseIf outputState.Elastic Then
         P3DecaySubstepHint FailureElement, im
       ElseIf outputState.PlasticOccurred Or outputState.UsedSubsteps > 1 Then
         P3RememberSubstepHint FailureElement, im, outputState.UsedSubsteps

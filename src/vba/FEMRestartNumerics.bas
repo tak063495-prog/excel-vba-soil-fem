@@ -83,3 +83,35 @@ Public Function FEMCheckpointNumber(ByVal value As Double) As String
     FEMCheckpointNumber = Format$(value, "0.000000000000")
   End If
 End Function
+
+' Strict locale-independent decimal grammar for new history sidecars.
+Public Function FEMCheckpointParseInvariant(ByVal text As String, ByRef value As Double) As Boolean
+  Dim cursor As Long, digits As Long, exponentDigits As Long, ch As String, hasDot As Boolean, inExponent As Boolean
+  On Error GoTo Failed
+  value = 0#
+  If Len(text) = 0 Then Exit Function
+  cursor = 1
+  If Left$(text, 1) = "+" Or Left$(text, 1) = "-" Then cursor = 2
+  Do While cursor <= Len(text)
+    ch = Mid$(text, cursor, 1)
+    If ch >= "0" And ch <= "9" Then
+      If inExponent Then exponentDigits = exponentDigits + 1 Else digits = digits + 1
+    ElseIf ch = "." And Not hasDot And Not inExponent Then
+      hasDot = True
+    ElseIf (ch = "E" Or ch = "e") And Not inExponent And digits > 0 Then
+      inExponent = True
+      If cursor < Len(text) Then
+        ch = Mid$(text, cursor + 1, 1)
+        If ch = "+" Or ch = "-" Then cursor = cursor + 1
+      End If
+    Else
+      Exit Function
+    End If
+    cursor = cursor + 1
+  Loop
+  If digits = 0 Or (inExponent And exponentDigits = 0) Then Exit Function
+  value = Val(text)
+  If Not P2IsFinite(value) Then value = 0#: Exit Function
+  FEMCheckpointParseInvariant = True
+Failed:
+End Function

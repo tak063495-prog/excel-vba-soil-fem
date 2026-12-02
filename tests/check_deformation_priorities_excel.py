@@ -53,6 +53,9 @@ def configure(app,w,d):
     settings=dict(DEFORMATION_MODE=0,VIEW_DEFORMATION_REFERENCE=0,SRM_FIXED_FS=0,MESH_GEN_COMPARE=1,EXPORT_MODE='STAGE',EXPORT_LOAD='',FLOW_POLICY='INCONSISTENT',NATIVE_DLL='OFF',OUTPUT_STAGE_MODE='ALL')
     settings.update(d.get('settings',{}))
     for key,value in settings.items(): run('FEMWriteTextSetting' if isinstance(value,str) else 'FEMWriteNumericSetting',key,value)
+    if d.get('ground'):
+        run('FEMGroundInstall');ws_ground=w.Worksheets('地盤剛性')
+        ws_ground.Range('B1').Value2=d['ground']['model'];rows('地盤剛性',4,1,d['ground']['materials'])
     if water['mode']!='NONE':ws.Range('B7').Value2=run('GWInputSignature')
     driver=w.VBProject.VBComponents.Add(1);driver.Name='DeformationQA';driver.CodeModule.AddFromString(DRIVER if any(c.Name=='FEMDeformation' for c in w.VBProject.VBComponents) else DRIVER.split('Public Function DeformationLoadFrame')[0].replace('FEMReferenceStage()','0'))
     return run

@@ -220,27 +220,34 @@ Public Sub FEMDeformationMaterialReport()
   ws.Range("A1:K1").Value2 = Array("材料ID", "種別", "E[kPa]", "ν", "γ[kN/m3]", "c[kPa]", "φ[度]", "ψ[度]", "SRM低減", "点検", "較正状況")
   For i = 0 To NumberOfMaterial - 1
     r = i + 2: note = "定数Eの仮定。試験値・対象ひずみ域を確認"
+    If FEMGroundHasMaterial(i) Then note = "Duncan-Chang降伏前・応力依存剛性。Eは基準値。試験較正は未実施"
     If Material(i).kind = "STRUCT_ELASTIC" Then note = "線形弾性構造。ひび割れ・損傷・クリープは対象外"
-    If Material(i).kind = "JOINT" Then note = "履歴なし接合。降伏後の残留すべりは対象外"
+    If Material(i).kind = "JOINT" Then
+      note = "履歴なし接合。降伏後の残留すべりは対象外"
+      If FEMReadSetting("JOINT_PLASTIC_HISTORY", 0#) = 1# Then note = "塑性すべり履歴を保持する接合。psi=0・小変位・未較正"
+    End If
     If Material(i).kind = "SOIL" And Material(i).fai > 0 And Material(i).fai = Material(i).psai Then note = note & " / ψ=φ：体積膨張の仮定を確認"
     ws.Cells(r, 1).Resize(1, 11).Value2 = Array(i + 1, Material(i).kind, Material(i).young, Material(i).Poisson, Material(i).weight, Material(i).cohesion, Material(i).fai, Material(i).psai, IIf(Material(i).ReduceStrength, 1, 0), note, "未較正：元の材料入力と仮定条件を確認")
   Next i
   ws.Range("A1:K1").Font.Bold = True: ws.Columns("A:I").AutoFit: ws.Columns("J:K").ColumnWidth = 48: ws.Columns("J:K").WrapText = True
 End Sub
 
-' Explicit dry K0 field for a horizontally layered rectangular initial domain.
-' Arbitrary slopes, saturation, interfaces and OCR hardening use other models.
+' Explicit K0 for a horizontal rectangular domain, dry or fitted hydrostatic.
+' No slopes, ponding, interfaces, arbitrary seepage or OCR hardening.
 Public Function FEMK0Prepare(ByVal parameter As String) As Boolean
   Dim e As Long, g As Long, j As Long, m As Long, i As Long, k As Long
   Dim k0 As Double, xmin As Double, xmax As Double, ymin As Double, ymax As Double, tol As Double
   Dim low() As Double, high() As Double, area() As Double, leftX() As Double, rightX() As Double
   Dim active() As Boolean, prepared() As P2_MaterialPointOutput
   Dim v As Double, yy As Double, volume As Double, stress As Double, depth As Double
+  Dim wet As Boolean, head As Double, gammaWater As Double, pressure As Double, satDepth As Double
+  Dim pore() As Double
   Dim pointInput As P2_MaterialPointInput, result As P2_MaterialPointOutput
   On Error GoTo InvalidField
   If Not FEMDeformationMode() Then Err.Raise vbObjectError + 8255, , "K0_INITは変形解析モード専用です。"
   If P3LastCompletedStage <> 0 Then Err.Raise vbObjectError + 8255, , "K0_INITは最初の有効工程に指定してください。既存履歴を上書きできません。"
-  If GWActive Or FSActive Then Err.Raise vbObjectError + 8255, , "K0_INITは乾燥の水平成層矩形領域専用です。水条件は初期平衡後の工程へ指定してください。"
+  If FSActive Then Err.Raise vbObjectError + 8255, , "K0_INITは時間連成開始前の初期工程へ指定してください。"
+  wet = GWActive
   If Not IsNumeric(parameter) Then Err.Raise vbObjectError + 8255, , "K0_INITのパラメータへK0を明示してください。"
   k0 = CDbl(parameter)
   If Not P2IsFinite(k0) Or k0 < 0# Then Err.Raise vbObjectError + 8255, , "K0は有限の0以上の数です。"
@@ -273,6 +280,8 @@ Public Function FEMK0Prepare(ByVal parameter As String) As Boolean
   Next e
   If xmax <= xmin Or ymax <= ymin Then Err.Raise vbObjectError + 8255, , "K0_INITの有効領域がありません。"
   tol = 0.00000001 * Application.Max(1#, xmax - xmin, ymax - ymin)
+  ReDim pore(0 To 3, 0 To NumberOfElement - 1)
+  If wet Then head = GWK0Level(ymax, tol, gammaWater)
   volume = 0#
   For m = 0 To NumberOfMaterial - 1
     If active(m) Then
@@ -307,9 +316,20 @@ Public Function FEMK0Prepare(ByVal parameter As String) As Boolean
         For k = 0 To NumberOfMaterial - 1
           If active(k) Then
             depth = high(k) - Application.Max(yy, low(k))
-            If depth > 0# Then stress = stress + Material(k).weight * depth
+            If depth > 0# Then
+              stress = stress + Material(k).weight * depth
+              If wet Then
+                satDepth = Application.Min(head, high(k)) - Application.Max(yy, low(k))
+                If satDepth > 0# Then stress = stress + (FEMWeightSaturated(k) - Material(k).weight) * satDepth
+              End If
+            End If
           End If
         Next k
+        pressure = 0#
+        If wet Then pressure = FSBiotAlpha(e) * gammaWater * Application.Max(head - yy, 0#)
+        pore(g, e) = pressure
+        stress = stress - pressure
+        If stress < -0.00000001 Then Err.Raise vbObjectError + 8255, , "K0_INITの有効鉛直応力が負です。全重量と水圧を確認してください。"
         pointInput.PreviousStress(0) = k0 * stress: pointInput.PreviousStress(1) = stress
         pointInput.PreviousStress(2) = 0#: pointInput.PreviousStress(3) = k0 * stress
         If Not P2MaterialPointUpdate(pointInput, result) Then Err.Raise vbObjectError + 8255, , "K0初期応力の材料点評価が失敗しました。"
@@ -318,13 +338,15 @@ Public Function FEMK0Prepare(ByVal parameter As String) As Boolean
       Next g
     End If
   Next e
-  ' All geometry, support and material-point checks precede state mutation.
+  ' All geometry, support and effective material-point checks precede mutation.
+  ' Seed old AND current pressure before zero-strain constitutive evaluation.
+  If wet Then GWUseFinalPressure
   For e = 0 To NumberOfElement - 1
     If P3IsElementActive(e) Then
       For g = 0 To 3
         For j = 0 To 16: Elem(e).Stmat(j, g) = 0#: Elem(e).mStmat(j, g) = 0#: Next j
-        Elem(e).Stmat(0, g) = prepared(g, e).Stress(0): Elem(e).Stmat(1, g) = prepared(g, e).Stress(1)
-        Elem(e).Stmat(2, g) = prepared(g, e).Stress(2): Elem(e).Stmat(16, g) = prepared(g, e).Stress(3)
+        Elem(e).Stmat(0, g) = prepared(g, e).Stress(0) + pore(g, e): Elem(e).Stmat(1, g) = prepared(g, e).Stress(1) + pore(g, e)
+        Elem(e).Stmat(2, g) = prepared(g, e).Stress(2): Elem(e).Stmat(16, g) = prepared(g, e).Stress(3) + pore(g, e)
         Elem(e).Stmat(3, g) = prepared(g, e).PrincipalStress(0): Elem(e).Stmat(4, g) = prepared(g, e).PrincipalStress(2)
         Elem(e).Stmat(5, g) = (prepared(g, e).PrincipalStress(0) - prepared(g, e).PrincipalStress(2)) / 2#
         Elem(e).Stmat(6, g) = prepared(g, e).principalAngle

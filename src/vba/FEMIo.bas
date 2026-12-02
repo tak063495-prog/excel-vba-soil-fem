@@ -113,6 +113,7 @@ Private Sub FEMRebuildSettingsLayout(ByVal ws As Worksheet)
   writeRow = writeRow + 1
   FEMPutSection ws, writeRow, "2. 解析（共通）"
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "DEFORMATION_MODE", "解析", "変形解析モード", 0, "1=元強度・入力流れ則による施工変位解析。FLOW_POLICY=INCONSISTENT、SRM/旧RESETとは別実行。0=従来経路。", False
+  FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "JOINT_PLASTIC_HISTORY", "解析", "接合の塑性すべり履歴", 0, "1=変形解析の接合面で塑性すべり・除荷を保持。psi=0。0=従来の履歴なし上限モデル。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "WEIGHT_MODE", "解析", "自重", "TOTAL", "TOTALのみ。入力γによる自重。水圧・外水圧は水条件で別途計算（自重を自動で水中重量へ変更しない）", True
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "Q8_HOURGLASS_FACTOR", "解析", "アワーグラス係数", 0.05, "0～1", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "RCM_POLICY", "解析", "RCM", "AUTO", "AUTO=帯幅が減るときだけ並び替え / ON=必ずRCM / OFF=入力順", True
@@ -2290,6 +2291,8 @@ Private Function FEMIoContentHash() As String
   h = FEMIoMixText(h, UCase$(Trim$(P6ReadTextSetting("RCM_POLICY", "AUTO"))))
   h = FEMIoMixText(h, UCase$(Trim$(P6ReadTextSetting("FLOW_POLICY", "INCONSISTENT"))))
   If FEMDeformationMode() Then h = FEMIoMixText(h, "DEFORMATION_MODE_V1")
+  If Len(FEMGroundSignature()) > 0 Then h = FEMIoMixText(h, FEMGroundSignature())
+  If Len(FEMJointHistorySignature()) > 0 Then h = FEMIoMixText(h, FEMJointHistorySignature())
   ' Older DAVIS+SRM checkpoints included an unbounded elastic hourglass
   ' force. Reject that incompatible operator while preserving other histories.
   If P3SrmEnabled And UCase$(Trim$(P6ReadTextSetting("FLOW_POLICY", "INCONSISTENT"))) = "DAVIS" And P6ReadSetting("Q8_HOURGLASS_FACTOR", 0.05) > 0# Then h = FEMIoMixText(h, "SRM_MC_FORCE_V2")
@@ -2488,6 +2491,8 @@ Public Sub FEMIoExportStage(ByVal stageNo As Long, ByVal kindText As String, ByV
     If Not FSWriteCheckpoint(tmpFolder) Then GoTo ExportFail
     If Not FEMReferenceWrite(tmpFolder) Then GoTo ExportFail
     If Not FEMRestartNumericsWrite(tmpFolder, stageNo) Then GoTo ExportFail
+    If Not FEMGroundWrite(tmpFolder, stageNo) Then GoTo ExportFail
+    If Not FEMJointHistoryWrite(tmpFolder, stageNo) Then GoTo ExportFail
     If FSActive Then
       If Not FEMIncrementWriteFile(tmpFolder) Then GoTo ExportFail
     End If
@@ -2530,6 +2535,8 @@ Public Function FEMIoExportTime(ByVal folder As String, ByVal stageId As Long, B
   If Not FSWriteCheckpoint(tmp) Then GoTo Failed
   If Not FEMReferenceWrite(tmp) Then GoTo Failed
   If Not FEMRestartNumericsWrite(tmp, stageId) Then GoTo Failed
+  If Not FEMGroundWrite(tmp, stageId) Then GoTo Failed
+  If Not FEMJointHistoryWrite(tmp, stageId) Then GoTo Failed
   If Not FEMIncrementWriteFile(tmp) Then GoTo Failed
   If Not PlasticLogWrite(tmp) Then GoTo Failed
   If branch Then
@@ -3506,6 +3513,14 @@ Public Function FEMIoFinishResume() As Boolean
     SetAnalysisFailure RESULT_INPUT_ERROR, "接線・局所積分の保存状態が不完全なため変形解析を再開できません。", vbObjectError + 8257, -1, -1, 0, 0
     Exit Function
   End If
+  If Not FEMGroundRead(femIoResumeFolder, femIoResumeStage) Then
+    SetAnalysisFailure RESULT_INPUT_ERROR, "地盤剛性の最大せん断応力履歴が不完全なため再開できません。", vbObjectError + 8262, -1, -1, 0, 0
+    Exit Function
+  End If
+  If Not FEMJointHistoryRead(femIoResumeFolder, femIoResumeStage) Then
+    SetAnalysisFailure RESULT_INPUT_ERROR, "接合面の塑性すべり履歴が不完全なため再開できません。", vbObjectError + 8271, -1, -1, 0, 0
+    Exit Function
+  End If
   GWReadCheckpoint femIoResumeFolder
   If Not FEMIoRestoreFos() Then Exit Function
   P3AssembleSelfWeightOnly
@@ -4028,7 +4043,7 @@ Private Sub FEMEnsureSpecSheet()
   FEMSpecPut ws, rowNo, "材料", "初期状態", "ON / OFF", "ON=最初から有効。OFF=BIRTH待ち"
   FEMSpecPut ws, rowNo, "材料", "種別", "SOIL / STRUCT / STRUCT_ELASTIC / JOINT", "空はSOIL。STRUCT_ELASTIC=線形弾性構造・SRM低減対象外（E・ν・厚さ・γを使用）。STRUCT=従来の弾塑性構造。JOINTはkn=ヤング率、ks=せん断剛性"
   FEMSpecPut ws, rowNo, "材料", "引張（JOINT）", "0 または 1", "0=剥離可。1=引張も負担"
-  FEMSpecPut ws, rowNo, "材料", "JOINTのモデル", "psi=0のみ", "履歴なし応力上限モデル。降伏後の塑性すべり・除荷履歴・ダイレタンシーは未対応"
+  FEMSpecPut ws, rowNo, "材料", "JOINTのモデル", "psi=0のみ", "既定は履歴なし上限。変形解析でJOINT_PLASTIC_HISTORY=1なら塑性すべり・除荷履歴。ダイレタンシーは未対応"
   FEMSpecPut ws, rowNo, "載荷", "選択", "TOP / BOTTOM / LEFT / RIGHT / BOX / 節点番号", "実在する正の整数ID。BOXだけX1～Y2を使う。解析座標、その材料の節点だけ"
   FEMSpecPut ws, rowNo, "載荷", "方向", "X / Y", "作用方向"
   FEMSpecPut ws, rowNo, "載荷", "種別", "DISP / FORCE / FIX", "DISP=強制変位（0はゼロ変位拘束）/ FORCE=節点力（0はゼロ力）/ FIX=拘束。行を無効にする場合はLOAD工程を無効化"

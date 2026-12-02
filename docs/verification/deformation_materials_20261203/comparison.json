@@ -1,0 +1,177 @@
+{
+  "passed": true,
+  "results": {
+    "original": {
+      "max_total_m": 0.7034021985846086,
+      "max_construction_m": 0.02288441010562431,
+      "construction_peak_node": 6016,
+      "construction_peak_xy_m": [
+        40.0,
+        35.8
+      ],
+      "construction_peak_components_m": [
+        -0.010514508987029894,
+        -0.020325878250252005
+      ],
+      "restart": {
+        "max_displacement_difference_m": 3.6914915568786455e-15,
+        "max_construction_difference_m": 3.191891195797325e-15,
+        "max_reaction_component_difference_kN": 2.5895952049381776e-11,
+        "max_stress_difference_kPa": 7.280220870597987e-11,
+        "max_stress_relative_difference": 2.7098153606901413e-11,
+        "max_last_increment_plastic_difference": 1.0999881561168934e-14,
+        "max_cumulative_plastic_difference": 7.016609515630989e-14
+      },
+      "criteria": [
+        "20261202_DEFORMATION_RESTART_02",
+        1e-05,
+        0.0001,
+        1e-08,
+        50,
+        4
+      ]
+    },
+    "structure_same_e": {
+      "max_total_m": 0.7034021985846086,
+      "max_construction_m": 0.02288441010562431,
+      "construction_peak_node": 6016,
+      "construction_peak_xy_m": [
+        40.0,
+        35.8
+      ],
+      "construction_peak_components_m": [
+        -0.010514508987029894,
+        -0.020325878250252005
+      ],
+      "restart": {
+        "max_displacement_difference_m": 3.6914915568786455e-15,
+        "max_construction_difference_m": 3.191891195797325e-15,
+        "max_reaction_component_difference_kN": 2.5895952049381776e-11,
+        "max_stress_difference_kPa": 7.280220870597987e-11,
+        "max_stress_relative_difference": 2.7098153606901413e-11,
+        "max_last_increment_plastic_difference": 1.0999881561168934e-14,
+        "max_cumulative_plastic_difference": 7.016609515630989e-14
+      },
+      "criteria": [
+        "20261202_DEFORMATION_RESTART_02",
+        1e-05,
+        0.0001,
+        1e-08,
+        50,
+        4
+      ]
+    },
+    "structure_concrete_e": {
+      "max_total_m": 0.6930680678129923,
+      "max_construction_m": 0.019171935350951633,
+      "construction_peak_node": 17818,
+      "construction_peak_xy_m": [
+        87.0,
+        35.8
+      ],
+      "construction_peak_components_m": [
+        -2.337455518886829e-05,
+        -0.019171921101737266
+      ],
+      "restart": {
+        "max_displacement_difference_m": 2.55351295663786e-15,
+        "max_construction_difference_m": 2.4980018054066022e-15,
+        "max_reaction_component_difference_kN": 1.5843286682581947e-08,
+        "max_stress_difference_kPa": 2.321110059710918e-08,
+        "max_stress_relative_difference": 5.652134620547383e-09,
+        "max_last_increment_plastic_difference": 3.89011739487799e-15,
+        "max_cumulative_plastic_difference": 2.9976021664879227e-14
+      },
+      "criteria": [
+        "20261202_DEFORMATION_RESTART_02",
+        1e-05,
+        0.0001,
+        1e-08,
+        50,
+        4
+      ]
+    }
+  },
+  "classification_only": {
+    "max_displacement_difference_m": 0.0,
+    "max_construction_difference_m": 0.0,
+    "max_stress_difference_kPa": 0.0,
+    "selected_gauss_points": 3932,
+    "baseline_max_accumulated_plastic_multiplier": 0.0
+  },
+  "independent_concrete_case_balance": {
+    "independent_gravity.json": {
+      "passed": true,
+      "checkpoint": "..\\..\\deformation_stage_b_20261202\\material_concrete_e_1m_v2\\continuous\\construction_1m_out\\stg01_GRAVITY",
+      "loaded": false,
+      "method": "Independent quadratic T6 shape derivatives and Duffy quadrature; compression-positive saved total stresses; no VBA stiffness/force arrays",
+      "nodes": 24568,
+      "gauss_points": 48468,
+      "external": [
+        0.0,
+        -79541.62838629988
+      ],
+      "support_reaction": [
+        -3.71478847682738e-10,
+        79541.6283862925
+      ],
+      "free_relative_residual": 1.4658177593105013e-06,
+      "global_force_balance": [
+        -3.71478847682738e-10,
+        -7.467533702509854e-09
+      ],
+      "global_force_balance_relative": 9.388208230089542e-14,
+      "moment_balance": -4.698522388935089e-07,
+      "moment_balance_relative": 4.5438446066701814e-14
+    },
+    "independent_loaded.json": {
+      "passed": true,
+      "checkpoint": "..\\..\\deformation_stage_b_20261202\\material_concrete_e_1m_v2\\continuous\\construction_1m_out\\stg03_APPLY",
+      "loaded": true,
+      "method": "Independent quadratic T6 shape derivatives and Duffy quadrature; compression-positive saved total stresses; no VBA stiffness/force arrays",
+      "nodes": 24568,
+      "gauss_points": 48468,
+      "external": [
+        0.0,
+        -80441.62838629977
+      ],
+      "support_reaction": [
+        -2.11258566196193e-10,
+        80441.62838629259
+      ],
+      "free_relative_residual": 2.4668252192807973e-07,
+      "global_force_balance": [
+        -2.11258566196193e-10,
+        -7.505224886017459e-09
+      ],
+      "global_force_balance_relative": 9.330026053146972e-14,
+      "moment_balance": -4.75090928375721e-07,
+      "moment_balance_relative": 4.54310246597714e-14
+    },
+    "independent_restart.json": {
+      "passed": true,
+      "checkpoint": "..\\..\\deformation_stage_b_20261202\\material_concrete_e_1m_v2\\restart\\construction_1m_out\\stg03_APPLY",
+      "loaded": true,
+      "method": "Independent quadratic T6 shape derivatives and Duffy quadrature; compression-positive saved total stresses; no VBA stiffness/force arrays",
+      "nodes": 24568,
+      "gauss_points": 48468,
+      "external": [
+        0.0,
+        -80441.62838629977
+      ],
+      "support_reaction": [
+        5.401830094342586e-10,
+        80441.62838629262
+      ],
+      "free_relative_residual": 2.4668253195031623e-07,
+      "global_force_balance": [
+        5.401830094342586e-10,
+        -7.46520711913945e-09
+      ],
+      "global_force_balance_relative": 9.280278468866562e-14,
+      "moment_balance": -4.958128556609154e-07,
+      "moment_balance_relative": 4.74125787860736e-14
+    }
+  },
+  "assumptions": "Separate controlled 1m Fs1 q10kPa cases. Materials11/12 c6000 and original density retained; SOIL E14MPa nu0.3 baseline; STRUCT_ELASTIC same E/nu classification control; STRUCT_ELASTIC E25GPa nu0.2 assumed stiffness case. No cracking/damage/creep or field calibration; original SRM input untouched."
+}

@@ -1,0 +1,112 @@
+{
+  "passed": true,
+  "build": "20261203_DEFORMATION_K0WATER_04",
+  "compiled_workbook_sha256": "5554488759e95eaad2837ec0b200b1c00e8b9619d909adb86c6385db0f401ca4",
+  "registered_modules": 64,
+  "regressions": {
+    "ground": {
+      "cases": 17,
+      "response": 10,
+      "input_rejection": 7
+    },
+    "ground_mixed": {
+      "cases": 2,
+      "response": 2,
+      "input_rejection": 0
+    },
+    "core": {
+      "cases": 17,
+      "response": 13,
+      "input_rejection": 4
+    },
+    "staging": {
+      "cases": 18,
+      "response": 10,
+      "input_rejection": 8
+    },
+    "structure": {
+      "cases": 4,
+      "response": 4,
+      "input_rejection": 0
+    },
+    "joint": {
+      "cases": 7,
+      "response": 5,
+      "input_rejection": 2
+    },
+    "wet_k0": {
+      "cases": 12,
+      "response": 7,
+      "input_rejection": 5
+    }
+  },
+  "total_cases": 77,
+  "response_cases": 51,
+  "input_rejection_cases": 26,
+  "one_m": {
+    "max_construction_m": 0.02288441010562431,
+    "node": 6016,
+    "x": 40.0,
+    "y": 35.8,
+    "dux": -0.010514508987029894,
+    "duy": -0.020325878250252005,
+    "restart": {
+      "max_displacement_difference_m": 3.6914915568786455e-15,
+      "max_construction_difference_m": 3.191891195797325e-15,
+      "max_reaction_component_difference_kN": 2.5895952049381776e-11,
+      "max_stress_difference_kPa": 7.280220870597987e-11,
+      "max_stress_relative_difference": 2.7098153606901413e-11,
+      "max_last_increment_plastic_difference": 1.0999881561168934e-14,
+      "max_cumulative_plastic_difference": 7.016609515630989e-14
+    },
+    "independent_loaded": {
+      "passed": true,
+      "checkpoint": "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\deformation_stage_b_20261202\\final_1m_v4\\continuous\\construction_1m_out\\stg03_APPLY",
+      "loaded": true,
+      "method": "Independent quadratic T6 shape derivatives and Duffy quadrature; compression-positive saved total stresses; no VBA stiffness/force arrays",
+      "nodes": 24568,
+      "gauss_points": 48468,
+      "external": [
+        0.0,
+        -80441.62838629977
+      ],
+      "support_reaction": [
+        -1.0055289934030043e-12,
+        80441.62838629268
+      ],
+      "free_relative_residual": 8.858718758278621e-08,
+      "global_force_balance": [
+        -1.0055289934030043e-12,
+        -7.487034991982e-09
+      ],
+      "global_force_balance_relative": 9.307413514837694e-14,
+      "moment_balance": -4.818430170416832e-07,
+      "moment_balance_relative": 4.6076699599802455e-14
+    },
+    "seconds": {
+      "continuous": 926.7923437999561,
+      "restart": 254.12651539989747
+    }
+  },
+  "default_comparison": {
+    "passed": true,
+    "reference_source_sha256": "0d40132c99f762f1e4d93c7c6507cc5f0c45f5d0b58b932db64b9fb05caf5499",
+    "candidate_source_sha256": "5554488759e95eaad2837ec0b200b1c00e8b9619d909adb86c6385db0f401ca4",
+    "comparison": {
+      "continuous": {
+        "nodes.csv": 0.0,
+        "construction.csv": 0.0,
+        "stress_relative": 0.0,
+        "stress_max_kPa": 0.0
+      },
+      "restart": {
+        "nodes.csv": 0.0,
+        "construction.csv": 0.0,
+        "stress_relative": 0.0,
+        "stress_max_kPa": 0.0
+      }
+    },
+    "scope": "New ground and joint history options OFF; unchanged original1m material/mesh/boundary/load/criteria physics."
+  },
+  "assumptions": "User-approved hypothetical models. Original1m c6000, mesh, physical properties, supports and criteria retained. Optional advanced ground/joint models OFF in original1m. No field calibration or large deformation."
+}

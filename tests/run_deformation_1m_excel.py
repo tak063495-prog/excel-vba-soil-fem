@@ -135,7 +135,12 @@ def main():
                 export_sheet(w,'結果節点',folder/'nodes.csv',['stage','node','x','y','ux','uy','fx','fy','rx','ry'],10)
                 export_sheet(w,'施工変位',folder/'construction.csv',['stage','reference','node','x','y','ux','uy','dux','duy','norm','connected'],11)
                 export_sheet(w,'ステージ結果',folder/'stages.csv',['stage','kind','group','status','Fs','max_displacement','reaction_x','reaction_y','srm_trials','note'],10)
-                w.VBProject.VBComponents.Remove(cm);w.SaveCopyAs(str(folder/'result.xlsm'));w.Close(False)
+                w.VBProject.VBComponents.Remove(cm)
+                ctl=app.VBE.CommandBars.FindControl(1,578)
+                if ctl.Enabled:ctl.Execute()
+                assert not app.VBE.CommandBars.FindControl(1,578).Enabled,'Clean production VBA failed to compile'
+                run_record['clean_compile_passed']=True
+                w.SaveCopyAs(str(folder/'result.xlsm'));w.Close(False)
                 run_record['status']='passed';save()
             finally:
                 for wb in list(app.Workbooks):wb.Close(False)

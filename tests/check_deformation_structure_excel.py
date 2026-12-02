@@ -1,8 +1,9 @@
 """Independent plane-strain pure-bending patch for the existing STRUCT_ELASTIC law."""
 from pathlib import Path
-import argparse,json,math
+import argparse,hashlib,json,math
 from deformation_models import column
 from check_deformation_priorities_excel import solve,read_csv
+from check_deformation_staging_excel import gauss_y
 
 def bending(triangles=False,cohesion=6000,native='OFF'):
     d=column(nx=5,ny=2,width=10,height=2,triangles=triangles,young=25000000,poisson=.2,cohesion=cohesion)
@@ -39,14 +40,21 @@ def main():
         assert all(int(g['yielded'])==0 for g in gauss)
         assert max(abs(float(g['sy'])) for g in gauss)<1e-4
         assert max(abs(float(g['txy'])) for g in gauss)<1e-4
+        stress_error=0.
+        for g in gauss:
+            y=gauss_y(d,d['elements'][int(g['elem'])-1],int(g['gp']))
+            sx=o['slope']*(y-1)
+            stress_error=max(stress_error,abs(float(g['sx'])-sx),abs(float(g['sz'])-nu*sx))
+        assert stress_error<1e-4,(name,stress_error)
         r['independent_bending_displacement_error_m']=error
+        r['independent_bending_stress_error_kPa']=stress_error
         records.append(r)
     for check in records[2:]:
         assert len(check['nodes'])==len(records[1]['nodes'])
         error=max(abs(float(x)-float(y)) for ar,br in zip(records[1]['nodes'],check['nodes']) for x,y in zip(ar,br))
         assert error<1e-7,(check['case'],error)
         check['same_elastic_law_node_table_difference']=error
-    (out/'report.json').write_bytes(json.dumps(dict(passed=True,records=records,scope='Assumed E25GPa nu0.2, plane-strain pure bending; Q8/T6, c independence and native comparison. Not concrete damage/creep calibration.'),ensure_ascii=False,indent=2).encode())
+    (out/'report.json').write_bytes(json.dumps(dict(passed=True,source_sha256=hashlib.sha256(a.book.read_bytes()).hexdigest(),records=records,scope='Assumed E25GPa nu0.2, plane-strain pure bending; Q8/T6, c independence and native comparison. Not concrete damage/creep calibration.'),ensure_ascii=False,indent=2).encode())
     print('PASS: independent structural bending Q8/T6, c independence and native comparison',flush=True)
 
 if __name__=='__main__':main()

@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "main_commit": null,
+  "source_sha256": "0d40132c99f762f1e4d93c7c6507cc5f0c45f5d0b58b932db64b9fb05caf5499",
+  "scope": "Hypothetical original1m Fs1 gravity/reference/q10kPa construction; all24568 nodes and48468 Gauss points, fresh Excel restart, independent weight/force/moment balance; no field calibration",
+  "runs": {
+    "continuous": {
+      "stages": {
+        "1": {
+          "external_x": 0.0,
+          "external_y": -79541.6283863,
+          "reaction_x": -3.601599019020796e-10,
+          "reaction_y": 79541.6283863,
+          "independent_weight": 79541.62838629998,
+          "force_imbalance_relative": 4.527942276375529e-15,
+          "moment_imbalance_relative": 1.2158949889008415e-15,
+          "free_relative_residual": 1.4658177199662764e-06,
+          "max_displacement": 0.6739005737538384
+        },
+        "2": {
+          "external_x": 0.0,
+          "external_y": -79541.6283863,
+          "reaction_x": -3.601599019020796e-10,
+          "reaction_y": 79541.6283863,
+          "independent_weight": 79541.62838629998,
+          "force_imbalance_relative": 4.527942276375529e-15,
+          "moment_imbalance_relative": 1.2158949889008415e-15,
+          "free_relative_residual": 1.4658177199662764e-06,
+          "max_displacement": 0.6739005737538384
+        },
+        "3": {
+          "external_x": 0.0,
+          "external_y": -80441.6283863,
+          "reaction_x": -2.0736479200422764e-10,
+          "reaction_y": 80441.6283863,
+          "independent_weight": 79541.62838629998,
+          "force_imbalance_relative": 2.577829367257612e-15,
+          "moment_imbalance_relative": 6.568072665833159e-16,
+          "free_relative_residual": 2.466825025712457e-07,
+          "max_displacement": 0.6930680678129923
+        }
+      }
+    },
+    "restart": {
+      "stages": {
+        "3": {
+          "external_x": 0.0,
+          "external_y": -80441.6283863,
+          "reaction_x": 5.329638952389359e-10,
+          "reaction_y": 80441.6283863,
+          "independent_weight": 79541.62838629998,
+          "force_imbalance_relative": 6.625473724618248e-15,
+          "moment_imbalance_relative": 1.7366429421524963e-15,
+          "free_relative_residual": 2.466825172697622e-07,
+          "max_displacement": 0.6930680678129931
+        }
+      }
+    }
+  },
+  "restart": {
+    "max_displacement_difference_m": 2.55351295663786e-15,
+    "max_construction_difference_m": 2.4980018054066022e-15,
+    "max_reaction_component_difference_kN": 1.5843286682581947e-08,
+    "max_stress_difference_kPa": 2.321110059710918e-08,
+    "max_stress_relative_difference": 5.652134620547383e-09,
+    "max_last_increment_plastic_difference": 3.89011739487799e-15,
+    "max_cumulative_plastic_difference": 2.9976021664879227e-14
+  },
+  "reference_preserves_stress_and_plastic_history": true
+}

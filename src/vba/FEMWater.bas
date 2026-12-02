@@ -1352,3 +1352,37 @@ Public Function GWNativeDryElement(ByVal elementId As Long) As Boolean
   Next g
   GWNativeDryElement = True
 End Function
+
+' Explicit K0 scope: common flat hydrostatic head, no ponding, fitted mesh.
+' Validate without changing current/committed pressures. Effective stress only.
+Public Function GWK0Level(ByVal top As Double, ByVal tol As Double, ByRef gammaWater As Double) As Double
+  Dim e As Long, j As Long, mat As Long, profile As String, points As Variant
+  Dim level As Double, candidate As Double, first As Boolean, lo As Double, hi As Double
+  If Not GWActive Or Not mReady Then GWFail "K0_INITの水圧場が準備されていません。"
+  If mMode <> "HYDROSTATIC" Or mTemporal Or FSActive Or mOutsideDry Then GWFail "K0_INITは共通水平のHYDROSTATIC水位線に限定します。"
+  first = True
+  For e = 0 To NumberOfElement - 1
+    If P3IsElementActive(e) Then
+      mat = Elem(e).MatNo
+      If Not mBasis(mat) Then GWFail "水を含むK0_INITは全SOIL材料をEFFECTIVEにしてください。"
+      profile = mMatProfile(mat): If profile = "*" Then profile = mProfile
+      points = mProfileData(profile)
+      For j = 0 To UBound(points, 2)
+        candidate = points(1, j)
+        If first Then level = candidate: first = False
+        If Abs(candidate - level) > tol Then GWFail "K0_INITの水位線は全材料で共通の水平線にしてください。"
+      Next j
+      lo = 1E+100: hi = -1E+100
+      For j = 0 To 7
+        candidate = GWLevel(mMatProfile(mat), Elem(e).x(j))
+        If Abs(candidate - level) > tol Then GWFail "K0_INITの水位線が有効領域を覆っていません。"
+        If Elem(e).y(j) < lo Then lo = Elem(e).y(j)
+        If Elem(e).y(j) > hi Then hi = Elem(e).y(j)
+      Next j
+      If lo < level - tol And hi > level + tol Then GWFail "K0_INITは水位に要素境界を合わせてください。水位を横断する要素は初期釣合いの積分が不正確です。"
+    End If
+  Next e
+  If first Then GWFail "K0_INITに有効な水理材料がありません。"
+  If level > top + tol Then GWFail "K0_INITの地表面より上の湛水は未対応です。"
+  gammaWater = mGamma: GWK0Level = level
+End Function

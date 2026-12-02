@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "checkpoint": "..\\..\\deformation_stage_b_20261202\\material_concrete_e_1m_v2\\continuous\\construction_1m_out\\stg03_APPLY",
+  "loaded": true,
+  "method": "Independent quadratic T6 shape derivatives and Duffy quadrature; compression-positive saved total stresses; no VBA stiffness/force arrays",
+  "nodes": 24568,
+  "gauss_points": 48468,
+  "external": [
+    0.0,
+    -80441.62838629977
+  ],
+  "support_reaction": [
+    -2.11258566196193e-10,
+    80441.62838629259
+  ],
+  "free_relative_residual": 2.4668252192807973e-07,
+  "global_force_balance": [
+    -2.11258566196193e-10,
+    -7.505224886017459e-09
+  ],
+  "global_force_balance_relative": 9.330026053146972e-14,
+  "moment_balance": -4.75090928375721e-07,
+  "moment_balance_relative": 4.54310246597714e-14
+}

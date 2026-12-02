@@ -8,11 +8,11 @@ def load(path):
     return np.loadtxt(path,delimiter=',',skiprows=1,ndmin=2)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('folder',type=Path);a=p.parse_args();root=a.folder.resolve()
+    p=argparse.ArgumentParser();p.add_argument('folder',type=Path);p.add_argument('--expected-build',default='20261202_DEFORMATION_RESTART_02');a=p.parse_args();root=a.folder.resolve()
     state=json.loads((root/'state.json').read_bytes());assumptions=json.loads((root/'assumptions.json').read_bytes())
     assert state['status'] in ['completed_pending_independent_verification','completed_verified'],state['status']
     assert [r['name'] for r in state['runs']]==['continuous','restart']
-    assert all(r['status']=='passed' and r['criteria']==['20261202_DEFORMATION_RESTART_02',1e-5,1e-4,1e-8,50,4] for r in state['runs'])
+    assert all(r['status']=='passed' and r['criteria']==[a.expected_build,1e-5,1e-4,1e-8,50,4] for r in state['runs'])
     assert hashlib.sha256(Path(state['source']).read_bytes()).hexdigest()==state['source_sha256']
     original=input_cells(Path(state['source']).read_bytes());expected_code=modules(Path(state['source']).read_bytes());summary={}
     for name in ['continuous','restart']:
