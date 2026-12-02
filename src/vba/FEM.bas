@@ -12,6 +12,7 @@ End Sub
 
 Sub Cleardata()
   ClearDataRows "結果節点", 1, 12
+  FEMReferenceClearOutput
   ClearDataRows "結果要素", 1, 80
   FEMPracticalClearJointResults
 End Sub
@@ -2431,6 +2432,7 @@ Dim startRow As Long, stageNo As Long, outputMode As String, lastUsed As Long
   Next outputNode
   ws.range(ws.cells(startRow, 1), ws.cells(startRow + NumberOfFreeNode - 1, 10)).value2 = rows
   P6LastDispOutRow = startRow + NumberOfFreeNode - 1
+  FEMReferenceOutput stageNo
   On Error Resume Next
   If ws.AutoFilterMode Then ws.AutoFilterMode = False
   ws.range(ws.cells(1, 1), ws.cells(1, 10)).AutoFilter

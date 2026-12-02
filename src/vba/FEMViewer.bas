@@ -273,6 +273,7 @@ NextPlan:
         If ResultsDirty() Then Err.Raise vbObjectError + 3706, "FEMViewer", "入力変更後のため、再解析してから結果表示してください。"
         If CStr(ThisWorkbook.Worksheets("診断").cells(2, 2).value2) <> "PASS" Then Err.Raise vbObjectError + 3707, "FEMViewer", "解析成功後に結果表示してください。"
         nodeResults = ReadTable("結果節点", 10)
+        FEMReferenceApplyView nodeResults
         elementResults = ReadTable("結果要素", 72)
         Stage = LatestStage(nodeResults)
         If Stage = 0 Then Err.Raise vbObjectError + 3708, "FEMViewer", "保存済みの節点結果がありません。"
@@ -485,6 +486,7 @@ NextElement:
         Case "INITIAL": title = "初期表示": subtitle = "初期状態ONのみ。BIRTH待ち（OFF）は表示しません。"
         Case "RESULT": title = "変形・結果表示": subtitle = "最終ステージ " & CStr(Stage) & " / 変位倍率 " & Format$(dscale, "0.###") & " / " & FEMResultChoiceLabel(resultId) & " [" & FEMViewerResultUnit(resultId) & "]"
     End Select
+    If mode = "RESULT" And P6ReadSetting("VIEW_DEFORMATION_REFERENCE", 0#) = 1# Then subtitle = subtitle & " / 施工基準差分変位（応力は全状態）"
     If jointElements.count > 0 Then subtitle = subtitle & " / 接合は紫線：数値は接合結果"
     ReDim parts(0 To count + labels.count + nodeMap.count + 100)
     parts(0) = "<svg xmlns=""http://www.w3.org/2000/svg"" width=""" & num(canvasW) & """ height=""" & num(canvasH) & """ viewBox=""0 0 " & num(canvasW) & " " & num(canvasH) & """><g font-family=""Meiryo, sans-serif""><rect width=""100%"" height=""100%"" fill=""white""/>" & SvgText(30, 28, title & "  " & CStr(count) & "要素", 18) & SvgText(30, 51, subtitle, 11)

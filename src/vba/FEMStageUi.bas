@@ -139,7 +139,7 @@ Private Function Sections(ByVal page As String) As String
     Case "境界・水条件": Sections = "水条件の基本,水位線,水理境界,載荷条件,壁面支持,節点の支持・変位"
     Case "施工工程": Sections = "工程の編集,時間・連成設定,時間の詳細設定,排水条件セット,水位の時系列"
     Case "解析・保存": Sections = "解析・SRM,保存・再開,高速化,詳細設定"
-    Case "結果": Sections = "図と概要,表示設定,工程別数値,時間履歴,水量収支,時刻別の図,節点結果,要素結果,水圧結果,接合結果,診断"
+    Case "結果": Sections = "図と概要,表示設定,工程別数値,時間履歴,水量収支,時刻別の図,節点結果,施工変位,要素結果,水圧結果,接合結果,診断"
   End Select
 End Function
 
@@ -444,7 +444,7 @@ Private Sub Render(ByVal ws As Worksheet)
       CacheBlock ws.name, "水条件", "B3:B6"
       ws.range("B8:H2006").locked = False: ws.range("B8:H2006").Interior.Color = RGB(235, 245, 255)
       With ws.range("B8:B2006").Validation
-        .Delete: .Add xlValidateList, xlValidAlertStop, xlBetween, "自重,載荷,除荷,盛土・追加,掘削・撤去,水位変更,時間経過,SRM照査,変位リセット,応力リセット,材料変更"
+        .Delete: .Add xlValidateList, xlValidAlertStop, xlBetween, "自重,載荷,除荷,盛土・追加,掘削・撤去,水位変更,時間経過,SRM照査,初期応力K0,変位基準設定,変位リセット,応力リセット,材料変更"
         .ShowError = True
       End With
       ws.range("A5").value2 = "上から順に施工。有効1=実行/0=スキップ。D列:倍率・途中SRMの必要Fs・材料変更式。水位線はWATER行のH列で選択（N→従来C→既定）。IDは移動しても維持。"
@@ -515,6 +515,7 @@ Private Sub Render(ByVal ws As Worksheet)
             Case "工程別数値": name = "ステージ結果"
             Case "時間履歴": name = "時間履歴"
             Case "節点結果": name = "結果節点"
+            Case "施工変位": name = "施工変位"
             Case "要素結果": name = "結果要素"
             Case "水圧結果": name = "水圧結果"
             Case "接合結果": name = "接合結果"
@@ -881,6 +882,7 @@ Public Sub FEM24Detail()
       Case "結果"
         Select Case section
           Case "節点結果": name = "結果節点"
+            Case "施工変位": name = "施工変位"
           Case "要素結果": name = "結果要素"
           Case "工程別数値": name = "ステージ結果"
           Case "水圧結果": name = "水圧結果"

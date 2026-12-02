@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "source_sha256": "872eb71f5fd43ce5ded243ded30ce4c9113e8b2f4ab6629e31f41437f95ada94",
+  "result": [
+    true,
+    "INPUT_ERROR",
+    -2147217514,
+    24568,
+    12117,
+    49136,
+    6000.0,
+    6000.0,
+    0,
+    "EXPECTED_INPUT_INITIALIZATION_BOUNDARY"
+  ],
+  "scope": "Actual original1m P0 settings/input initialization through nodes/materials/elements; intentional test-only stop before element stiffness; no physical solve or convergence claimed"
+}

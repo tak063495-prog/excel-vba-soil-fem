@@ -1,4 +1,4 @@
-"""Verify the current issues80-82 delivery without running Excel or a full1m solve."""
+"""Verify the frozen issues80-82 delivery without running Excel or a full1m solve."""
 from pathlib import Path
 import hashlib,json,re,zipfile
 from workbook_audit import modules,input_cells
@@ -14,9 +14,11 @@ with zipfile.ZipFile(archive) as z:
  for n,d in obj('file_hashes.json').items():assert sha(read(n))==d,n
  book=read('2DSoilFEM_1m_issues80_82_c6000.xlsm');assert sha(book)==e['workbook_sha256']
  code=modules(book);assert len(code)==108
- catalog=json.loads((ROOT/'src/vba/modules.json').read_bytes());assert len(catalog)==60
+ # Frozen release: the full ZIP hash was checked above. Compare archived sources,
+ # rather than requiring later feature additions to match this historical build.
+ catalog=json.loads(read('src/vba/modules.json'));assert len(catalog)==60
  for item in catalog:
-  name=item['file'];b=(ROOT/'src/vba'/name).read_bytes();assert read('src/vba/'+name)==b
+  name=item['file'];b=read('src/vba/'+name)
   assert normalize(b.decode('utf-8-sig'))==code[name],name
  assert not any(re.search(r'(?mi)^\s*(public |private )?(sub|function) (qa\w*|issue80probe|issue81probe)',v) for v in code.values())
  assert '20261130_ISSUES80_82_FIX_01' in code['FEMCore.bas']
@@ -43,4 +45,4 @@ with zipfile.ZipFile(archive) as z:
  for name,source in modules(previous).items():
   for line in source.splitlines():
    if re.match(r'\s*(public |private )?const ',line,re.I) and 'fem_build_stamp' not in line.lower():assert line in code[name].splitlines(),(name,line)
-print('PASS: issues80-82 before/after regressions; current60 sources;108 embedded;710691 input cells/constants preserved; unchanged DLLs; no full1m SRM claimed')
+print('PASS: issues80-82 before/after regressions; archived60 sources;108 embedded;710691 input cells/constants preserved; unchanged DLLs; no full1m SRM claimed')
