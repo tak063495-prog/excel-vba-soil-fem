@@ -475,6 +475,7 @@ Public Sub P3JointEval(ByVal elementId As Long, ByVal addForce As Boolean)
   Dim dXdxi As Double, dYdxi As Double, tx As Double, ty As Double, nxVal As Double, nyVal As Double
   Dim gapValue As Double, slipValue As Double, fnValue As Double, fsValue As Double
   Dim tauMax As Double, dnn As Double, dss As Double, dsn As Double, scaleValue As Double
+  Dim plasticSlip As Double
   Dim umx As Double, umy As Double, usx As Double, usy As Double
   Dim xiValue As Double, n0 As Double, n1 As Double, n2 As Double
   Dim dn0 As Double, dn1 As Double, dn2 As Double
@@ -558,7 +559,9 @@ Public Sub P3JointEval(ByVal elementId As Long, ByVal addForce As Boolean)
     dnn = knValue
     dss = ksValue: dsn = 0#
     fnValue = knValue * gapValue
-    fsValue = ksValue * slipValue
+    plasticSlip = 0#
+    If FEMJointHistoryActive Then plasticSlip = Elem(elementId).mStmat(12, gp)
+    fsValue = ksValue * (slipValue - plasticSlip)
     ' gap>0 はマスター外向き法線に対する開口（引張）。AllowTension=False なら剥離。
     ' fn=kn*gap なので圧縮は fn<0。ここを引張側と取り違えると接合が常にゼロ剛性になる。
     If (Not Material(materialIndex).AllowTension) And (gapValue > 0.000000000001) Then
@@ -571,6 +574,7 @@ Public Sub P3JointEval(ByVal elementId As Long, ByVal addForce As Boolean)
       If Abs(fsValue) > tauMax Then
         If fsValue >= 0# Then fsValue = tauMax Else fsValue = -tauMax
         dss = 0#
+        If FEMJointHistoryActive Then plasticSlip = slipValue - fsValue / ksValue
         ' Derivative of the SAME Coulomb cap; normal traction is independent of slip (psi=0).
         If fnValue < 0# And (P3FlowPolicyIsInconsistent() Or GWActive) Then dsn = -Sgn(fsValue) * knValue * tanPhi
         Elem(elementId).JointContact(gp) = 2
@@ -586,6 +590,7 @@ Public Sub P3JointEval(ByVal elementId As Long, ByVal addForce As Boolean)
     Elem(elementId).Stmat(1, gp) = fsValue
     Elem(elementId).Stmat(2, gp) = gapValue
     Elem(elementId).Stmat(10, gp) = slipValue
+    If FEMJointHistoryActive Then Elem(elementId).Stmat(12, gp) = plasticSlip
     For i = 0 To 11
       For j = 0 To 11
         Elem(elementId).kmat(i, j) = Elem(elementId).kmat(i, j) + dVolume * (dnn * bn(i) * bn(j) + dss * bs(i) * bs(j) + dsn * bs(i) * bn(j))
@@ -2127,6 +2132,7 @@ Private Sub P3RestoreCommittedMaterialState(Optional ByVal invalidateFactor As B
     Next im
   Next k
 StateCopyDone:
+  FEMGroundRestore
   ' Restoring Spmat does not restore kmat. Even an elastic probe after a
   ' rejected plastic trial must rebuild the element operator when requested.
   ' Keep factor reuse independent: invalidateFactor=False still permits the
@@ -2270,6 +2276,7 @@ Public Sub P3CommitMaterialState()
       P6CommittedPressure(k) = P6Pressure(k)
     Next k
   End If
+  FEMGroundCommit
 End Sub
 
 Private Function P3EvaluateTrialState(ByRef incrementBase() As Double, ByRef internalForce() As Double) As Boolean
@@ -3352,6 +3359,12 @@ Public Function P3FixedStressTrial(ByRef target() As Double, ByRef incrementBase
   P3ResetFailureDiagnostics
   mAccelAttemptFailure = "": mLineSearchFailure = "": mLineSearchTries = 0: mLineSearchMaterialRejects = 0: mLineSearchBestQ = -1#
   TDisp = guess: UDisp = guess
+  ' Enforce the CURRENT time-step's kinematic target before evaluating its
+  ' base residual/tangent. The previous accepted boundary can be in equilibrium
+  ' but belongs to another load; line search cannot demand descent from it.
+  For i = 0 To lastDof
+    If NodeCond(i) <> 0 Then TDisp(i) = P3BoundaryDisp(i): UDisp(i) = TDisp(i)
+  Next i
   ReDim internal(lastDof)
   P3IncoElasticCorrection = False
   P3ApplyNewtonPolicy "FIXED_STRESS"
@@ -4765,8 +4778,9 @@ Private Function P3ExecuteStage(ByVal stageIndex As Long) As Boolean
     P3LogStageResult logNo, kindText, GWResolveStageProfile(logNo, P3StageGroup(stageIndex)), True, 1#, "水圧場固定・再平衡"
     P3WriteStageSnapshot
   ElseIf kindText = "K0_INIT" Then
+    If GWEnabled() Then GWStage GWResolveStageProfile(logNo, P3StageGroup(stageIndex))
     If Not P3InitializeK0(P3StageParam(stageIndex)) Then Exit Function
-    P3LogStageResult logNo, kindText, "", True, 1#, "明示K0による乾燥水平成層の初期平衡"
+    P3LogStageResult logNo, kindText, "", True, 1#, "明示K0による水平成層の初期平衡（有効応力・全重量・水圧を区別）"
     P3WriteStageSnapshot
   ElseIf kindText = "GRAVITY" Then
     P3PlanHasGravity = True
@@ -5017,6 +5031,9 @@ Private Function P3RunAnalysis() As Boolean
   P3LoadStagePlan
   If ResultStatus = RESULT_INPUT_ERROR Then Exit Function
   If Not FEMDeformationValidatePlan() Then Exit Function
+  If Not FEMJointHistoryValidate() Then Exit Function
+  If Not FEMGroundValidatePlan() Then Exit Function
+  If FEMGroundActive Then FEMDeformationMaterialReport
   P3CaptureOriginalMaterial
   strengthFactor = 1#
   FSS = 1#
@@ -5090,6 +5107,9 @@ Public Sub P3LoadTimeFrame(ByVal folder As String)
   If Not SetElmMat() Then FSCoupledInputError AnalysisMessage
   SetTotalMat
   P3LoadStagePlan
+  If Not FEMDeformationValidatePlan() Then FSCoupledInputError AnalysisMessage
+  If Not FEMJointHistoryValidate() Then FSCoupledInputError AnalysisMessage
+  If Not FEMGroundValidatePlan() Then FSCoupledInputError AnalysisMessage
   P3CaptureOriginalMaterial
   If Not P3SetMaterialForStrengthFactor(1#) Then FSCoupledInputError AnalysisMessage
   P3InitializeTrialState

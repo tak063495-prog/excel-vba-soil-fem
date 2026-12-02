@@ -1,0 +1,18 @@
+{
+  "build": "20261202_DEFORMATION_01",
+  "base_main_commit": "8dc51c01ac62da82093f49e550d275453e94fbbe",
+  "max_displacement_difference_m": 1.2437220050509623e-06,
+  "coverage": {
+    "continuous": [
+      "FROM_ZERO_STATE"
+    ],
+    "restart": [
+      "PARTIAL_FROM_RESUME"
+    ]
+  },
+  "accepted_construction_increments": {
+    "continuous": 9,
+    "restart": 10
+  },
+  "scope": "Observed before fix; both runs converged but dry history continuity and restart equivalence failed"
+}

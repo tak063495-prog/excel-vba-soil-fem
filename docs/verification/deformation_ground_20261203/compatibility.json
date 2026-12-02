@@ -1,0 +1,5980 @@
+{
+  "passed": true,
+  "baseline_commit": "d6f4011e351c53e0aeefd0b882d0395e54817e51",
+  "original_sha256": "7b1edad680132e603b0075258e393efe41fb7ccb2547d3d519dd6076383c5973",
+  "workbook_sha256": "da23db20e5b9c4a92fc6454216ff8870a5e7c3928fc98b31288cfc511dd27251",
+  "physical_data_preserved": true,
+  "physical_sheets_checked": [
+    "形状入力",
+    "図形定義",
+    "節点データ",
+    "要素データ",
+    "材料データ",
+    "載荷",
+    "ステージ",
+    "接合",
+    "水条件",
+    "メッシュ設定",
+    "SRM準備メッシュ"
+  ],
+  "allowed_ui_migration": "material header/help labels only; mesh option cells appended plus E29 help label",
+  "existing_numerical_constants_unchanged": true,
+  "existing_udt_layouts_unchanged": true,
+  "settings_sheet_changes": {
+    "材料データ": {
+      "N1": [
+        null,
+        [
+          "飽和単位体積重量（任意）",
+          null
+        ]
+      ],
+      "P4": [
+        [
+          "SOIL=地盤 / STRUCT=構造 / JOINT=接合。空=SOIL",
+          null
+        ],
+        [
+          "SOIL=地盤 / STRUCT=弾塑性構造 / STRUCT_ELASTIC=線形弾性構造 / JOINT=接合。空=SOIL",
+          null
+        ]
+      ],
+      "P8": [
+        null,
+        [
+          "N列空欄=E列と同じ。静的HYDROSTATICのみ、水位以下はN列の全重量γsat。水圧を別途適用。",
+          null
+        ]
+      ],
+      "O8": [
+        null,
+        [
+          "飽和重量",
+          null
+        ]
+      ]
+    },
+    "メッシュ設定": {
+      "G54": [
+        null,
+        [
+          "10",
+          null
+        ]
+      ],
+      "B53": [
+        null,
+        [
+          "Q8 正規化Jacobian目標",
+          null
+        ]
+      ],
+      "C50": [
+        null,
+        [
+          "20",
+          null
+        ]
+      ],
+      "G56": [
+        null,
+        [
+          "1",
+          null
+        ]
+      ],
+      "F52": [
+        null,
+        [
+          "MESH_T6_MAX_ASPECT_RATIO",
+          null
+        ]
+      ],
+      "E29": [
+        [
+          "0=品質比較。1=デローニ優先。2=地形格子を直接生成（適用不可は停止）。",
+          null
+        ],
+        [
+          "0=品質比較 / 1=デローニ / 2=地形格子 / 3=添付形状用の準備済みメッシュを復元。",
+          null
+        ]
+      ],
+      "G55": [
+        null,
+        [
+          "改善候補を比較する場合1",
+          null
+        ]
+      ],
+      "F53": [
+        null,
+        [
+          "MESH_Q8_MIN_JACOBIAN_AREA_RATIO",
+          null
+        ]
+      ],
+      "C60": [
+        null,
+        [
+          "40",
+          null
+        ]
+      ],
+      "F61": [
+        null,
+        [
+          "MESH_T6_PATCH_REBUILD",
+          null
+        ]
+      ],
+      "C54": [
+        null,
+        [
+          "10",
+          null
+        ]
+      ],
+      "B59": [
+        null,
+        [
+          "T6周辺の局所節点改善",
+          null
+        ]
+      ],
+      "C52": [
+        null,
+        [
+          "5",
+          null
+        ]
+      ],
+      "B61": [
+        null,
+        [
+          "T6局所パッチ再分割",
+          null
+        ]
+      ],
+      "C57": [
+        null,
+        [
+          "1.1200000000000001",
+          null
+        ]
+      ],
+      "B57": [
+        null,
+        [
+          "局所細分化の要素数上限倍率",
+          null
+        ]
+      ],
+      "F50": [
+        null,
+        [
+          "MESH_T6_MIN_ANGLE_DEG",
+          null
+        ]
+      ],
+      "E59": [
+        null,
+        [
+          "0=OFF / 1=ON。Q8の品質と材料境界を保持",
+          null
+        ]
+      ],
+      "G58": [
+        null,
+        [
+          "0.03",
+          null
+        ]
+      ],
+      "B50": [
+        null,
+        [
+          "T6 最小角度目標",
+          null
+        ]
+      ],
+      "F58": [
+        null,
+        [
+          "MESH_QUALITY_REFINE_FRACTION",
+          null
+        ]
+      ],
+      "G57": [
+        null,
+        [
+          "1.1200000000000001",
+          null
+        ]
+      ],
+      "G52": [
+        null,
+        [
+          "5",
+          null
+        ]
+      ],
+      "G53": [
+        null,
+        [
+          "0.1",
+          null
+        ]
+      ],
+      "E55": [
+        null,
+        [
+          "0=OFF / 1=ON。デローニのQ8修正後・T6置換前に比較",
+          null
+        ]
+      ],
+      "E57": [
+        null,
+        [
+          "元のQ8要素数に対する倍率。1.01～2",
+          null
+        ]
+      ],
+      "E56": [
+        null,
+        [
+          "1～3。改善しない場合は中止",
+          null
+        ]
+      ],
+      "C53": [
+        null,
+        [
+          "0.1",
+          null
+        ]
+      ],
+      "F55": [
+        null,
+        [
+          "MESH_QUALITY_REFINE",
+          null
+        ]
+      ],
+      "B55": [
+        null,
+        [
+          "品質による局所細分化",
+          null
+        ]
+      ],
+      "B54": [
+        null,
+        [
+          "T6 平滑化の最大反復",
+          null
+        ]
+      ],
+      "G61": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "C56": [
+        null,
+        [
+          "1",
+          null
+        ]
+      ],
+      "E60": [
+        null,
+        [
+          "0～100。境界上は直線に沿う移動のみ",
+          null
+        ]
+      ],
+      "F60": [
+        null,
+        [
+          "MESH_T6_PATCH_ITERATIONS",
+          null
+        ]
+      ],
+      "G51": [
+        null,
+        [
+          "140",
+          null
+        ]
+      ],
+      "E54": [
+        null,
+        [
+          "0=省略 / 1～50。境界・材料境界・Q8を保持",
+          null
+        ]
+      ],
+      "B51": [
+        null,
+        [
+          "T6 最大角度目標",
+          null
+        ]
+      ],
+      "C59": [
+        null,
+        [
+          "1",
+          null
+        ]
+      ],
+      "E50": [
+        null,
+        [
+          "deg。境界制約で未達の場合は警告",
+          null
+        ]
+      ],
+      "G60": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "B56": [
+        null,
+        [
+          "局所細分化の最大回数",
+          null
+        ]
+      ],
+      "C55": [
+        null,
+        [
+          "0",
+          null
+        ]
+      ],
+      "F57": [
+        null,
+        [
+          "MESH_QUALITY_REFINE_MAX_RATIO",
+          null
+        ]
+      ],
+      "F51": [
+        null,
+        [
+          "MESH_T6_MAX_ANGLE_DEG",
+          null
+        ]
+      ],
+      "E51": [
+        null,
+        [
+          "deg。Q8の角度目標と独立",
+          null
+        ]
+      ],
+      "C51": [
+        null,
+        [
+          "140",
+          null
+        ]
+      ],
+      "E53": [
+        null,
+        [
+          "4×最小Jacobian/面積。長方形=1",
+          null
+        ]
+      ],
+      "C58": [
+        null,
+        [
+          "0.03",
+          null
+        ]
+      ],
+      "E58": [
+        null,
+        [
+          "0より大きく1以下。悪い要素から候補選定",
+          null
+        ]
+      ],
+      "B58": [
+        null,
+        [
+          "局所細分化の対象割合",
+          null
+        ]
+      ],
+      "B60": [
+        null,
+        [
+          "T6局所改善の最大反復",
+          null
+        ]
+      ],
+      "G59": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "F56": [
+        null,
+        [
+          "MESH_QUALITY_REFINE_PASSES",
+          null
+        ]
+      ],
+      "G50": [
+        null,
+        [
+          "20",
+          null
+        ]
+      ],
+      "C61": [
+        null,
+        [
+          "1",
+          null
+        ]
+      ],
+      "F54": [
+        null,
+        [
+          "MESH_T6_SMOOTH_ITERATIONS",
+          null
+        ]
+      ],
+      "F59": [
+        null,
+        [
+          "MESH_T6_PATCH_ENABLE",
+          null
+        ]
+      ],
+      "B52": [
+        null,
+        [
+          "T6 最大辺長比",
+          null
+        ]
+      ],
+      "E61": [
+        null,
+        [
+          "0=OFF / 1=ON。自由内点の整理で改善した候補だけ採用",
+          null
+        ]
+      ],
+      "E52": [
+        null,
+        [
+          "最長辺/最短辺",
+          null
+        ]
+      ]
+    },
+    "解析設定": {
+      "B54": [
+        null,
+        [
+          "非対称線形解法",
+          null
+        ]
+      ],
+      "G54": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "C56": [
+        null,
+        [
+          "0",
+          null
+        ]
+      ],
+      "G51": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "E54": [
+        null,
+        [
+          "BAND=帯域LU（既定） / GMRES=大規模向けCSR・ILU0右前処理。非関連流れのc・φ・ψを保持し真残差で判定",
+          null
+        ]
+      ],
+      "B51": [
+        null,
+        [
+          "延長後の進捗確認間隔",
+          null
+        ]
+      ],
+      "B53": [
+        null,
+        [
+          "変形解析モード",
+          null
+        ]
+      ],
+      "C59": [
+        null,
+        [
+          "0",
+          null
+        ]
+      ],
+      "C50": [
+        null,
+        [
+          "0",
+          null
+        ]
+      ],
+      "E50": [
+        null,
+        [
+          "1=改善中は固定回数で終了しない / 0=従来の回数上限。収束許容値は変更しない",
+          null
+        ]
+      ],
+      "G56": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "F52": [
+        null,
+        [
+          "GW_PROFILE_OUTSIDE",
+          null
+        ]
+      ],
+      "B56": [
+        null,
+        [
+          "関連流れの停滞回復",
+          null
+        ]
+      ],
+      "C55": [
+        null,
+        [
+          "2000",
+          null
+        ]
+      ],
+      "F57": [
+        null,
+        [
+          "ASSOCIATED_ENERGY_FIRST",
+          null
+        ]
+      ],
+      "F51": [
+        null,
+        [
+          "NEWTON_PROGRESS_WINDOW",
+          null
+        ]
+      ],
+      "E51": [
+        null,
+        [
+          "2～1000反復。停滞・増大・非有限・手動中断時は延長しない",
+          null
+        ]
+      ],
+      "C51": [
+        null,
+        [
+          "20",
+          null
+        ]
+      ],
+      "G55": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "E53": [
+        null,
+        [
+          "1=元強度・入力流れ則による施工変位解析。FLOW_POLICY=INCONSISTENT、SRM/旧RESETとは別実行。0=従来経路。",
+          null
+        ]
+      ],
+      "C58": [
+        null,
+        [
+          "0",
+          null
+        ]
+      ],
+      "E58": [
+        null,
+        [
+          "1=通常Newtonが収束した増分を反復回数だけでは縮小しない。失敗時の縮小・残差判定は維持。0=従来の適応刻み。",
+          null
+        ]
+      ],
+      "F53": [
+        null,
+        [
+          "DEFORMATION_MODE",
+          null
+        ]
+      ],
+      "B58": [
+        null,
+        [
+          "収束済み増分幅の維持",
+          null
+        ]
+      ],
+      "C54": [
+        null,
+        [
+          "BAND",
+          null
+        ]
+      ],
+      "B59": [
+        null,
+        [
+          "静的初期分割数",
+          null
+        ]
+      ],
+      "G59": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "F56": [
+        null,
+        [
+          "ASSOCIATED_ENERGY_RECOVERY",
+          null
+        ]
+      ],
+      "C52": [
+        null,
+        [
+          "ERROR",
+          null
+        ]
+      ],
+      "G50": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "C57": [
+        null,
+        [
+          "0",
+          null
+        ]
+      ],
+      "B57": [
+        null,
+        [
+          "関連流れの先行回復試行",
+          null
+        ]
+      ],
+      "F50": [
+        null,
+        [
+          "NEWTON_PROGRESS_CONTINUE",
+          null
+        ]
+      ],
+      "E59": [
+        null,
+        [
+          "0=自重10・載荷20分割の従来値。1～100000の整数=各静的段階の初期増分1/分割数。失敗時は自動縮小。",
+          null
+        ]
+      ],
+      "G58": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "B50": [
+        null,
+        [
+          "残差改善中のNewton反復を継続",
+          null
+        ]
+      ],
+      "F58": [
+        null,
+        [
+          "STATIC_KEEP_ACCEPTED_STEP",
+          null
+        ]
+      ],
+      "G57": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "F54": [
+        null,
+        [
+          "NONSYM_SOLVER",
+          null
+        ]
+      ],
+      "F59": [
+        null,
+        [
+          "STATIC_INITIAL_STEPS",
+          null
+        ]
+      ],
+      "B52": [
+        null,
+        [
+          "水位線範囲外の扱い",
+          null
+        ]
+      ],
+      "G52": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "G53": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "E55": [
+        null,
+        [
+          "GMRES選択時、この自由度数以上では弾性補助から開始。材料則・残差判定は維持。0=通常Newton開始。必要時は通常Newtonへ再試行",
+          null
+        ]
+      ],
+      "E57": [
+        null,
+        [
+          "1=適用可能な通常Newton補正で限定回復を先に試す。受理条件は元の自由節点残差の減少。0=ラインサーチ失敗後のみ。",
+          null
+        ]
+      ],
+      "E52": [
+        null,
+        [
+          "ERROR=水位線に全対象Xの被覆を要求 / DRY=範囲外の水圧・外水圧を0。DRYは静的HYDROSTATIC・片方向のみ。",
+          null
+        ]
+      ],
+      "E56": [
+        null,
+        [
+          "1=関連流れ・単一材料更新の静的解析で、ポテンシャル降下を確認する限定試行。元の自由節点残差を減らす補正だけ受理。0=従来の回復経路。",
+          null
+        ]
+      ],
+      "C53": [
+        null,
+        [
+          "0",
+          null
+        ]
+      ],
+      "F55": [
+        null,
+        [
+          "NONSYM_ELASTIC_START_DOF",
+          null
+        ]
+      ],
+      "B55": [
+        null,
+        [
+          "非関連の補助開始規模",
+          null
+        ]
+      ]
+    },
+    "高速化設定": {
+      "G33": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "B33": [
+        null,
+        [
+          "対称疎行列直接法",
+          null
+        ]
+      ],
+      "C33": [
+        null,
+        [
+          "0",
+          null
+        ]
+      ],
+      "E33": [
+        null,
+        [
+          "1=別添DLLで対称正定値行列を疎LDLT分解。真の線形残差を確認し、不適合・DLL不在は帯行列へ復帰。0=従来経路。",
+          null
+        ]
+      ],
+      "F33": [
+        null,
+        [
+          "NATIVE_SPARSE_DIRECT",
+          null
+        ]
+      ],
+      "F34": [
+        null,
+        [
+          "NATIVE_WATER_TANGENT",
+          null
+        ]
+      ],
+      "G34": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "B34": [
+        null,
+        [
+          "水条件時の要素剛性積分",
+          null
+        ]
+      ],
+      "C34": [
+        null,
+        [
+          "0",
+          null
+        ]
+      ],
+      "E34": [
+        null,
+        [
+          "1=VBAで計算済みの材料接線を既存DLLで積分。水圧・構成則・自重の計算は従来経路。0=VBA積分。",
+          null
+        ]
+      ]
+    },
+    "出力・表示": {
+      "C25": [
+        null,
+        [
+          "0",
+          null
+        ]
+      ],
+      "E25": [
+        null,
+        [
+          "1=REFERENCE_Uからの差分変位で描画。全変位・力・応力は変更しない。0=全変位。",
+          null
+        ]
+      ],
+      "G25": [
+        null,
+        [
+          "モデル・表示による",
+          null
+        ]
+      ],
+      "B25": [
+        null,
+        [
+          "施工基準差分で変形図",
+          null
+        ]
+      ],
+      "F25": [
+        null,
+        [
+          "VIEW_DEFORMATION_REFERENCE",
+          null
+        ]
+      ]
+    },
+    "設定": {
+      "D64": [
+        [
+          "変形図",
+          null
+        ],
+        [
+          "NEW=パックド1D（本番） / OLD=従来2D（回帰）。ログは BandLUKernel=",
+          null
+        ]
+      ],
+      "D99": [
+        [
+          "1=検証済み一括整形・バッファ処理 / 0=比較用経路。記録内容は同じ。",
+          null
+        ],
+        null
+      ],
+      "D97": [
+        [
+          "1=検証済み最適化 / 0=比較用経路。真の残差による判定を維持。",
+          null
+        ],
+        [
+          "0～1",
+          null
+        ]
+      ],
+      "E129": [
+        null,
+        [
+          "MESH_QUALITY_REFINE_MAX_RATIO",
+          null
+        ]
+      ],
+      "D130": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "E36": [
+        [
+          "ACCEL_V1_PREDICTOR",
+          null
+        ],
+        null
+      ],
+      "C97": [
+        [
+          "1",
+          "IF(高速化設定!C14=\"\",\"\",高速化設定!C14)"
+        ],
+        [
+          "0.15",
+          "IF(詳細設定!C29=\"\",\"\",詳細設定!C29)"
+        ]
+      ],
+      "E123": [
+        null,
+        [
+          "MESH_T6_MAX_ANGLE_DEG",
+          null
+        ]
+      ],
+      "B121": [
+        null,
+        [
+          "SOLVER_MEMORY_LIMIT_MB",
+          null
+        ]
+      ],
+      "D37": [
+        [
+          "DAVISで0=基準 / 1=旧LU再利用。INCONSISTENTは毎反復更新のため休止",
+          null
+        ],
+        [
+          "探索の上限",
+          null
+        ]
+      ],
+      "A86": [
+        [
+          "適応",
+          null
+        ],
+        [
+          "品質",
+          null
+        ]
+      ],
+      "A106": [
+        [
+          "追加",
+          null
+        ],
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "A49": [
+        [
+          "4. 出力・外部ファイル",
+          null
+        ],
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "D89": [
+        [
+          "0=従来幅 / 1=1.1倍試用後8成功増分の採算を確認。自動選別=1時のみ",
+          null
+        ],
+        [
+          "相対",
+          null
+        ]
+      ],
+      "B88": [
+        null,
+        [
+          "移動係数",
+          null
+        ]
+      ],
+      "F52": [
+        [
+          "OFF / STAGE / ITER",
+          null
+        ],
+        [
+          "0 / 1",
+          null
+        ]
+      ],
+      "D24": [
+        [
+          "TOTALのみ。入力γによる自重。水圧・外水圧は水条件で別途計算（自重を自動で水中重量へ変更しない）",
+          null
+        ],
+        [
+          "1=元強度・入力流れ則による施工変位解析。FLOW_POLICY=INCONSISTENT、SRM/旧RESETとは別実行。0=従来経路。",
+          null
+        ]
+      ],
+      "E108": [
+        null,
+        [
+          "NATIVE_STATE_COPY",
+          null
+        ]
+      ],
+      "E135": [
+        null,
+        [
+          "NEWTON_PROGRESS_WINDOW",
+          null
+        ]
+      ],
+      "B38": [
+        [
+          "費用に応じた接線更新",
+          null
+        ],
+        [
+          "上限探索の刻み",
+          null
+        ]
+      ],
+      "A59": [
+        null,
+        [
+          "4. 出力・外部ファイル",
+          null
+        ]
+      ],
+      "F53": [
+        [
+          "BAND_LU / BAND_LDLT_EXPERIMENTAL",
+          null
+        ],
+        [
+          "0以上1以下",
+          null
+        ]
+      ],
+      "D26": [
+        [
+          "AUTO=帯幅が減るときだけ並び替え / ON=必ずRCM / OFF=入力順",
+          null
+        ],
+        [
+          "0～1",
+          null
+        ]
+      ],
+      "D32": [
+        [
+          "CAP=ψをφ'以下に制限 / REDUCE=ψもFsで低減 / KEEP=入力のまま",
+          null
+        ],
+        [
+          "1=適用可能な通常Newton補正で限定回復を先に試す。受理条件は元の自由節点残差の減少。0=ラインサーチ失敗後のみ。",
+          null
+        ]
+      ],
+      "C60": [
+        null,
+        [
+          "FINAL",
+          "IF(出力・表示!C9=\"\",\"\",出力・表示!C9)"
+        ]
+      ],
+      "E104": [
+        [
+          "MESH_GEN_LAST_COMPARE",
+          null
+        ],
+        [
+          "NATIVE_PRECISION",
+          null
+        ]
+      ],
+      "E126": [
+        null,
+        [
+          "MESH_T6_SMOOTH_ITERATIONS",
+          null
+        ]
+      ],
+      "C129": [
+        null,
+        [
+          "1.1200000000000001",
+          "IF(メッシュ設定!C57=\"\",\"\",メッシュ設定!C57)"
+        ]
+      ],
+      "B100": [
+        [
+          "診断イベントの整形処理",
+          null
+        ],
+        [
+          "増分幅の緩やかな回復",
+          null
+        ]
+      ],
+      "A37": [
+        [
+          "高速化",
+          null
+        ],
+        [
+          "SRM",
+          null
+        ]
+      ],
+      "B130": [
+        null,
+        [
+          "MESH_QUALITY_REFINE_FRACTION",
+          null
+        ]
+      ],
+      "C93": [
+        [
+          "AUTO",
+          "IF(高速化設定!C10=\"\",\"\",高速化設定!C10)"
+        ],
+        [
+          "3",
+          "IF(メッシュ設定!C29=\"\",\"\",メッシュ設定!C29)"
+        ]
+      ],
+      "D101": [
+        null,
+        [
+          "0=既存V2a条件 / 1=回復直後1回だけfresh LU。回復ON時のみ",
+          null
+        ]
+      ],
+      "C54": [
+        [
+          "NEW",
+          "IF(詳細設定!C10=\"\",\"\",詳細設定!C10)"
+        ],
+        [
+          "1.5",
+          "IF(高速化設定!C31=\"\",\"\",高速化設定!C31)"
+        ]
+      ],
+      "E33": [
+        [
+          "SRM_MODE",
+          null
+        ],
+        [
+          "STATIC_KEEP_ACCEPTED_STEP",
+          null
+        ]
+      ],
+      "D63": [
+        [
+          "座標→図形",
+          null
+        ],
+        [
+          "DAVISは対称帯LU。INCONSISTENTは非対称帯LU＋右GMRES（この選択値より優先）",
+          null
+        ]
+      ],
+      "B110": [
+        null,
+        [
+          "GMRESのCPU拡張命令",
+          null
+        ]
+      ],
+      "A125": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "E77": [
+        [
+          "MESH_REPAIR_DAMPING",
+          null
+        ],
+        [
+          "VIEW_SCALE_MODE",
+          null
+        ]
+      ],
+      "D113": [
+        null,
+        [
+          "1=検証済み一括整形・バッファ処理 / 0=比較用経路。記録内容は同じ。",
+          null
+        ]
+      ],
+      "B82": [
+        [
+          "生成方式",
+          null
+        ],
+        [
+          "最小面積比",
+          null
+        ]
+      ],
+      "B63": [
+        [
+          "スケール",
+          null
+        ],
+        [
+          "帯域ソルバ",
+          null
+        ]
+      ],
+      "B106": [
+        [
+          "BAND_LU_BENCH_N",
+          null
+        ],
+        [
+          "水条件時の要素剛性積分",
+          null
+        ]
+      ],
+      "E110": [
+        null,
+        [
+          "NATIVE_GMRES_SIMD",
+          null
+        ]
+      ],
+      "C132": [
+        null,
+        [
+          "40",
+          "IF(メッシュ設定!C60=\"\",\"\",メッシュ設定!C60)"
+        ]
+      ],
+      "A97": [
+        [
+          "DLL・I/O",
+          null
+        ],
+        [
+          "適応",
+          null
+        ]
+      ],
+      "E40": [
+        [
+          "ACCEL_V4_ANDERSON",
+          null
+        ],
+        [
+          "SRM_TOL",
+          null
+        ]
+      ],
+      "E113": [
+        null,
+        [
+          "IO_FAST_PATH",
+          null
+        ]
+      ],
+      "C62": [
+        [
+          "1000",
+          "IF(出力・表示!C24=\"\",\"\",出力・表示!C24)"
+        ],
+        [
+          "STAGE",
+          "IF(出力・表示!C11=\"\",\"\",出力・表示!C11)"
+        ]
+      ],
+      "C105": [
+        [
+          "0",
+          "IF(詳細設定!C34=\"\",\"\",詳細設定!C34)"
+        ],
+        [
+          "0",
+          "IF(高速化設定!C33=\"\",\"\",高速化設定!C33)"
+        ]
+      ],
+      "C130": [
+        null,
+        [
+          "0.03",
+          "IF(メッシュ設定!C58=\"\",\"\",メッシュ設定!C58)"
+        ]
+      ],
+      "F91": [
+        null,
+        [
+          "1=する  0=しない",
+          null
+        ]
+      ],
+      "C43": [
+        [
+          "1",
+          "IF(高速化設定!C30=\"\",\"\",高速化設定!C30)"
+        ],
+        null
+      ],
+      "A29": [
+        [
+          "3. SRMパラメータ（実行の有無はステージシート）",
+          null
+        ],
+        [
+          "解析",
+          null
+        ]
+      ],
+      "B103": [
+        [
+          "MESH_GEN_LAST_METHOD",
+          null
+        ],
+        [
+          "DLLの使用",
+          null
+        ]
+      ],
+      "D78": [
+        [
+          "相対",
+          null
+        ],
+        [
+          "SIMPLE=簡易 / DETAIL=節点番号など詳細",
+          null
+        ]
+      ],
+      "F58": [
+        [
+          "空 / AUTO / フォルダ名",
+          null
+        ],
+        null
+      ],
+      "E63": [
+        [
+          "VIEW_SCALE",
+          null
+        ],
+        [
+          "SOLVER",
+          null
+        ]
+      ],
+      "F90": [
+        [
+          "0 / 1",
+          null
+        ],
+        null
+      ],
+      "E96": [
+        [
+          "NATIVE_GMRES_SIMD",
+          null
+        ],
+        [
+          "ADAPT_MAX_ELEMENT_RATIO",
+          null
+        ]
+      ],
+      "C34": [
+        null,
+        [
+          "0",
+          "IF(解析設定!C59=\"\",\"\",解析設定!C59)"
+        ]
+      ],
+      "C78": [
+        [
+          "1E-4",
+          "IF(詳細設定!C23=\"\",\"\",詳細設定!C23)"
+        ],
+        [
+          "DETAIL",
+          "IF(出力・表示!C21=\"\",\"\",出力・表示!C21)"
+        ]
+      ],
+      "A95": [
+        [
+          "DLL・I/O",
+          null
+        ],
+        [
+          "修正",
+          null
+        ]
+      ],
+      "E97": [
+        [
+          "NATIVE_GMRES_TUNED",
+          null
+        ],
+        [
+          "ADAPT_MARK_FRACTION",
+          null
+        ]
+      ],
+      "D52": [
+        [
+          "OFF=書かない / STAGE=ステージ境界 / ITER=反復も。*_out/run.log",
+          null
+        ],
+        [
+          "0=追加詳細OFF / 1=正確な更新理由・全増分・候補/復帰をsolver_events.csvへ",
+          null
+        ]
+      ],
+      "B125": [
+        null,
+        [
+          "MESH_Q8_MIN_JACOBIAN_AREA_RATIO",
+          null
+        ]
+      ],
+      "D107": [
+        [
+          "自動記録",
+          null
+        ],
+        [
+          "1=静水圧の確定・試行水圧が全積分点で厳密に0の要素のみ既存DLLを使用。湿潤・部分湿潤・時間連成は従来VBA。収束条件は同じ。0=従来経路。",
+          null
+        ]
+      ],
+      "B119": [
+        null,
+        [
+          "BAND_LU_BENCH",
+          null
+        ]
+      ],
+      "B29": [
+        null,
+        [
+          "非対称線形解法",
+          null
+        ]
+      ],
+      "D103": [
+        [
+          "再構築時に保持",
+          null
+        ],
+        [
+          "AUTO=利用可能なDLLを使用 / BAND=行列DLLのみ / OFF=VBA。未対応CPUでは対応経路へ復帰。",
+          null
+        ]
+      ],
+      "A120": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "D132": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "B45": [
+        [
+          "接線変化の上限",
+          null
+        ],
+        [
+          "変位予測子",
+          null
+        ]
+      ],
+      "B55": [
+        [
+          "物理破壊監視",
+          null
+        ],
+        [
+          "接線変化の上限",
+          null
+        ]
+      ],
+      "A98": [
+        [
+          "DLL・I/O",
+          null
+        ],
+        null
+      ],
+      "A129": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "B92": [
+        [
+          "DLLの使用",
+          null
+        ],
+        [
+          "不適合Q8をT6へ置換",
+          null
+        ]
+      ],
+      "D62": [
+        [
+          "作図原点Y",
+          null
+        ],
+        [
+          "OFF=書かない / STAGE=ステージ境界 / ITER=反復も。*_out/run.log",
+          null
+        ]
+      ],
+      "B62": [
+        [
+          "原点Y",
+          null
+        ],
+        [
+          "デバッグログ",
+          null
+        ]
+      ],
+      "B96": [
+        [
+          "GMRESのCPU拡張命令",
+          null
+        ],
+        [
+          "要素数倍率上限",
+          null
+        ]
+      ],
+      "E54": [
+        [
+          "BAND_LU_KERNEL",
+          null
+        ],
+        [
+          "ACCEL_PREDICT_MAX_RATIO",
+          null
+        ]
+      ],
+      "A28": [
+        null,
+        [
+          "解析",
+          null
+        ]
+      ],
+      "D136": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "C123": [
+        null,
+        [
+          "140",
+          "IF(メッシュ設定!C51=\"\",\"\",メッシュ設定!C51)"
+        ]
+      ],
+      "A99": [
+        [
+          "DLL・I/O",
+          null
+        ],
+        [
+          "高速化追加（増分幅回復）",
+          null
+        ]
+      ],
+      "A72": [
+        [
+          "品質",
+          null
+        ],
+        [
+          "表示",
+          null
+        ]
+      ],
+      "E50": [
+        [
+          "OUTPUT_STAGE_MODE",
+          null
+        ],
+        [
+          "ACCEL_V4_ANDERSON",
+          null
+        ]
+      ],
+      "D79": [
+        [
+          "1～5000",
+          null
+        ],
+        [
+          "SMOOTHED=節点平滑 / ELEMENT=要素平均 / RAW_GAUSS=Gauss点の生値",
+          null
+        ]
+      ],
+      "A61": [
+        [
+          "表示",
+          null
+        ],
+        [
+          "出力",
+          null
+        ]
+      ],
+      "F28": [
+        null,
+        [
+          "INCONSISTENT / DAVIS",
+          null
+        ]
+      ],
+      "E51": [
+        [
+          "OUTPUT_INACTIVE_ELEMENTS",
+          null
+        ],
+        [
+          "ACCEL_V5_GMRES_LU",
+          null
+        ]
+      ],
+      "D129": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "F27": [
+        [
+          "INCONSISTENT / DAVIS",
+          null
+        ],
+        [
+          "AUTO / ON / OFF",
+          null
+        ]
+      ],
+      "C58": [
+        [
+          null,
+          "IF(出力・表示!C14=\"\",\"\",出力・表示!C14)"
+        ],
+        null
+      ],
+      "C100": [
+        [
+          "1",
+          "IF(高速化設定!C17=\"\",\"\",高速化設定!C17)"
+        ],
+        [
+          "0",
+          "IF(高速化設定!C27=\"\",\"\",高速化設定!C27)"
+        ]
+      ],
+      "C106": [
+        [
+          "20",
+          "IF(詳細設定!C35=\"\",\"\",詳細設定!C35)"
+        ],
+        [
+          "0",
+          "IF(高速化設定!C34=\"\",\"\",高速化設定!C34)"
+        ]
+      ],
+      "C38": [
+        [
+          "0",
+          "IF(高速化設定!C23=\"\",\"\",高速化設定!C23)"
+        ],
+        [
+          "0.1",
+          null
+        ]
+      ],
+      "B43": [
+        [
+          "予測子係数beta",
+          null
+        ],
+        null
+      ],
+      "D66": [
+        [
+          "AUTO=最大最小 / SYMMETRIC=正負対称 / USER=手入力",
+          null
+        ],
+        [
+          "秒。長時間計算の監視用",
+          null
+        ]
+      ],
+      "F62": [
+        null,
+        [
+          "OFF / STAGE / ITER",
+          null
+        ]
+      ],
+      "E128": [
+        null,
+        [
+          "MESH_QUALITY_REFINE_PASSES",
+          null
+        ]
+      ],
+      "B135": [
+        null,
+        [
+          "NEWTON_PROGRESS_WINDOW",
+          null
+        ]
+      ],
+      "A53": [
+        [
+          "外部",
+          null
+        ],
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "E31": [
+        [
+          "SRM_TOL",
+          null
+        ],
+        [
+          "ASSOCIATED_ENERGY_RECOVERY",
+          null
+        ]
+      ],
+      "C32": [
+        [
+          "KEEP",
+          "IF(解析設定!C17=\"\",\"\",解析設定!C17)"
+        ],
+        [
+          "0",
+          "IF(解析設定!C57=\"\",\"\",解析設定!C57)"
+        ]
+      ],
+      "F33": [
+        [
+          "REAPPLY",
+          null
+        ],
+        null
+      ],
+      "E30": [
+        [
+          "SRM_FMAX",
+          null
+        ],
+        [
+          "NONSYM_ELASTIC_START_DOF",
+          null
+        ]
+      ],
+      "F66": [
+        [
+          "AUTO / SYMMETRIC / USER",
+          null
+        ],
+        null
+      ],
+      "C104": [
+        [
+          "選択：地形追従格子 / 要素 302 → 306 / 節点 975 → 1005_x000D_\n最適化前：302要素、合格263 / 警告36 / 不合格3、角度 26.565～146.006°_x000D_\n角度最適化：302要素、合格302 / 警告0 / 不合格0、角度 45.000～134.004°_x000D_\n地形追従：306要素、合格306 / 警告0 / 不合格0、角度 45.000～135.000°_x000D_\n地形追従＋角度最適化：306要素、合格306 / 警告0 / 不合格0、角度 45.921～134.012°_x000D_\n採用優先：両方合格なら地形格子 (MESH_GEN_COMPARE=2)_x000D_\n合格45～135° / 警告30～150°内 / その他は不合格。採用後は再解析が必要です。",
+          "IF(詳細設定!C33=\"\",\"\",詳細設定!C33)"
+        ],
+        [
+          "AUTO",
+          "IF(高速化設定!C10=\"\",\"\",高速化設定!C10)"
+        ]
+      ],
+      "A31": [
+        [
+          "SRM",
+          null
+        ],
+        [
+          "解析",
+          null
+        ]
+      ],
+      "C40": [
+        [
+          "1",
+          "IF(高速化設定!C25=\"\",\"\",高速化設定!C25)"
+        ],
+        [
+          "0.02",
+          "IF(解析設定!C16=\"\",\"\",解析設定!C16)"
+        ]
+      ],
+      "D29": [
+        null,
+        [
+          "BAND=帯域LU（既定） / GMRES=大規模向けCSR・ILU0右前処理。非関連流れのc・φ・ψを保持し真残差で判定",
+          null
+        ]
+      ],
+      "C61": [
+        [
+          "1000",
+          "IF(出力・表示!C23=\"\",\"\",出力・表示!C23)"
+        ],
+        [
+          "SKIP",
+          "IF(出力・表示!C10=\"\",\"\",出力・表示!C10)"
+        ]
+      ],
+      "E41": [
+        [
+          "ACCEL_V5_GMRES_LU",
+          null
+        ],
+        [
+          "SRM_PSI_POLICY",
+          null
+        ]
+      ],
+      "A135": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "E90": [
+        [
+          "ACCEL_STEP_FRESH_LU",
+          null
+        ],
+        [
+          "MESH_REPAIR_ANGLE_ITERATIONS",
+          null
+        ]
+      ],
+      "D96": [
+        [
+          "1=CPU対応命令を使用。非対応命令を無理に実行しません。",
+          null
+        ],
+        [
+          "再メッシュの増加上限",
+          null
+        ]
+      ],
+      "F43": [
+        [
+          "0以上1以下",
+          null
+        ],
+        null
+      ],
+      "C108": [
+        null,
+        [
+          "1",
+          "IF(高速化設定!C11=\"\",\"\",高速化設定!C11)"
+        ]
+      ],
+      "A124": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "B52": [
+        [
+          "デバッグログ",
+          null
+        ],
+        [
+          "高速化詳細ログ",
+          null
+        ]
+      ],
+      "B44": [
+        [
+          "予測子刻み比上限",
+          null
+        ],
+        null
+      ],
+      "C114": [
+        null,
+        [
+          "1",
+          "IF(高速化設定!C17=\"\",\"\",高速化設定!C17)"
+        ]
+      ],
+      "B90": [
+        [
+          "回復直後のfresh LU試験",
+          null
+        ],
+        [
+          "角度最適化反復",
+          null
+        ]
+      ],
+      "E61": [
+        [
+          "VIEW_MIN_X",
+          null
+        ],
+        [
+          "OUTPUT_INACTIVE_ELEMENTS",
+          null
+        ]
+      ],
+      "E52": [
+        [
+          "DEBUG_MODE",
+          null
+        ],
+        [
+          "ACCEL_TRACE",
+          null
+        ]
+      ],
+      "C127": [
+        null,
+        [
+          "0",
+          "IF(メッシュ設定!C55=\"\",\"\",メッシュ設定!C55)"
+        ]
+      ],
+      "B111": [
+        null,
+        [
+          "GMRESの転送・更新最適化",
+          null
+        ]
+      ],
+      "D55": [
+        [
+          "未使用。GRAVITYは監視なし、SRMはSHADOWを解析入口で固定",
+          null
+        ],
+        [
+          "検証用パラメータ 0超～0.1。要素ごとの相対Frobenius差",
+          null
+        ]
+      ],
+      "E73": [
+        [
+          "MESH_QUALITY_MIN_ANGLE_DEG",
+          null
+        ],
+        [
+          "VIEW_SCALE",
+          null
+        ]
+      ],
+      "B39": [
+        [
+          "費用に応じたFs探索",
+          null
+        ],
+        [
+          "収束済み静的履歴のFs1再利用",
+          null
+        ]
+      ],
+      "E72": [
+        [
+          "MESH_QUALITY_MIN_JACOBIAN_RATIO",
+          null
+        ],
+        [
+          "VIEW_MAX_Y",
+          null
+        ]
+      ],
+      "C46": [
+        [
+          "0",
+          "IF(解析設定!C19=\"\",\"\",解析設定!C19)"
+        ],
+        [
+          "0",
+          null
+        ]
+      ],
+      "D95": [
+        [
+          "1=検証済みDLL組立 / 0=比較用VBA経路。収束条件は同じ。",
+          null
+        ],
+        [
+          "デローニ要素数に対する比",
+          null
+        ]
+      ],
+      "C79": [
+        [
+          "2000",
+          "IF(詳細設定!C24=\"\",\"\",詳細設定!C24)"
+        ],
+        [
+          "SMOOTHED",
+          "IF(出力・表示!C20=\"\",\"\",出力・表示!C20)"
+        ]
+      ],
+      "D111": [
+        null,
+        [
+          "1=検証済み最適化 / 0=比較用経路。真の残差による判定を維持。",
+          null
+        ]
+      ],
+      "D60": [
+        null,
+        [
+          "FINAL=最後だけ結果シートへ / ALL=各ステージを追記",
+          null
+        ]
+      ],
+      "D76": [
+        [
+          "1～50",
+          null
+        ],
+        [
+          "P1結果ID",
+          null
+        ]
+      ],
+      "A84": [
+        [
+          "修正",
+          null
+        ],
+        [
+          "品質",
+          null
+        ]
+      ],
+      "D30": [
+        [
+          "探索の上限",
+          null
+        ],
+        [
+          "GMRES選択時、この自由度数以上では弾性補助から開始。材料則・残差判定は維持。0=通常Newton開始。必要時は通常Newtonへ再試行",
+          null
+        ]
+      ],
+      "D82": [
+        [
+          "0=品質比較 / 1=デローニ優先 / 2=地形格子を直接生成（適用不可は停止）",
+          null
+        ],
+        [
+          "代表寸法^2に対する比",
+          null
+        ]
+      ],
+      "F24": [
+        [
+          "TOTAL",
+          null
+        ],
+        null
+      ],
+      "B84": [
+        [
+          "格子要素数上限比",
+          null
+        ],
+        [
+          "最小角度",
+          null
+        ]
+      ],
+      "C84": [
+        [
+          "1.8",
+          "IF(詳細設定!C27=\"\",\"\",詳細設定!C27)"
+        ],
+        [
+          "45",
+          "IF(詳細設定!C16=\"\",\"\",詳細設定!C16)"
+        ]
+      ],
+      "E38": [
+        [
+          "ACCEL_V2B_COST",
+          null
+        ],
+        [
+          "SRM_SCAN_STEP",
+          null
+        ]
+      ],
+      "B94": [
+        [
+          "状態配列のDLL転送",
+          null
+        ],
+        [
+          "格子要素数下限比",
+          null
+        ]
+      ],
+      "B129": [
+        null,
+        [
+          "MESH_QUALITY_REFINE_MAX_RATIO",
+          null
+        ]
+      ],
+      "B89": [
+        [
+          "増分幅の緩やかな回復",
+          null
+        ],
+        [
+          "改善判定",
+          null
+        ]
+      ],
+      "A39": [
+        [
+          "高速化",
+          null
+        ],
+        [
+          "SRM",
+          null
+        ]
+      ],
+      "C120": [
+        null,
+        [
+          "20",
+          "IF(詳細設定!C35=\"\",\"\",詳細設定!C35)"
+        ]
+      ],
+      "F44": [
+        [
+          "0より大きく2以下",
+          null
+        ],
+        null
+      ],
+      "E27": [
+        [
+          "FLOW_POLICY",
+          null
+        ],
+        [
+          "RCM_POLICY",
+          null
+        ]
+      ],
+      "E28": [
+        null,
+        [
+          "FLOW_POLICY",
+          null
+        ]
+      ],
+      "E106": [
+        [
+          "BAND_LU_BENCH_N",
+          null
+        ],
+        [
+          "NATIVE_WATER_TANGENT",
+          null
+        ]
+      ],
+      "E114": [
+        null,
+        [
+          "EVENT_LOG_FAST",
+          null
+        ]
+      ],
+      "D83": [
+        [
+          "デローニ要素数に対する比",
+          null
+        ],
+        [
+          "要素形式の基準座標差を補正して代表寸法^2と比較。形状・反転の判定とは別。",
+          null
+        ]
+      ],
+      "F78": [
+        null,
+        [
+          "SIMPLE / DETAIL",
+          null
+        ]
+      ],
+      "E121": [
+        null,
+        [
+          "SOLVER_MEMORY_LIMIT_MB",
+          null
+        ]
+      ],
+      "A127": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "F39": [
+        [
+          "0 / 1",
+          null
+        ],
+        null
+      ],
+      "F93": [
+        null,
+        [
+          "0 / 1 / 2 / 3",
+          null
+        ]
+      ],
+      "E92": [
+        [
+          "NATIVE_DLL",
+          null
+        ],
+        [
+          "MESH_T6_FALLBACK",
+          null
+        ]
+      ],
+      "C75": [
+        [
+          "5",
+          "IF(詳細設定!C18=\"\",\"\",詳細設定!C18)"
+        ],
+        [
+          "1",
+          "IF(出力・表示!C17=\"\",\"\",出力・表示!C17)"
+        ]
+      ],
+      "C52": [
+        [
+          "STAGE",
+          "IF(出力・表示!C11=\"\",\"\",出力・表示!C11)"
+        ],
+        [
+          "0",
+          "IF(高速化設定!C29=\"\",\"\",高速化設定!C29)"
+        ]
+      ],
+      "C57": [
+        [
+          "STAGE",
+          "IF(出力・表示!C13=\"\",\"\",出力・表示!C13)"
+        ],
+        [
+          "1",
+          "IF(高速化設定!C20=\"\",\"\",高速化設定!C20)"
+        ]
+      ],
+      "D121": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "A70": [
+        [
+          "6. メッシュ品質（閾値）",
+          null
+        ],
+        [
+          "5. 図",
+          null
+        ]
+      ],
+      "F50": [
+        [
+          "FINAL / ALL",
+          null
+        ],
+        [
+          "0 / 1",
+          null
+        ]
+      ],
+      "D91": [
+        null,
+        [
+          "1=地形追従と角度最適化を比較 / 0=しない",
+          null
+        ]
+      ],
+      "A96": [
+        [
+          "DLL・I/O",
+          null
+        ],
+        [
+          "適応",
+          null
+        ]
+      ],
+      "E26": [
+        [
+          "RCM_POLICY",
+          null
+        ],
+        [
+          "Q8_HOURGLASS_FACTOR",
+          null
+        ]
+      ],
+      "A66": [
+        [
+          "表示",
+          null
+        ],
+        [
+          "外部",
+          null
+        ]
+      ],
+      "D43": [
+        [
+          "検証用パラメータ 0～1。収束条件は変更しない",
+          null
+        ],
+        null
+      ],
+      "E111": [
+        null,
+        [
+          "NATIVE_GMRES_TUNED",
+          null
+        ]
+      ],
+      "F36": [
+        [
+          "0 / 1",
+          null
+        ],
+        null
+      ],
+      "F46": [
+        [
+          "0=通常探索 / 正数=固定Fs",
+          null
+        ],
+        [
+          "0 / 1",
+          null
+        ]
+      ],
+      "D25": [
+        [
+          "0～1",
+          null
+        ],
+        [
+          "TOTALのみ。入力γによる自重。水圧・外水圧は水条件で別途計算（自重を自動で水中重量へ変更しない）",
+          null
+        ]
+      ],
+      "C89": [
+        [
+          "0",
+          "IF(高速化設定!C27=\"\",\"\",高速化設定!C27)"
+        ],
+        [
+          "1E-4",
+          "IF(詳細設定!C23=\"\",\"\",詳細設定!C23)"
+        ]
+      ],
+      "D105": [
+        [
+          "再構築時に保持",
+          null
+        ],
+        [
+          "1=別添DLLで対称正定値行列を疎LDLT分解。真の線形残差を確認し、不適合・DLL不在は帯行列へ復帰。0=従来経路。",
+          null
+        ]
+      ],
+      "E66": [
+        [
+          "VIEW_SCALE_MODE",
+          null
+        ],
+        [
+          "DEBUG_FLUSH",
+          null
+        ]
+      ],
+      "F92": [
+        null,
+        [
+          "0 / 1",
+          null
+        ]
+      ],
+      "C98": [
+        [
+          "1",
+          "IF(高速化設定!C15=\"\",\"\",高速化設定!C15)"
+        ],
+        null
+      ],
+      "B34": [
+        null,
+        [
+          "静的初期分割数",
+          null
+        ]
+      ],
+      "B128": [
+        null,
+        [
+          "MESH_QUALITY_REFINE_PASSES",
+          null
+        ]
+      ],
+      "E74": [
+        [
+          "MESH_QUALITY_MAX_ANGLE_DEG",
+          null
+        ],
+        [
+          "VIEW_DEFORMATION_REFERENCE",
+          null
+        ]
+      ],
+      "C125": [
+        null,
+        [
+          "0.1",
+          "IF(メッシュ設定!C53=\"\",\"\",メッシュ設定!C53)"
+        ]
+      ],
+      "A103": [
+        [
+          "追加",
+          null
+        ],
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "A36": [
+        [
+          "高速化",
+          null
+        ],
+        [
+          "3. SRMパラメータ（実行の有無はステージシート）",
+          null
+        ]
+      ],
+      "A79": [
+        [
+          "修正",
+          null
+        ],
+        [
+          "表示",
+          null
+        ]
+      ],
+      "E71": [
+        [
+          "MESH_QUALITY_MIN_AREA_RATIO",
+          null
+        ],
+        [
+          "VIEW_MIN_X",
+          null
+        ]
+      ],
+      "D39": [
+        [
+          "0=二分 / 1=保護付き探索。最終実幅は基準二分以下",
+          null
+        ],
+        [
+          "1=GRAVITYとLOAD/APPLYだけの履歴がFs1で全て収束済みなら、その状態を探索の初期収束点に使用。未完了・施工変更・時間連成は再計算。0=従来動作。",
+          null
+        ]
+      ],
+      "A121": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "A82": [
+        [
+          "修正",
+          null
+        ],
+        [
+          "品質",
+          null
+        ]
+      ],
+      "E133": [
+        null,
+        [
+          "MESH_T6_PATCH_REBUILD",
+          null
+        ]
+      ],
+      "E103": [
+        [
+          "MESH_GEN_LAST_METHOD",
+          null
+        ],
+        [
+          "NATIVE_DLL",
+          null
+        ]
+      ],
+      "A68": [
+        [
+          "表示",
+          null
+        ],
+        [
+          "外部",
+          null
+        ]
+      ],
+      "C53": [
+        [
+          "BAND_LU",
+          "IF(詳細設定!C9=\"\",\"\",詳細設定!C9)"
+        ],
+        [
+          "1",
+          "IF(高速化設定!C30=\"\",\"\",高速化設定!C30)"
+        ]
+      ],
+      "F55": [
+        null,
+        [
+          "0より大きく0.1以下",
+          null
+        ]
+      ],
+      "D84": [
+        [
+          "デローニ要素数に対する比",
+          null
+        ],
+        [
+          "deg",
+          null
+        ]
+      ],
+      "E32": [
+        [
+          "SRM_PSI_POLICY",
+          null
+        ],
+        [
+          "ASSOCIATED_ENERGY_FIRST",
+          null
+        ]
+      ],
+      "E45": [
+        [
+          "ACCEL_TANGENT_CHANGE",
+          null
+        ],
+        [
+          "ACCEL_V1_PREDICTOR",
+          null
+        ]
+      ],
+      "E60": [
+        null,
+        [
+          "OUTPUT_STAGE_MODE",
+          null
+        ]
+      ],
+      "D61": [
+        [
+          "作図原点X",
+          null
+        ],
+        [
+          "SKIP=Death中は出さない / INCLUDE=行は残しステージ番号だけ書く",
+          null
+        ]
+      ],
+      "B93": [
+        [
+          "DLLの演算精度（倍精度）",
+          null
+        ],
+        [
+          "生成方式",
+          null
+        ]
+      ],
+      "C29": [
+        null,
+        [
+          "BAND",
+          "IF(解析設定!C54=\"\",\"\",解析設定!C54)"
+        ]
+      ],
+      "A131": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "D120": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "A81": [
+        [
+          "修正",
+          null
+        ],
+        [
+          "6. メッシュ品質（閾値）",
+          null
+        ]
+      ],
+      "D126": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "C24": [
+        [
+          "TOTAL",
+          "IF(解析設定!C9=\"\",\"\",解析設定!C9)"
+        ],
+        [
+          "0",
+          "IF(解析設定!C53=\"\",\"\",解析設定!C53)"
+        ]
+      ],
+      "B99": [
+        [
+          "ログの整形・バッファ処理",
+          null
+        ],
+        null
+      ],
+      "E46": [
+        [
+          "SRM_FIXED_FS",
+          null
+        ],
+        [
+          "ACCEL_PREDICT_LONG_HISTORY",
+          null
+        ]
+      ],
+      "A128": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "A122": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "C45": [
+        [
+          "0.05",
+          "IF(高速化設定!C32=\"\",\"\",高速化設定!C32)"
+        ],
+        [
+          "1",
+          "IF(高速化設定!C21=\"\",\"\",高速化設定!C21)"
+        ]
+      ],
+      "E25": [
+        [
+          "Q8_HOURGLASS_FACTOR",
+          null
+        ],
+        [
+          "WEIGHT_MODE",
+          null
+        ]
+      ],
+      "A85": [
+        [
+          "適応",
+          null
+        ],
+        [
+          "品質",
+          null
+        ]
+      ],
+      "D110": [
+        null,
+        [
+          "1=CPU対応命令を使用。非対応命令を無理に実行しません。",
+          null
+        ]
+      ],
+      "B83": [
+        [
+          "格子要素数下限比",
+          null
+        ],
+        [
+          "最小Jacobian比",
+          null
+        ]
+      ],
+      "B26": [
+        [
+          "RCM",
+          null
+        ],
+        [
+          "アワーグラス係数",
+          null
+        ]
+      ],
+      "C51": [
+        [
+          "SKIP",
+          "IF(出力・表示!C10=\"\",\"\",出力・表示!C10)"
+        ],
+        [
+          "0",
+          "IF(高速化設定!C26=\"\",\"\",高速化設定!C26)"
+        ]
+      ],
+      "B79": [
+        [
+          "角度最適化反復",
+          null
+        ],
+        [
+          "色の元",
+          null
+        ]
+      ],
+      "E120": [
+        null,
+        [
+          "BAND_LU_BENCH_N",
+          null
+        ]
+      ],
+      "E130": [
+        null,
+        [
+          "MESH_QUALITY_REFINE_FRACTION",
+          null
+        ]
+      ],
+      "E58": [
+        [
+          "EXPORT_LOAD",
+          null
+        ],
+        null
+      ],
+      "C44": [
+        [
+          "1.5",
+          "IF(高速化設定!C31=\"\",\"\",高速化設定!C31)"
+        ],
+        null
+      ],
+      "C64": [
+        [
+          "1",
+          "IF(出力・表示!C17=\"\",\"\",出力・表示!C17)"
+        ],
+        [
+          "NEW",
+          "IF(詳細設定!C10=\"\",\"\",詳細設定!C10)"
+        ]
+      ],
+      "E68": [
+        [
+          "VIEW_RESULT_SOURCE",
+          null
+        ],
+        [
+          "EXPORT_LOAD",
+          null
+        ]
+      ],
+      "C124": [
+        null,
+        [
+          "5",
+          "IF(メッシュ設定!C52=\"\",\"\",メッシュ設定!C52)"
+        ]
+      ],
+      "B47": [
+        [
+          "進捗・費用による自動選別",
+          null
+        ],
+        [
+          "増分間接線再利用",
+          null
+        ]
+      ],
+      "A88": [
+        [
+          "高速化追加（増分幅回復）",
+          null
+        ],
+        [
+          "修正",
+          null
+        ]
+      ],
+      "F32": [
+        [
+          "CAP / REDUCE / KEEP",
+          null
+        ],
+        null
+      ],
+      "D58": [
+        [
+          "空=最初から / AUTO=最後のSUCCESS / stg01_GRAVITY などフォルダ名",
+          null
+        ],
+        null
+      ],
+      "A65": [
+        [
+          "表示",
+          null
+        ],
+        [
+          "外部",
+          null
+        ]
+      ],
+      "E79": [
+        [
+          "MESH_REPAIR_ANGLE_ITERATIONS",
+          null
+        ],
+        [
+          "VIEW_RESULT_SOURCE",
+          null
+        ]
+      ],
+      "B25": [
+        [
+          "アワーグラス係数",
+          null
+        ],
+        [
+          "自重",
+          null
+        ]
+      ],
+      "C128": [
+        null,
+        [
+          "1",
+          "IF(メッシュ設定!C56=\"\",\"\",メッシュ設定!C56)"
+        ]
+      ],
+      "B36": [
+        [
+          "変位予測子",
+          null
+        ],
+        null
+      ],
+      "F63": [
+        null,
+        [
+          "BAND_LU / BAND_LDLT_EXPERIMENTAL",
+          null
+        ]
+      ],
+      "E88": [
+        null,
+        [
+          "MESH_REPAIR_DAMPING",
+          null
+        ]
+      ],
+      "C113": [
+        null,
+        [
+          "1",
+          "IF(高速化設定!C16=\"\",\"\",高速化設定!C16)"
+        ]
+      ],
+      "D31": [
+        [
+          "通常0.025 / 検証0.0125。PASSとFAILの幅がこれ以下で終了",
+          null
+        ],
+        [
+          "1=関連流れ・単一材料更新の静的解析で、ポテンシャル降下を確認する限定試行。元の自由節点残差を減らす補正だけ受理。0=従来の回復経路。",
+          null
+        ]
+      ],
+      "D104": [
+        [
+          "再構築時に保持",
+          null
+        ],
+        [
+          "全方式Double。AUTO=CPU対応命令を選択 / STRICT=従来VBA互換 / SSE2・AVX2=方式指定。微小な丸め差あり。",
+          null
+        ]
+      ],
+      "B41": [
+        [
+          "旧LU前処理GMRES",
+          null
+        ],
+        [
+          "ψの扱い",
+          null
+        ]
+      ],
+      "C74": [
+        [
+          "135",
+          "IF(詳細設定!C17=\"\",\"\",詳細設定!C17)"
+        ],
+        [
+          "0",
+          "IF(出力・表示!C25=\"\",\"\",出力・表示!C25)"
+        ]
+      ],
+      "E127": [
+        null,
+        [
+          "MESH_QUALITY_REFINE",
+          null
+        ]
+      ],
+      "C31": [
+        [
+          "0.02",
+          "IF(解析設定!C16=\"\",\"\",解析設定!C16)"
+        ],
+        [
+          "0",
+          "IF(解析設定!C56=\"\",\"\",解析設定!C56)"
+        ]
+      ],
+      "E131": [
+        null,
+        [
+          "MESH_T6_PATCH_ENABLE",
+          null
+        ]
+      ],
+      "C63": [
+        [
+          "35",
+          "IF(出力・表示!C22=\"\",\"\",出力・表示!C22)"
+        ],
+        [
+          "BAND_LU",
+          "IF(詳細設定!C9=\"\",\"\",詳細設定!C9)"
+        ]
+      ],
+      "C42": [
+        [
+          "0",
+          "IF(高速化設定!C29=\"\",\"\",高速化設定!C29)"
+        ],
+        [
+          "REAPPLY",
+          "IF(解析設定!C18=\"\",\"\",解析設定!C18)"
+        ]
+      ],
+      "A34": [
+        null,
+        [
+          "解析",
+          null
+        ]
+      ],
+      "B66": [
+        [
+          "色スケール",
+          null
+        ],
+        [
+          "ログ書き出し間隔",
+          null
+        ]
+      ],
+      "C121": [
+        null,
+        [
+          "1024",
+          null
+        ]
+      ],
+      "E98": [
+        [
+          "NATIVE_GMRES_PREPARED",
+          null
+        ],
+        null
+      ],
+      "F68": [
+        [
+          "SMOOTHED / ELEMENT / RAW_GAUSS",
+          null
+        ],
+        [
+          "空 / AUTO / フォルダ名",
+          null
+        ]
+      ],
+      "C26": [
+        [
+          "AUTO",
+          "IF(解析設定!C12=\"\",\"\",解析設定!C12)"
+        ],
+        [
+          "0.05",
+          "IF(解析設定!C11=\"\",\"\",解析設定!C11)"
+        ]
+      ],
+      "C91": [
+        null,
+        [
+          "1",
+          "IF(詳細設定!C25=\"\",\"\",詳細設定!C25)"
+        ]
+      ],
+      "C66": [
+        [
+          "SYMMETRIC",
+          "IF(出力・表示!C19=\"\",\"\",出力・表示!C19)"
+        ],
+        [
+          "5",
+          "IF(出力・表示!C12=\"\",\"\",出力・表示!C12)"
+        ]
+      ],
+      "C95": [
+        [
+          "1",
+          "IF(高速化設定!C12=\"\",\"\",高速化設定!C12)"
+        ],
+        [
+          "1.8",
+          "IF(詳細設定!C27=\"\",\"\",詳細設定!C27)"
+        ]
+      ],
+      "C122": [
+        null,
+        [
+          "20",
+          "IF(メッシュ設定!C50=\"\",\"\",メッシュ設定!C50)"
+        ]
+      ],
+      "B114": [
+        null,
+        [
+          "診断イベントの整形処理",
+          null
+        ]
+      ],
+      "B97": [
+        [
+          "GMRESの転送・更新最適化",
+          null
+        ],
+        [
+          "細分化割合",
+          null
+        ]
+      ],
+      "B80": [
+        [
+          "地形追従比較",
+          null
+        ],
+        null
+      ],
+      "A74": [
+        [
+          "品質",
+          null
+        ],
+        [
+          "表示",
+          null
+        ]
+      ],
+      "B86": [
+        [
+          "細分化割合",
+          null
+        ],
+        [
+          "最大アスペクト",
+          null
+        ]
+      ],
+      "C86": [
+        [
+          "0.15",
+          "IF(詳細設定!C29=\"\",\"\",詳細設定!C29)"
+        ],
+        [
+          "5",
+          "IF(詳細設定!C18=\"\",\"\",詳細設定!C18)"
+        ]
+      ],
+      "D124": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "D106": [
+        [
+          "再構築時に保持",
+          null
+        ],
+        [
+          "1=VBAで計算済みの材料接線を既存DLLで積分。水圧・構成則・自重の計算は従来経路。0=VBA積分。",
+          null
+        ]
+      ],
+      "D75": [
+        [
+          "長辺/短辺",
+          null
+        ],
+        [
+          "変形図",
+          null
+        ]
+      ],
+      "B126": [
+        null,
+        [
+          "MESH_T6_SMOOTH_ITERATIONS",
+          null
+        ]
+      ],
+      "A30": [
+        [
+          "SRM",
+          null
+        ],
+        [
+          "解析",
+          null
+        ]
+      ],
+      "C112": [
+        null,
+        [
+          "1",
+          "IF(高速化設定!C15=\"\",\"\",高速化設定!C15)"
+        ]
+      ],
+      "C77": [
+        [
+          "0.5",
+          "IF(詳細設定!C22=\"\",\"\",詳細設定!C22)"
+        ],
+        [
+          "SYMMETRIC",
+          "IF(出力・表示!C19=\"\",\"\",出力・表示!C19)"
+        ]
+      ],
+      "C81": [
+        [
+          "0",
+          "IF(メッシュ設定!C30=\"\",\"\",メッシュ設定!C30)"
+        ],
+        null
+      ],
+      "D135": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "A102": [
+        [
+          "7. 追加設定（保持）",
+          null
+        ],
+        [
+          "DLL・I/O（推奨値。倍精度と収束条件を維持）",
+          null
+        ]
+      ],
+      "F45": [
+        [
+          "0より大きく0.1以下",
+          null
+        ],
+        [
+          "0 / 1",
+          null
+        ]
+      ],
+      "E125": [
+        null,
+        [
+          "MESH_Q8_MIN_JACOBIAN_AREA_RATIO",
+          null
+        ]
+      ],
+      "D41": [
+        [
+          "DAVISの旧LU前処理GMRES。INCONSISTENTは非対称LU＋右GMRESを自動選択",
+          null
+        ],
+        [
+          "CAP=ψをφ'以下に制限 / REDUCE=ψもFsで低減 / KEEP=入力のまま",
+          null
+        ]
+      ],
+      "E124": [
+        null,
+        [
+          "MESH_T6_MAX_ASPECT_RATIO",
+          null
+        ]
+      ],
+      "E91": [
+        null,
+        [
+          "MESH_REPAIR_TERRAIN_COMPARE",
+          null
+        ]
+      ],
+      "C27": [
+        [
+          "DAVIS",
+          "IF(解析設定!C10=\"\",\"\",解析設定!C10)"
+        ],
+        [
+          "AUTO",
+          "IF(解析設定!C12=\"\",\"\",解析設定!C12)"
+        ]
+      ],
+      "E29": [
+        null,
+        [
+          "NONSYM_SOLVER",
+          null
+        ]
+      ],
+      "D74": [
+        [
+          "deg",
+          null
+        ],
+        [
+          "1=REFERENCE_Uからの差分変位で描画。全変位・力・応力は変更しない。0=全変位。",
+          null
+        ]
+      ],
+      "B76": [
+        [
+          "最大反復",
+          null
+        ],
+        [
+          "色付け",
+          null
+        ]
+      ],
+      "A32": [
+        [
+          "SRM",
+          null
+        ],
+        [
+          "解析",
+          null
+        ]
+      ],
+      "B68": [
+        [
+          "色の元",
+          null
+        ],
+        [
+          "再開フォルダ",
+          null
+        ]
+      ],
+      "D80": [
+        [
+          "1=地形追従と角度最適化を比較 / 0=しない",
+          null
+        ],
+        null
+      ],
+      "B113": [
+        null,
+        [
+          "ログの整形・バッファ処理",
+          null
+        ]
+      ],
+      "B48": [
+        null,
+        [
+          "費用に応じた接線更新",
+          null
+        ]
+      ],
+      "A51": [
+        [
+          "出力",
+          null
+        ],
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "D48": [
+        null,
+        [
+          "DAVISで費用に応じた限定再利用。INCONSISTENTは毎反復更新のため休止",
+          null
+        ]
+      ],
+      "D90": [
+        [
+          "0=既存V2a条件 / 1=回復直後1回だけfresh LU。回復ON時のみ",
+          null
+        ],
+        [
+          "1～5000",
+          null
+        ]
+      ],
+      "B104": [
+        [
+          "MESH_GEN_LAST_COMPARE",
+          null
+        ],
+        [
+          "DLLの演算精度（倍精度）",
+          null
+        ]
+      ],
+      "D72": [
+        [
+          "代表寸法^2に対する比",
+          null
+        ],
+        [
+          "作図原点Y",
+          null
+        ]
+      ],
+      "D123": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "A76": [
+        [
+          "修正",
+          null
+        ],
+        [
+          "表示",
+          null
+        ]
+      ],
+      "E122": [
+        null,
+        [
+          "MESH_T6_MIN_ANGLE_DEG",
+          null
+        ]
+      ],
+      "F100": [
+        null,
+        [
+          "0 / 1",
+          null
+        ]
+      ],
+      "B117": [
+        null,
+        [
+          "MESH_GEN_LAST_METHOD",
+          null
+        ]
+      ],
+      "C134": [
+        null,
+        [
+          "0",
+          "IF(解析設定!C50=\"\",\"\",解析設定!C50)"
+        ]
+      ],
+      "C49": [
+        null,
+        [
+          "0",
+          "IF(高速化設定!C24=\"\",\"\",高速化設定!C24)"
+        ]
+      ],
+      "D114": [
+        null,
+        [
+          "1=検証済み高速経路 / 0=比較用経路。記録内容は同じ。",
+          null
+        ]
+      ],
+      "B28": [
+        null,
+        [
+          "非関連の扱い",
+          null
+        ]
+      ],
+      "A42": [
+        [
+          "高速化",
+          null
+        ],
+        [
+          "SRM",
+          null
+        ]
+      ],
+      "C131": [
+        null,
+        [
+          "1",
+          "IF(メッシュ設定!C59=\"\",\"\",メッシュ設定!C59)"
+        ]
+      ],
+      "C87": [
+        null,
+        [
+          "5",
+          "IF(詳細設定!C21=\"\",\"\",詳細設定!C21)"
+        ]
+      ],
+      "B61": [
+        [
+          "原点X",
+          null
+        ],
+        [
+          "無効要素",
+          null
+        ]
+      ],
+      "E101": [
+        null,
+        [
+          "ACCEL_STEP_FRESH_LU",
+          null
+        ]
+      ],
+      "C28": [
+        null,
+        [
+          "DAVIS",
+          "IF(解析設定!C10=\"\",\"\",解析設定!C10)"
+        ]
+      ],
+      "D119": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "D122": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "F42": [
+        [
+          "0 / 1",
+          null
+        ],
+        [
+          "REAPPLY",
+          null
+        ]
+      ],
+      "D77": [
+        [
+          "0～1",
+          null
+        ],
+        [
+          "AUTO=最大最小 / SYMMETRIC=正負対称 / USER=手入力",
+          null
+        ]
+      ],
+      "A90": [
+        [
+          "高速化",
+          null
+        ],
+        [
+          "修正",
+          null
+        ]
+      ],
+      "D68": [
+        [
+          "SMOOTHED=節点平滑 / ELEMENT=要素平均 / RAW_GAUSS=Gauss点の生値",
+          null
+        ],
+        [
+          "空=最初から / AUTO=最後のSUCCESS / stg01_GRAVITY などフォルダ名",
+          null
+        ]
+      ],
+      "E95": [
+        [
+          "NATIVE_ASSEMBLY",
+          null
+        ],
+        [
+          "MESH_TERRAIN_COUNT_MAX",
+          null
+        ]
+      ],
+      "B136": [
+        null,
+        [
+          "GW_PROFILE_OUTSIDE",
+          null
+        ]
+      ],
+      "C99": [
+        [
+          "1",
+          "IF(高速化設定!C16=\"\",\"\",高速化設定!C16)"
+        ],
+        null
+      ],
+      "E109": [
+        null,
+        [
+          "NATIVE_ASSEMBLY",
+          null
+        ]
+      ],
+      "F41": [
+        [
+          "0 / 1",
+          null
+        ],
+        [
+          "CAP / REDUCE / KEEP",
+          null
+        ]
+      ],
+      "D117": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "D33": [
+        [
+          "REAPPLYのみ。各Fs試行で先行ステージを再実行",
+          null
+        ],
+        [
+          "1=通常Newtonが収束した増分を反復回数だけでは縮小しない。失敗時の縮小・残差判定は維持。0=従来の適応刻み。",
+          null
+        ]
+      ],
+      "B50": [
+        [
+          "結果の残し方",
+          null
+        ],
+        [
+          "Anderson深さ1",
+          null
+        ]
+      ],
+      "D98": [
+        [
+          "1=準備済み作業領域を再利用 / 0=比較用経路。",
+          null
+        ],
+        null
+      ],
+      "E107": [
+        [
+          "SOLVER_MEMORY_LIMIT_MB",
+          null
+        ],
+        [
+          "NATIVE_DRY_WATER",
+          null
+        ]
+      ],
+      "B32": [
+        [
+          "ψの扱い",
+          null
+        ],
+        [
+          "関連流れの先行回復試行",
+          null
+        ]
+      ],
+      "F49": [
+        null,
+        [
+          "0 / 1",
+          null
+        ]
+      ],
+      "D133": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "B37": [
+        [
+          "増分間接線再利用",
+          null
+        ],
+        [
+          "上限Fs",
+          null
+        ]
+      ],
+      "F64": [
+        null,
+        [
+          "NEW / OLD",
+          null
+        ]
+      ],
+      "E55": [
+        [
+          "PHYSICAL_FAILURE_MODE",
+          null
+        ],
+        [
+          "ACCEL_TANGENT_CHANGE",
+          null
+        ]
+      ],
+      "E85": [
+        [
+          "ADAPT_MAX_ELEMENT_RATIO",
+          null
+        ],
+        [
+          "MESH_QUALITY_MAX_ANGLE_DEG",
+          null
+        ]
+      ],
+      "D36": [
+        [
+          "0=基準 / 1=同一ステージの確定変位増分から予測",
+          null
+        ],
+        null
+      ],
+      "C47": [
+        [
+          "1",
+          "IF(高速化設定!C20=\"\",\"\",高速化設定!C20)"
+        ],
+        [
+          "1",
+          "IF(高速化設定!C22=\"\",\"\",高速化設定!C22)"
+        ]
+      ],
+      "A77": [
+        [
+          "修正",
+          null
+        ],
+        [
+          "表示",
+          null
+        ]
+      ],
+      "D88": [
+        null,
+        [
+          "0～1",
+          null
+        ]
+      ],
+      "D49": [
+        null,
+        [
+          "0=二分 / 1=保護付き探索。最終実幅は基準二分以下",
+          null
+        ]
+      ],
+      "C82": [
+        [
+          "3",
+          "IF(メッシュ設定!C29=\"\",\"\",メッシュ設定!C29)"
+        ],
+        [
+          "9.9999999999999995E-7",
+          "IF(詳細設定!C14=\"\",\"\",詳細設定!C14)"
+        ]
+      ],
+      "B42": [
+        [
+          "高速化詳細ログ",
+          null
+        ],
+        [
+          "モード",
+          null
+        ]
+      ],
+      "E48": [
+        null,
+        [
+          "ACCEL_V2B_COST",
+          null
+        ]
+      ],
+      "A133": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "A40": [
+        [
+          "高速化",
+          null
+        ],
+        [
+          "SRM",
+          null
+        ]
+      ],
+      "A107": [
+        [
+          "追加",
+          null
+        ],
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "C56": [
+        [
+          "5",
+          "IF(出力・表示!C12=\"\",\"\",出力・表示!C12)"
+        ],
+        [
+          "0",
+          "IF(解析設定!C19=\"\",\"\",解析設定!C19)"
+        ]
+      ],
+      "B127": [
+        null,
+        [
+          "MESH_QUALITY_REFINE",
+          null
+        ]
+      ],
+      "E100": [
+        [
+          "EVENT_LOG_FAST",
+          null
+        ],
+        [
+          "ACCEL_STEP_RECOVERY",
+          null
+        ]
+      ],
+      "F38": [
+        [
+          "0 / 1",
+          null
+        ],
+        null
+      ],
+      "A62": [
+        [
+          "表示",
+          null
+        ],
+        [
+          "外部",
+          null
+        ]
+      ],
+      "C25": [
+        [
+          "0.05",
+          "IF(解析設定!C11=\"\",\"\",解析設定!C11)"
+        ],
+        [
+          "TOTAL",
+          "IF(解析設定!C9=\"\",\"\",解析設定!C9)"
+        ]
+      ],
+      "D67": [
+        [
+          "SIMPLE=簡易 / DETAIL=節点番号など詳細",
+          null
+        ],
+        [
+          "OFF=保存しない / STAGE=成功ステージ / ON_FAIL=失敗時も。*_out へ",
+          null
+        ]
+      ],
+      "A73": [
+        [
+          "品質",
+          null
+        ],
+        [
+          "表示",
+          null
+        ]
+      ],
+      "A41": [
+        [
+          "高速化",
+          null
+        ],
+        [
+          "SRM",
+          null
+        ]
+      ],
+      "D45": [
+        [
+          "検証用パラメータ 0超～0.1。要素ごとの相対Frobenius差",
+          null
+        ],
+        [
+          "0=基準 / 1=同一ステージの確定変位増分から予測",
+          null
+        ]
+      ],
+      "F80": [
+        [
+          "1=する  0=しない",
+          null
+        ],
+        null
+      ],
+      "A83": [
+        [
+          "修正",
+          null
+        ],
+        [
+          "品質",
+          null
+        ]
+      ],
+      "E99": [
+        [
+          "IO_FAST_PATH",
+          null
+        ],
+        null
+      ],
+      "E84": [
+        [
+          "MESH_TERRAIN_COUNT_MAX",
+          null
+        ],
+        [
+          "MESH_QUALITY_MIN_ANGLE_DEG",
+          null
+        ]
+      ],
+      "B105": [
+        [
+          "BAND_LU_BENCH",
+          null
+        ],
+        [
+          "対称疎行列直接法",
+          null
+        ]
+      ],
+      "B56": [
+        [
+          "ログ書き出し間隔",
+          null
+        ],
+        [
+          "固定Fs試験",
+          null
+        ]
+      ],
+      "B33": [
+        [
+          "モード",
+          null
+        ],
+        [
+          "収束済み増分幅の維持",
+          null
+        ]
+      ],
+      "C55": [
+        [
+          "SHADOW",
+          "IF(詳細設定!C11=\"\",\"\",詳細設定!C11)"
+        ],
+        [
+          "0.05",
+          "IF(高速化設定!C32=\"\",\"\",高速化設定!C32)"
+        ]
+      ],
+      "F67": [
+        [
+          "SIMPLE / DETAIL",
+          null
+        ],
+        [
+          "OFF / STAGE / ON_FAIL",
+          null
+        ]
+      ],
+      "C88": [
+        null,
+        [
+          "0.5",
+          "IF(詳細設定!C22=\"\",\"\",詳細設定!C22)"
+        ]
+      ],
+      "A108": [
+        null,
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "D44": [
+        [
+          "検証用パラメータ 0超～2。上限超は予測しない",
+          null
+        ],
+        null
+      ],
+      "F51": [
+        [
+          "SKIP / INCLUDE",
+          null
+        ],
+        [
+          "0 / 1",
+          null
+        ]
+      ],
+      "B46": [
+        [
+          "固定Fs試験",
+          null
+        ],
+        [
+          "長い反復後の変位予測",
+          null
+        ]
+      ],
+      "F79": [
+        null,
+        [
+          "SMOOTHED / ELEMENT / RAW_GAUSS",
+          null
+        ]
+      ],
+      "B131": [
+        null,
+        [
+          "MESH_T6_PATCH_ENABLE",
+          null
+        ]
+      ],
+      "B78": [
+        [
+          "改善判定",
+          null
+        ],
+        [
+          "表示モード",
+          null
+        ]
+      ],
+      "E53": [
+        [
+          "SOLVER",
+          null
+        ],
+        [
+          "ACCEL_PREDICT_BETA",
+          null
+        ]
+      ],
+      "E75": [
+        [
+          "MESH_QUALITY_MAX_ASPECT_RATIO",
+          null
+        ],
+        [
+          "VIEW_DISP_SCALE",
+          null
+        ]
+      ],
+      "C85": [
+        [
+          "2",
+          "IF(詳細設定!C28=\"\",\"\",詳細設定!C28)"
+        ],
+        [
+          "135",
+          "IF(詳細設定!C17=\"\",\"\",詳細設定!C17)"
+        ]
+      ],
+      "C71": [
+        [
+          "9.9999999999999995E-7",
+          "IF(詳細設定!C14=\"\",\"\",詳細設定!C14)"
+        ],
+        [
+          "1000",
+          "IF(出力・表示!C23=\"\",\"\",出力・表示!C23)"
+        ]
+      ],
+      "B58": [
+        [
+          "再開フォルダ",
+          null
+        ],
+        null
+      ],
+      "A111": [
+        null,
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "B108": [
+        null,
+        [
+          "状態配列のDLL転送",
+          null
+        ]
+      ],
+      "B60": [
+        null,
+        [
+          "結果の残し方",
+          null
+        ]
+      ],
+      "B112": [
+        null,
+        [
+          "GMRESの作業領域再利用",
+          null
+        ]
+      ],
+      "E136": [
+        null,
+        [
+          "GW_PROFILE_OUTSIDE",
+          null
+        ]
+      ],
+      "E81": [
+        [
+          "MESH_T6_FALLBACK",
+          null
+        ],
+        null
+      ],
+      "E112": [
+        null,
+        [
+          "NATIVE_GMRES_PREPARED",
+          null
+        ]
+      ],
+      "E62": [
+        [
+          "VIEW_MAX_Y",
+          null
+        ],
+        [
+          "DEBUG_MODE",
+          null
+        ]
+      ],
+      "C72": [
+        [
+          "9.9999999999999995E-7",
+          "IF(詳細設定!C15=\"\",\"\",詳細設定!C15)"
+        ],
+        [
+          "1000",
+          "IF(出力・表示!C24=\"\",\"\",出力・表示!C24)"
+        ]
+      ],
+      "B75": [
+        [
+          "最大アスペクト",
+          null
+        ],
+        [
+          "変位倍率",
+          null
+        ]
+      ],
+      "D109": [
+        null,
+        [
+          "1=検証済みDLL組立 / 0=比較用VBA経路。収束条件は同じ。",
+          null
+        ]
+      ],
+      "C36": [
+        [
+          "1",
+          "IF(高速化設定!C21=\"\",\"\",高速化設定!C21)"
+        ],
+        null
+      ],
+      "D56": [
+        [
+          "秒。長時間計算の監視用",
+          null
+        ],
+        [
+          "0=全探索 / 正=そのFsだけ独立再載荷。F<1も可",
+          null
+        ]
+      ],
+      "B133": [
+        null,
+        [
+          "MESH_T6_PATCH_REBUILD",
+          null
+        ]
+      ],
+      "A71": [
+        [
+          "品質",
+          null
+        ],
+        [
+          "表示",
+          null
+        ]
+      ],
+      "C111": [
+        null,
+        [
+          "1",
+          "IF(高速化設定!C14=\"\",\"\",高速化設定!C14)"
+        ]
+      ],
+      "A38": [
+        [
+          "高速化",
+          null
+        ],
+        [
+          "SRM",
+          null
+        ]
+      ],
+      "D47": [
+        [
+          "0=固定フラグ / 1=ONのV1/V2a/V2b/V4/V5を候補に費用・進捗で休止/再試用",
+          null
+        ],
+        [
+          "DAVISで0=基準 / 1=旧LU再利用。INCONSISTENTは毎反復更新のため休止",
+          null
+        ]
+      ],
+      "A64": [
+        [
+          "表示",
+          null
+        ],
+        [
+          "外部",
+          null
+        ]
+      ],
+      "A91": [
+        [
+          "DLL・I/O（推奨値。倍精度と収束条件を維持）",
+          null
+        ],
+        [
+          "修正",
+          null
+        ]
+      ],
+      "D28": [
+        null,
+        [
+          "INCONSISTENT=非関連流れ・非対称整合接線・全Newton / DAVIS=等価関連c*,φ*（JOINTには掛けない）",
+          null
+        ]
+      ],
+      "D86": [
+        [
+          "0～1",
+          null
+        ],
+        [
+          "長辺/短辺",
+          null
+        ]
+      ],
+      "C133": [
+        null,
+        [
+          "1",
+          "IF(メッシュ設定!C61=\"\",\"\",メッシュ設定!C61)"
+        ]
+      ],
+      "D50": [
+        [
+          "FINAL=最後だけ結果シートへ / ALL=各ステージを追記",
+          null
+        ],
+        [
+          "0=基準 / 1=凍結接線・未減衰区間のみ。悪化候補は棄却",
+          null
+        ]
+      ],
+      "A58": [
+        [
+          "外部",
+          null
+        ],
+        null
+      ],
+      "A94": [
+        [
+          "DLL・I/O",
+          null
+        ],
+        [
+          "修正",
+          null
+        ]
+      ],
+      "C30": [
+        [
+          "3",
+          "IF(解析設定!C15=\"\",\"\",解析設定!C15)"
+        ],
+        [
+          "2000",
+          "IF(解析設定!C55=\"\",\"\",解析設定!C55)"
+        ]
+      ],
+      "E24": [
+        [
+          "WEIGHT_MODE",
+          null
+        ],
+        [
+          "DEFORMATION_MODE",
+          null
+        ]
+      ],
+      "A75": [
+        [
+          "品質",
+          null
+        ],
+        [
+          "表示",
+          null
+        ]
+      ],
+      "B120": [
+        null,
+        [
+          "BAND_LU_BENCH_N",
+          null
+        ]
+      ],
+      "E34": [
+        null,
+        [
+          "STATIC_INITIAL_STEPS",
+          null
+        ]
+      ],
+      "A43": [
+        [
+          "高速化",
+          null
+        ],
+        null
+      ],
+      "F26": [
+        [
+          "AUTO / ON / OFF",
+          null
+        ],
+        null
+      ],
+      "E42": [
+        [
+          "ACCEL_TRACE",
+          null
+        ],
+        [
+          "SRM_MODE",
+          null
+        ]
+      ],
+      "D73": [
+        [
+          "deg",
+          null
+        ],
+        [
+          "座標→図形",
+          null
+        ]
+      ],
+      "B122": [
+        null,
+        [
+          "MESH_T6_MIN_ANGLE_DEG",
+          null
+        ]
+      ],
+      "B107": [
+        [
+          "SOLVER_MEMORY_LIMIT_MB",
+          null
+        ],
+        [
+          "水条件時の乾燥要素の材料演算",
+          null
+        ]
+      ],
+      "A105": [
+        [
+          "追加",
+          null
+        ],
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "B81": [
+        [
+          "不適合Q8をT6へ置換",
+          null
+        ],
+        null
+      ],
+      "A33": [
+        [
+          "SRM",
+          null
+        ],
+        [
+          "解析",
+          null
+        ]
+      ],
+      "D71": [
+        [
+          "代表寸法^2に対する比",
+          null
+        ],
+        [
+          "作図原点X",
+          null
+        ]
+      ],
+      "D108": [
+        null,
+        [
+          "1=検証済み一括転送 / 0=比較用VBA経路。",
+          null
+        ]
+      ],
+      "E119": [
+        null,
+        [
+          "BAND_LU_BENCH",
+          null
+        ]
+      ],
+      "A113": [
+        null,
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "B64": [
+        [
+          "変位倍率",
+          null
+        ],
+        [
+          "Band LUカーネル",
+          null
+        ]
+      ],
+      "A44": [
+        [
+          "高速化",
+          null
+        ],
+        [
+          "高速化比較（0=従来経路、各方式を単独評価）",
+          null
+        ]
+      ],
+      "C135": [
+        null,
+        [
+          "20",
+          "IF(解析設定!C51=\"\",\"\",解析設定!C51)"
+        ]
+      ],
+      "A56": [
+        [
+          "外部",
+          null
+        ],
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "C107": [
+        [
+          "1024",
+          null
+        ],
+        [
+          "0",
+          null
+        ]
+      ],
+      "D131": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "C37": [
+        [
+          "1",
+          "IF(高速化設定!C22=\"\",\"\",高速化設定!C22)"
+        ],
+        [
+          "3",
+          "IF(解析設定!C15=\"\",\"\",解析設定!C15)"
+        ]
+      ],
+      "A101": [
+        null,
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "A119": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "B53": [
+        [
+          "帯域ソルバ",
+          null
+        ],
+        [
+          "予測子係数beta",
+          null
+        ]
+      ],
+      "D134": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "C50": [
+        [
+          "FINAL",
+          "IF(出力・表示!C9=\"\",\"\",出力・表示!C9)"
+        ],
+        [
+          "1",
+          "IF(高速化設定!C25=\"\",\"\",高速化設定!C25)"
+        ]
+      ],
+      "E87": [
+        null,
+        [
+          "MESH_REPAIR_MAX_ITERATIONS",
+          null
+        ]
+      ],
+      "A117": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "D42": [
+        [
+          "0=追加詳細OFF / 1=正確な更新理由・全増分・候補/復帰をsolver_events.csvへ",
+          null
+        ],
+        [
+          "REAPPLYのみ。各Fs試行で先行ステージを再実行",
+          null
+        ]
+      ],
+      "B109": [
+        null,
+        [
+          "行列組立のDLL処理",
+          null
+        ]
+      ],
+      "E65": [
+        [
+          "VIEW_COLOR_RESULT",
+          null
+        ],
+        [
+          "PHYSICAL_FAILURE_MODE",
+          null
+        ]
+      ],
+      "B65": [
+        [
+          "色付け",
+          null
+        ],
+        [
+          "物理破壊監視",
+          null
+        ]
+      ],
+      "B67": [
+        [
+          "表示モード",
+          null
+        ],
+        [
+          "途中データの保存",
+          null
+        ]
+      ],
+      "B118": [
+        null,
+        [
+          "MESH_GEN_LAST_COMPARE",
+          null
+        ]
+      ],
+      "E44": [
+        [
+          "ACCEL_PREDICT_MAX_RATIO",
+          null
+        ],
+        null
+      ],
+      "E134": [
+        null,
+        [
+          "NEWTON_PROGRESS_CONTINUE",
+          null
+        ]
+      ],
+      "F37": [
+        [
+          "0 / 1",
+          null
+        ],
+        null
+      ],
+      "D125": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "D40": [
+        [
+          "0=基準 / 1=凍結接線・未減衰区間のみ。悪化候補は棄却",
+          null
+        ],
+        [
+          "通常0.025 / 検証0.0125。PASSとFAILの幅がこれ以下で終了",
+          null
+        ]
+      ],
+      "E105": [
+        [
+          "BAND_LU_BENCH",
+          null
+        ],
+        [
+          "NATIVE_SPARSE_DIRECT",
+          null
+        ]
+      ],
+      "F77": [
+        null,
+        [
+          "AUTO / SYMMETRIC / USER",
+          null
+        ]
+      ],
+      "A114": [
+        null,
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "F61": [
+        null,
+        [
+          "SKIP / INCLUDE",
+          null
+        ]
+      ],
+      "A55": [
+        [
+          "外部",
+          null
+        ],
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "D94": [
+        [
+          "1=検証済み一括転送 / 0=比較用VBA経路。",
+          null
+        ],
+        [
+          "デローニ要素数に対する比",
+          null
+        ]
+      ],
+      "C109": [
+        null,
+        [
+          "1",
+          "IF(高速化設定!C12=\"\",\"\",高速化設定!C12)"
+        ]
+      ],
+      "B98": [
+        [
+          "GMRESの作業領域再利用",
+          null
+        ],
+        null
+      ],
+      "D93": [
+        [
+          "全方式Double。AUTO=CPU対応命令を選択 / STRICT=従来VBA互換 / SSE2・AVX2=方式指定。微小な丸め差あり。",
+          null
+        ],
+        [
+          "0=品質比較 / 1=デローニ / 2=地形格子 / 3=添付形状用メッシュを復元",
+          null
+        ]
+      ],
+      "A48": [
+        null,
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "E67": [
+        [
+          "VIEW_DETAIL_MODE",
+          null
+        ],
+        [
+          "EXPORT_MODE",
+          null
+        ]
+      ],
+      "C90": [
+        [
+          "0",
+          "IF(高速化設定!C28=\"\",\"\",高速化設定!C28)"
+        ],
+        [
+          "2000",
+          "IF(詳細設定!C24=\"\",\"\",詳細設定!C24)"
+        ]
+      ],
+      "C92": [
+        [
+          "AUTO",
+          "IF(高速化設定!C9=\"\",\"\",高速化設定!C9)"
+        ],
+        [
+          "0",
+          "IF(メッシュ設定!C30=\"\",\"\",メッシュ設定!C30)"
+        ]
+      ],
+      "B57": [
+        [
+          "途中データの保存",
+          null
+        ],
+        [
+          "進捗・費用による自動選別",
+          null
+        ]
+      ],
+      "A50": [
+        [
+          "出力",
+          null
+        ],
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "A92": [
+        [
+          "DLL・I/O",
+          null
+        ],
+        [
+          "修正",
+          null
+        ]
+      ],
+      "C119": [
+        null,
+        [
+          "0",
+          "IF(詳細設定!C34=\"\",\"\",詳細設定!C34)"
+        ]
+      ],
+      "B123": [
+        null,
+        [
+          "MESH_T6_MAX_ANGLE_DEG",
+          null
+        ]
+      ],
+      "C76": [
+        [
+          "5",
+          "IF(詳細設定!C21=\"\",\"\",詳細設定!C21)"
+        ],
+        [
+          "13",
+          "IF(ISNUMBER(出力・表示!C18),出力・表示!C18,IFERROR(MATCH(出力・表示!C18,FEMViewerSelectionLabels,0),0))"
+        ]
+      ],
+      "D112": [
+        null,
+        [
+          "1=準備済み作業領域を再利用 / 0=比較用経路。",
+          null
+        ]
+      ],
+      "A63": [
+        [
+          "表示",
+          null
+        ],
+        [
+          "外部",
+          null
+        ]
+      ],
+      "A93": [
+        [
+          "DLL・I/O",
+          null
+        ],
+        [
+          "修正",
+          null
+        ]
+      ],
+      "A104": [
+        [
+          "追加",
+          null
+        ],
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "A57": [
+        [
+          "外部",
+          null
+        ],
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "B73": [
+        [
+          "最小角度",
+          null
+        ],
+        [
+          "スケール",
+          null
+        ]
+      ],
+      "D27": [
+        [
+          "INCONSISTENT=非関連流れ・非対称整合接線・全Newton / DAVIS=等価関連c*,φ*（JOINTには掛けない）",
+          null
+        ],
+        [
+          "AUTO=帯幅が減るときだけ並び替え / ON=必ずRCM / OFF=入力順",
+          null
+        ]
+      ],
+      "B77": [
+        [
+          "移動係数",
+          null
+        ],
+        [
+          "色スケール",
+          null
+        ]
+      ],
+      "D92": [
+        [
+          "AUTO=利用可能なDLLを使用 / BAND=行列DLLのみ / OFF=VBA。未対応CPUでは対応経路へ復帰。",
+          null
+        ],
+        [
+          "0=OFF / 1=ON。品質修正後の不合格Q8だけをT6へ分割。不正形状は停止",
+          null
+        ]
+      ],
+      "E78": [
+        [
+          "MESH_REPAIR_IMPROVEMENT_TOLERANCE",
+          null
+        ],
+        [
+          "VIEW_DETAIL_MODE",
+          null
+        ]
+      ],
+      "F25": [
+        null,
+        [
+          "TOTAL",
+          null
+        ]
+      ],
+      "D100": [
+        [
+          "1=検証済み高速経路 / 0=比較用経路。記録内容は同じ。",
+          null
+        ],
+        [
+          "0=従来幅 / 1=1.1倍試用後8成功増分の採算を確認。自動選別=1時のみ",
+          null
+        ]
+      ],
+      "C65": [
+        [
+          "13",
+          "IF(ISNUMBER(出力・表示!C18),出力・表示!C18,IFERROR(MATCH(出力・表示!C18,FEMViewerSelectionLabels,0),0))"
+        ],
+        [
+          "SHADOW",
+          "IF(詳細設定!C11=\"\",\"\",詳細設定!C11)"
+        ]
+      ],
+      "E94": [
+        [
+          "NATIVE_STATE_COPY",
+          null
+        ],
+        [
+          "MESH_TERRAIN_COUNT_MIN",
+          null
+        ]
+      ],
+      "F101": [
+        null,
+        [
+          "0 / 1",
+          null
+        ]
+      ],
+      "E76": [
+        [
+          "MESH_REPAIR_MAX_ITERATIONS",
+          null
+        ],
+        [
+          "VIEW_COLOR_RESULT",
+          null
+        ]
+      ],
+      "A52": [
+        [
+          "外部",
+          null
+        ],
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "A100": [
+        [
+          "DLL・I/O",
+          null
+        ],
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "A136": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "E82": [
+        [
+          "MESH_GEN_COMPARE",
+          null
+        ],
+        [
+          "MESH_QUALITY_MIN_AREA_RATIO",
+          null
+        ]
+      ],
+      "C101": [
+        null,
+        [
+          "0",
+          "IF(高速化設定!C28=\"\",\"\",高速化設定!C28)"
+        ]
+      ],
+      "B95": [
+        [
+          "行列組立のDLL処理",
+          null
+        ],
+        [
+          "格子要素数上限比",
+          null
+        ]
+      ],
+      "E47": [
+        [
+          "ACCEL_ADAPTIVE",
+          null
+        ],
+        [
+          "ACCEL_V2A_REUSE",
+          null
+        ]
+      ],
+      "C80": [
+        [
+          "1",
+          "IF(詳細設定!C25=\"\",\"\",詳細設定!C25)"
+        ],
+        null
+      ],
+      "D81": [
+        [
+          "0=OFF / 1=ON。品質修正後の不合格Q8だけをT6へ分割。不正形状は停止",
+          null
+        ],
+        null
+      ],
+      "A132": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "B134": [
+        null,
+        [
+          "NEWTON_PROGRESS_CONTINUE",
+          null
+        ]
+      ],
+      "A109": [
+        null,
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "E57": [
+        [
+          "EXPORT_MODE",
+          null
+        ],
+        [
+          "ACCEL_ADAPTIVE",
+          null
+        ]
+      ],
+      "E64": [
+        [
+          "VIEW_DISP_SCALE",
+          null
+        ],
+        [
+          "BAND_LU_KERNEL",
+          null
+        ]
+      ],
+      "E56": [
+        [
+          "DEBUG_FLUSH",
+          null
+        ],
+        [
+          "SRM_FIXED_FS",
+          null
+        ]
+      ],
+      "D118": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "B87": [
+        null,
+        [
+          "最大反復",
+          null
+        ]
+      ],
+      "B124": [
+        null,
+        [
+          "MESH_T6_MAX_ASPECT_RATIO",
+          null
+        ]
+      ],
+      "E93": [
+        [
+          "NATIVE_PRECISION",
+          null
+        ],
+        [
+          "MESH_GEN_COMPARE",
+          null
+        ]
+      ],
+      "C118": [
+        null,
+        [
+          "選択：地形追従格子 / 要素 302 → 306 / 節点 975 → 1005_x000D_\n最適化前：302要素、合格263 / 警告36 / 不合格3、角度 26.565～146.006°_x000D_\n角度最適化：302要素、合格302 / 警告0 / 不合格0、角度 45.000～134.004°_x000D_\n地形追従：306要素、合格306 / 警告0 / 不合格0、角度 45.000～135.000°_x000D_\n地形追従＋角度最適化：306要素、合格306 / 警告0 / 不合格0、角度 45.921～134.012°_x000D_\n採用優先：両方合格なら地形格子 (MESH_GEN_COMPARE=2)_x000D_\n合格45～135° / 警告30～150°内 / その他は不合格。採用後は再解析が必要です。",
+          "IF(詳細設定!C33=\"\",\"\",詳細設定!C33)"
+        ]
+      ],
+      "D53": [
+        [
+          "DAVISは対称帯LU。INCONSISTENTは非対称帯LU＋右GMRES（この選択値より優先）",
+          null
+        ],
+        [
+          "検証用パラメータ 0～1。収束条件は変更しない",
+          null
+        ]
+      ],
+      "A87": [
+        null,
+        [
+          "修正",
+          null
+        ]
+      ],
+      "D46": [
+        [
+          "0=全探索 / 正=そのFsだけ独立再載荷。F<1も可",
+          null
+        ],
+        [
+          "1=反復5回を超えて正常収束した静的増分もV1予測に使用。切戻し・再試行・工程変更の履歴は除外。0=従来どおり5回以内。",
+          null
+        ]
+      ],
+      "B54": [
+        [
+          "Band LUカーネル",
+          null
+        ],
+        [
+          "予測子刻み比上限",
+          null
+        ]
+      ],
+      "C48": [
+        null,
+        [
+          "0",
+          "IF(高速化設定!C23=\"\",\"\",高速化設定!C23)"
+        ]
+      ],
+      "C41": [
+        [
+          "0",
+          "IF(高速化設定!C26=\"\",\"\",高速化設定!C26)"
+        ],
+        [
+          "KEEP",
+          "IF(解析設定!C17=\"\",\"\",解析設定!C17)"
+        ]
+      ],
+      "F60": [
+        null,
+        [
+          "FINAL / ALL",
+          null
+        ]
+      ],
+      "A78": [
+        [
+          "修正",
+          null
+        ],
+        [
+          "表示",
+          null
+        ]
+      ],
+      "F48": [
+        null,
+        [
+          "0 / 1",
+          null
+        ]
+      ],
+      "B72": [
+        [
+          "最小Jacobian比",
+          null
+        ],
+        [
+          "原点Y",
+          null
+        ]
+      ],
+      "B85": [
+        [
+          "要素数倍率上限",
+          null
+        ],
+        [
+          "最大角度",
+          null
+        ]
+      ],
+      "C126": [
+        null,
+        [
+          "10",
+          "IF(メッシュ設定!C54=\"\",\"\",メッシュ設定!C54)"
+        ]
+      ],
+      "B51": [
+        [
+          "無効要素",
+          null
+        ],
+        [
+          "旧LU前処理GMRES",
+          null
+        ]
+      ],
+      "C83": [
+        [
+          "0.55000000000000004",
+          "IF(詳細設定!C26=\"\",\"\",詳細設定!C26)"
+        ],
+        [
+          "9.9999999999999995E-7",
+          "IF(詳細設定!C15=\"\",\"\",詳細設定!C15)"
+        ]
+      ],
+      "B27": [
+        [
+          "非関連の扱い",
+          null
+        ],
+        [
+          "RCM",
+          null
+        ]
+      ],
+      "B31": [
+        [
+          "許容差",
+          null
+        ],
+        [
+          "関連流れの停滞回復",
+          null
+        ]
+      ],
+      "B49": [
+        null,
+        [
+          "費用に応じたFs探索",
+          null
+        ]
+      ],
+      "E39": [
+        [
+          "ACCEL_V3_COST_SEARCH",
+          null
+        ],
+        [
+          "SRM_REUSE_STATIC_FS1",
+          null
+        ]
+      ],
+      "A118": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "C94": [
+        [
+          "1",
+          "IF(高速化設定!C11=\"\",\"\",高速化設定!C11)"
+        ],
+        [
+          "0.55000000000000004",
+          "IF(詳細設定!C26=\"\",\"\",詳細設定!C26)"
+        ]
+      ],
+      "F57": [
+        [
+          "OFF / STAGE / ON_FAIL",
+          null
+        ],
+        [
+          "0 / 1",
+          null
+        ]
+      ],
+      "A110": [
+        null,
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "B74": [
+        [
+          "最大角度",
+          null
+        ],
+        [
+          "施工基準差分で変形図",
+          null
+        ]
+      ],
+      "E86": [
+        [
+          "ADAPT_MARK_FRACTION",
+          null
+        ],
+        [
+          "MESH_QUALITY_MAX_ASPECT_RATIO",
+          null
+        ]
+      ],
+      "C39": [
+        [
+          "0",
+          "IF(高速化設定!C24=\"\",\"\",高速化設定!C24)"
+        ],
+        [
+          "0",
+          null
+        ]
+      ],
+      "B40": [
+        [
+          "Anderson深さ1",
+          null
+        ],
+        [
+          "許容差",
+          null
+        ]
+      ],
+      "D87": [
+        null,
+        [
+          "1～50",
+          null
+        ]
+      ],
+      "G1": [
+        [
+          "20261024_FIXED_STRESS_07",
+          null
+        ],
+        [
+          "20261203_DEFORMATION_GROUND_01",
+          null
+        ]
+      ],
+      "B91": [
+        null,
+        [
+          "地形追従比較",
+          null
+        ]
+      ],
+      "B30": [
+        [
+          "上限Fs",
+          null
+        ],
+        [
+          "非関連の補助開始規模",
+          null
+        ]
+      ],
+      "C67": [
+        [
+          "DETAIL",
+          "IF(出力・表示!C21=\"\",\"\",出力・表示!C21)"
+        ],
+        [
+          "STAGE",
+          "IF(出力・表示!C13=\"\",\"\",出力・表示!C13)"
+        ]
+      ],
+      "C73": [
+        [
+          "45",
+          "IF(詳細設定!C16=\"\",\"\",詳細設定!C16)"
+        ],
+        [
+          "35",
+          "IF(出力・表示!C22=\"\",\"\",出力・表示!C22)"
+        ]
+      ],
+      "A80": [
+        [
+          "修正",
+          null
+        ],
+        null
+      ],
+      "D57": [
+        [
+          "OFF=保存しない / STAGE=成功ステージ / ON_FAIL=失敗時も。*_out へ",
+          null
+        ],
+        [
+          "0=固定フラグ / 1=ONのV1/V2a/V2b/V4/V5を候補に費用・進捗で休止/再試用",
+          null
+        ]
+      ],
+      "D34": [
+        null,
+        [
+          "0=自重10・載荷20分割の従来値。1～100000の整数=各静的段階の初期増分1/分割数。失敗時は自動縮小。",
+          null
+        ]
+      ],
+      "C96": [
+        [
+          "1",
+          "IF(高速化設定!C13=\"\",\"\",高速化設定!C13)"
+        ],
+        [
+          "2",
+          "IF(詳細設定!C28=\"\",\"\",詳細設定!C28)"
+        ]
+      ],
+      "C33": [
+        [
+          "REAPPLY",
+          "IF(解析設定!C18=\"\",\"\",解析設定!C18)"
+        ],
+        [
+          "0",
+          "IF(解析設定!C58=\"\",\"\",解析設定!C58)"
+        ]
+      ],
+      "A116": [
+        null,
+        [
+          "7. 追加設定（保持）",
+          null
+        ]
+      ],
+      "D85": [
+        [
+          "再メッシュの増加上限",
+          null
+        ],
+        [
+          "deg",
+          null
+        ]
+      ],
+      "A126": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "A54": [
+        [
+          "外部",
+          null
+        ],
+        [
+          "高速化",
+          null
+        ]
+      ],
+      "D51": [
+        [
+          "SKIP=Death中は出さない / INCLUDE=行は残しステージ番号だけ書く",
+          null
+        ],
+        [
+          "DAVISの旧LU前処理GMRES。INCONSISTENTは非対称LU＋右GMRESを自動選択",
+          null
+        ]
+      ],
+      "C136": [
+        null,
+        [
+          "ERROR",
+          "IF(解析設定!C52=\"\",\"\",解析設定!C52)"
+        ]
+      ],
+      "E49": [
+        null,
+        [
+          "ACCEL_V3_COST_SEARCH",
+          null
+        ]
+      ],
+      "C68": [
+        [
+          "SMOOTHED",
+          "IF(出力・表示!C20=\"\",\"\",出力・表示!C20)"
+        ],
+        [
+          null,
+          "IF(出力・表示!C14=\"\",\"\",出力・表示!C14)"
+        ]
+      ],
+      "F81": [
+        [
+          "0 / 1",
+          null
+        ],
+        null
+      ],
+      "F56": [
+        null,
+        [
+          "0=通常探索 / 正数=固定Fs",
+          null
+        ]
+      ],
+      "E83": [
+        [
+          "MESH_TERRAIN_COUNT_MIN",
+          null
+        ],
+        [
+          "MESH_QUALITY_MIN_JACOBIAN_RATIO",
+          null
+        ]
+      ],
+      "B101": [
+        null,
+        [
+          "回復直後のfresh LU試験",
+          null
+        ]
+      ],
+      "C103": [
+        [
+          "添付形状用・準備済みT6（形状照合あり）",
+          "IF(詳細設定!C32=\"\",\"\",詳細設定!C32)"
+        ],
+        [
+          "AUTO",
+          "IF(高速化設定!C9=\"\",\"\",高速化設定!C9)"
+        ]
+      ],
+      "B71": [
+        [
+          "最小面積比",
+          null
+        ],
+        [
+          "原点X",
+          null
+        ]
+      ],
+      "C117": [
+        null,
+        [
+          "添付形状用・準備済みT6（形状照合あり）",
+          "IF(詳細設定!C32=\"\",\"\",詳細設定!C32)"
+        ]
+      ],
+      "F40": [
+        [
+          "0 / 1",
+          null
+        ],
+        null
+      ],
+      "A60": [
+        [
+          "5. 図",
+          null
+        ],
+        [
+          "出力",
+          null
+        ]
+      ],
+      "E118": [
+        null,
+        [
+          "MESH_GEN_LAST_COMPARE",
+          null
+        ]
+      ],
+      "D54": [
+        [
+          "NEW=パックド1D（本番） / OLD=従来2D（回帰）。ログは BandLUKernel=",
+          null
+        ],
+        [
+          "検証用パラメータ 0超～2。上限超は予測しない",
+          null
+        ]
+      ],
+      "E43": [
+        [
+          "ACCEL_PREDICT_BETA",
+          null
+        ],
+        null
+      ],
+      "B132": [
+        null,
+        [
+          "MESH_T6_PATCH_ITERATIONS",
+          null
+        ]
+      ],
+      "A67": [
+        [
+          "表示",
+          null
+        ],
+        [
+          "外部",
+          null
+        ]
+      ],
+      "E80": [
+        [
+          "MESH_REPAIR_TERRAIN_COMPARE",
+          null
+        ],
+        null
+      ],
+      "E132": [
+        null,
+        [
+          "MESH_T6_PATCH_ITERATIONS",
+          null
+        ]
+      ],
+      "A123": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "D127": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "B24": [
+        [
+          "自重",
+          null
+        ],
+        [
+          "変形解析モード",
+          null
+        ]
+      ],
+      "F54": [
+        [
+          "NEW / OLD",
+          null
+        ],
+        [
+          "0より大きく2以下",
+          null
+        ]
+      ],
+      "F82": [
+        [
+          "0 / 1 / 2",
+          null
+        ],
+        null
+      ],
+      "A112": [
+        null,
+        [
+          "DLL・I/O",
+          null
+        ]
+      ],
+      "A130": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "E89": [
+        [
+          "ACCEL_STEP_RECOVERY",
+          null
+        ],
+        [
+          "MESH_REPAIR_IMPROVEMENT_TOLERANCE",
+          null
+        ]
+      ],
+      "A89": [
+        [
+          "高速化",
+          null
+        ],
+        [
+          "修正",
+          null
+        ]
+      ],
+      "E117": [
+        null,
+        [
+          "MESH_GEN_LAST_METHOD",
+          null
+        ]
+      ],
+      "D65": [
+        [
+          "P1結果ID",
+          null
+        ],
+        [
+          "未使用。GRAVITYは監視なし、SRMはSHADOWを解析入口で固定",
+          null
+        ]
+      ],
+      "E37": [
+        [
+          "ACCEL_V2A_REUSE",
+          null
+        ],
+        [
+          "SRM_FMAX",
+          null
+        ]
+      ],
+      "A134": [
+        null,
+        [
+          "追加",
+          null
+        ]
+      ],
+      "A35": [
+        [
+          "高速化比較（0=従来経路、各方式を単独評価）",
+          null
+        ],
+        null
+      ],
+      "D38": [
+        [
+          "DAVISで費用に応じた限定再利用。INCONSISTENTは毎反復更新のため休止",
+          null
+        ],
+        [
+          "0.001～1。大規模では0.5等で上限を探し、最終区間幅はSRM_TOLで決定。既定0.1。",
+          null
+        ]
+      ],
+      "C110": [
+        null,
+        [
+          "1",
+          "IF(高速化設定!C13=\"\",\"\",高速化設定!C13)"
+        ]
+      ],
+      "D128": [
+        null,
+        [
+          "再構築時に保持",
+          null
+        ]
+      ],
+      "F89": [
+        [
+          "0 / 1",
+          null
+        ],
+        null
+      ]
+    }
+  },
+  "dlls": {
+    "soilfem_band_fast_x64.dll": "5608e5b3c895162fbbb57b5ed4722e17e8c936a28d70679f02526658720d151f",
+    "soilfem_native_x64.dll": "e4d1fcfd8329523c0504b477db6893b70d03dbd6075d88ac3e5052f87d2c3050",
+    "soilfem_sparse_x64.dll": "41188a4f7718abb45a173d20d2f658625059652427c2f8b6b0f271226527cc25"
+  }
+}

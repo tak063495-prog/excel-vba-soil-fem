@@ -15,6 +15,7 @@ app=win32com.client.gencache.EnsureDispatch(win32com.client.DispatchEx('Excel.Ap
 app.Visible=False;app.DisplayAlerts=False;app.EnableEvents=False;app.AutomationSecurity=1
 try:
     w=app.Workbooks.Open(str(target),UpdateLinks=0)
+    for ws in w.Worksheets:ws.Unprotect()
     catalog=json.loads((root/'src/vba/modules.json').read_bytes())
     for item in catalog:
         try:component=w.VBProject.VBComponents(item['name'])
@@ -25,8 +26,19 @@ try:
     print('IMPORTED; COMPILING',len(catalog),flush=True)
     ctl=app.VBE.CommandBars.FindControl(1,578)
     if ctl.Enabled:ctl.Execute()
-    assert not app.VBE.CommandBars.FindControl(1,578).Enabled
+    if app.VBE.CommandBars.FindControl(1,578).Enabled:
+        detail=dict(compile_passed=False,excel_pid=win32process.GetWindowThreadProcessId(app.Hwnd)[1])
+        try:
+            pane=app.VBE.ActiveCodePane;cm=pane.CodeModule
+            try:selection=pane.GetSelection()
+            except Exception:selection=pane.GetSelection(0,0,0,0)
+            detail.update(component=cm.Parent.Name,selection=list(selection),code=cm.Lines(max(1,int(selection[0])-2),5))
+        except Exception as error:detail['diagnostic_error']=str(error)
+        (out/'compile_failure.json').write_bytes(json.dumps(detail,ensure_ascii=False,indent=2).encode())
+        print(json.dumps(detail,ensure_ascii=True),flush=True)
+        raise RuntimeError('VBA compile did not complete; see compile_failure.json')
     for name in ['FEMEnsureStageSheets','FEMUiPrepareInputs','FEMUiBindSettings','FEMUiValidateSettings']:
+        for ws in w.Worksheets:ws.Unprotect()
         app.Run("'"+w.Name+"'!"+name)
     app.Run("'"+w.Name+"'!FEMWriteBuildStamp",False)
     assert app.Run("'"+w.Name+"'!FEMReadSetting",'DEFORMATION_MODE',-999)==0

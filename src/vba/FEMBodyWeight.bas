@@ -52,3 +52,7 @@ Public Function FEMWeightAt(ByVal elementId As Long, ByRef shapeN() As Double) A
   Next j
   If GWWeightIsWet(mProfiles(mat), x, y) Then FEMWeightAt = mSaturated(mat)
 End Function
+
+Public Function FEMWeightSaturated(ByVal mat As Long) As Double
+  FEMWeightSaturated = mSaturated(mat)
+End Function

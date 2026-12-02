@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "issue": 87,
+  "source_archive_sha256": "2bc2a4c7a8b6dee5ebb767608107f28432142bdf7f9cde7c07c648632169933d",
+  "records": [
+    {
+      "case": "normal",
+      "fixed_accepted": true,
+      "expected_acceptance": true,
+      "old_accepted": null
+    },
+    {
+      "case": "missing_all_dlls_and_record",
+      "fixed_accepted": false,
+      "expected_acceptance": false,
+      "old_accepted": null
+    },
+    {
+      "case": "replaced_dlls_and_record",
+      "fixed_accepted": false,
+      "expected_acceptance": false,
+      "old_accepted": null
+    },
+    {
+      "case": "missing_all_examples",
+      "fixed_accepted": false,
+      "expected_acceptance": false,
+      "old_accepted": null
+    },
+    {
+      "case": "missing_root_dll",
+      "fixed_accepted": false,
+      "expected_acceptance": false,
+      "old_accepted": null
+    },
+    {
+      "case": "missing_example_dll",
+      "fixed_accepted": false,
+      "expected_acceptance": false,
+      "old_accepted": null
+    },
+    {
+      "case": "missing_pair_and_record",
+      "fixed_accepted": false,
+      "expected_acceptance": false,
+      "old_accepted": null
+    },
+    {
+      "case": "changed_bytes_only",
+      "fixed_accepted": false,
+      "expected_acceptance": false,
+      "old_accepted": null
+    }
+  ],
+  "scope": "Actual full checker processes; internally self-consistent corrupt ZIPs; no Excel rerun or solver-parameter changes."
+}

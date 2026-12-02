@@ -42,12 +42,16 @@ Public Sub FEMPracticalClearJointResults()
   Dim ws As Worksheet, lastRow As Long
   Set ws = ThisWorkbook.Worksheets("接合結果")
   lastRow = ws.cells(ws.rows.count, 1).End(xlUp).row
-  If lastRow >= 2 Then ws.range(ws.cells(2, 1), ws.cells(lastRow, 20)).ClearContents
+  If lastRow >= 2 Then
+    ws.range(ws.cells(2, 1), ws.cells(lastRow, 20)).ClearContents
+    ws.range(ws.cells(2, 25), ws.cells(lastRow, 26)).ClearContents
+  End If
 End Sub
 
 Public Sub FEMPracticalSaveJointResults(Optional ByVal restoredStage As Long = 0)
   Dim ws As Worksheet, e As Long, gp As Long, a As Long, rowNo As Long, count As Long
   Dim startRow As Long, stageNo As Long, xi As Double, xValue As Double, yValue As Double
+  Dim historyBuffer() As Variant
   Dim buffer() As Variant, shape(0 To 2) As Double, xiGauss(0 To 2) As Double
   Dim active As Boolean, skipInactive As Boolean, appendMode As Boolean, kn As Double, ks As Double
   Set ws = ThisWorkbook.Worksheets("接合結果")
@@ -69,6 +73,7 @@ Public Sub FEMPracticalSaveJointResults(Optional ByVal restoredStage As Long = 0
   If count = 0 Then Exit Sub
   If startRow + count - 1 > ws.rows.count Then Err.Raise vbObjectError + 3901, "FEMPracticalSaveJointResults", "接合結果がExcelの行数上限を超えます。"
   ReDim buffer(1 To count, 1 To 20)
+  If FEMJointHistoryActive Then ReDim historyBuffer(1 To count, 1 To 2)
   xiGauss(0) = -0.774596669241483: xiGauss(1) = 0#: xiGauss(2) = 0.774596669241483
   stageNo = P3ResultStageNumber()
   If restoredStage > 0 Then stageNo = restoredStage
@@ -99,6 +104,10 @@ Public Sub FEMPracticalSaveJointResults(Optional ByVal restoredStage As Long = 0
             buffer(rowNo, 19) = Material(Elem(e).MatNo).cohesion + WorksheetFunction.Max(0#, Elem(e).Stmat(0, gp)) * Tan(Material(Elem(e).MatNo).fai * 3.14159265358979 / 180#)
             If Elem(e).JointContact(gp) = 1 Then buffer(rowNo, 19) = 0#
             buffer(rowNo, 20) = GJSource(e)
+            If FEMJointHistoryActive Then
+              historyBuffer(rowNo, 1) = Elem(e).Stmat(10, gp) - Elem(e).Stmat(12, gp)
+              historyBuffer(rowNo, 2) = Elem(e).Stmat(12, gp)
+            End If
             buffer(rowNo, 11) = Elem(e).JointContact(gp)
             Select Case Elem(e).JointContact(gp)
               Case 0: buffer(rowNo, 12) = "密着"
@@ -115,6 +124,7 @@ Public Sub FEMPracticalSaveJointResults(Optional ByVal restoredStage As Long = 0
     End If
   Next e
   ws.range(ws.cells(startRow, 1), ws.cells(startRow + count - 1, 20)).value2 = buffer
+  If FEMJointHistoryActive Then ws.range(ws.cells(startRow, 25), ws.cells(startRow + count - 1, 26)).value2 = historyBuffer
 End Sub
 
 Public Sub FEMPracticalEnsureJointLayout()
@@ -123,6 +133,8 @@ Public Sub FEMPracticalEnsureJointLayout()
   If CStr(ws.range("P1").value2) <> "接合面水圧[kPa]" Then ws.range("Q1:R5").ClearContents
   ws.range("P1:T1").value2 = Array("接合面水圧[kPa]", "全法線応力[kPa]", "有効接触応力[kPa]", "摩擦上限[kPa]", "水圧元")
   ws.columns("P:T").ColumnWidth = 22
+  ws.range("Y1:Z1").value2 = Array("弾性相対すべり[m]", "塑性相対すべり[m]")
+  ws.columns("Y:Z").ColumnWidth = 22
   ws.range("V1").value2 = "接合の結果": ws.range("W1").value2 = "3積分点。G/R列は固体の有効接触応力、P列は物理水圧、Q列は両者の和。圧縮を正。"
   ws.range("V2").value2 = "接触状態": ws.range("W2").value2 = "0=密着、1=開離、2=すべり。開離中でも設定した水圧は作用します。"
   ws.range("V3").value2 = "変位・強度": ws.range("W3").value2 = "I列は開口を正、J列は相対すべり。S列は現在Fsで低減した摩擦上限。"

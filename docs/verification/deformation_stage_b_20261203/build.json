@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "compile_passed": true,
+  "source_sha256": "872eb71f5fd43ce5ded243ded30ce4c9113e8b2f4ab6629e31f41437f95ada94",
+  "workbook_sha256": "5554488759e95eaad2837ec0b200b1c00e8b9619d909adb86c6385db0f401ca4",
+  "registered_modules": 64,
+  "embedded_modules": 112,
+  "dll_sha256": {
+    "soilfem_band_fast_x64.dll": "5608e5b3c895162fbbb57b5ed4722e17e8c936a28d70679f02526658720d151f",
+    "soilfem_native_x64.dll": "e4d1fcfd8329523c0504b477db6893b70d03dbd6075d88ac3e5052f87d2c3050",
+    "soilfem_sparse_x64.dll": "41188a4f7718abb45a173d20d2f658625059652427c2f8b6b0f271226527cc25"
+  }
+}

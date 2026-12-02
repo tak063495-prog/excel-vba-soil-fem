@@ -8,7 +8,8 @@ a1,b1=input_cells(a.original.read_bytes()),input_cells(a.book.read_bytes());chan
 for sheet in a1:
     delta={k:(a1[sheet].get(k),b1[sheet].get(k)) for k in set(a1[sheet])|set(b1[sheet]) if a1[sheet].get(k)!=b1[sheet].get(k)}
     if delta:changes[sheet]=delta
-baseline={v.name:subprocess.check_output(['git','show',a.baseline+':'+v.relative_to(root).as_posix()],cwd=root).decode('utf-8-sig').replace('\r\n','\n') for v in (root/'src/vba').glob('*.bas') if v.name!='FEMDeformation.bas'}
+base_catalog=json.loads(subprocess.check_output(['git','show',a.baseline+':src/vba/modules.json'],cwd=root))
+baseline={v['file']:subprocess.check_output(['git','show',a.baseline+':src/vba/'+v['file']],cwd=root).decode('utf-8-sig').replace('\r\n','\n') for v in base_catalog if v['file'].endswith('.bas')}
 current={v.name:v.read_text(encoding='utf-8-sig') for v in (root/'src/vba').glob('*.bas')}
 assert constants(baseline)==constants(current)
 pattern=r'(?ims)^\s*(?:public |private )?type\s+.*?^\s*end type\s*$'

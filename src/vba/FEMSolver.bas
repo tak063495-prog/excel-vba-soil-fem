@@ -4801,6 +4801,7 @@ Public Function P6AccelLinearSelfTest() As String
 End Function
 
 Public Function P6NeedsFullNonsymmetric() As Boolean
+  If FEMGroundActive Then P6NeedsFullNonsymmetric = True: Exit Function
   ' Solver/operator choice only; the continuum flow/material policy is unchanged.
   ' A wet JOINT retains its nonsymmetric friction derivative even with DAVIS soil.
   Dim i As Long

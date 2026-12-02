@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "reference_source_sha256": "0d40132c99f762f1e4d93c7c6507cc5f0c45f5d0b58b932db64b9fb05caf5499",
+  "candidate_source_sha256": "5554488759e95eaad2837ec0b200b1c00e8b9619d909adb86c6385db0f401ca4",
+  "comparison": {
+    "continuous": {
+      "nodes.csv": 0.0,
+      "construction.csv": 0.0,
+      "stress_relative": 0.0,
+      "stress_max_kPa": 0.0
+    },
+    "restart": {
+      "nodes.csv": 0.0,
+      "construction.csv": 0.0,
+      "stress_relative": 0.0,
+      "stress_max_kPa": 0.0
+    }
+  },
+  "scope": "New ground and joint history options OFF; unchanged original1m material/mesh/boundary/load/criteria physics."
+}

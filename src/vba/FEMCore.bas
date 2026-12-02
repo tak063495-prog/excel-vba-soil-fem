@@ -256,7 +256,7 @@ Public P3FailureLinearResidual As Double
 Public P3FailureCorrection As Double
 Public P3FailurePlasticPoints As Long
 Public P3FailureMaxDisp As Double
-Public Const FEM_BUILD_STAMP As String = "20261202_DEFORMATION_01"
+Public Const FEM_BUILD_STAMP As String = "20261203_ISSUES87_89_01"
 Public Const P1_FORMULATION_PLANE_STRESS As String = "PLANE_STRESS_2D"
 Public Const P1_FORMULATION_PLANE_STRAIN As String = "PLANE_STRAIN_2D"
 Public Const P1_RESULT_COUNT As Long = 22
@@ -1136,6 +1136,8 @@ fail:
 End Function
 
 Public Sub ResetAnalysisState()
+  FEMGroundReset
+  FEMJointHistoryActive = False
   FEMReferenceReset
   P3FosPass = 0#: P3FosFail = 0#: P3FosMid = 0#: P3FosWidth = 0#: P3FosBracket = False
   P3FosInterpretation = "NOT_EVALUATED": P3SrmTrialClassification = "NONE"
