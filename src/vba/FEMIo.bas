@@ -3121,7 +3121,11 @@ ReadSelectedCheckpoint:
     Exit Function
   End If
   If Not FEMReferenceRead(stageFolder, femIoResumeIndex) Then
-    SetAnalysisFailure RESULT_INPUT_ERROR, "変位基準CSVが欠損・重複・不正です。保存状態を復元できません。", vbObjectError + 8253, -1, -1, 0, 0
+    If Len(FEMReferenceReadFailure()) > 0 Then
+      SetAnalysisFailure RESULT_INPUT_ERROR, FEMReferenceReadFailure(), vbObjectError + 8253, -1, -1, 0, 0
+    Else
+      SetAnalysisFailure RESULT_INPUT_ERROR, "変位基準CSVが欠損・重複・不正です。保存状態を復元できません。", vbObjectError + 8253, -1, -1, 0, 0
+    End If
     Exit Function
   End If
   P3CommitMaterialState
@@ -3970,7 +3974,7 @@ Private Sub FEMApplyNumericValidation(ByVal targetRange As range, ByVal ruleText
 End Sub
 
 Private Sub FEMApplyStageValidation(ByVal ws As Worksheet)
-  FEMApplyListValidation ws.range("B2:B2000"), "GRAVITY,LOAD,UNLOAD,BIRTH,DEATH,SRM,RESET_U,RESET_STRESS,MATSET,WATER"
+  FEMApplyListValidation ws.range("B2:B2000"), FEMStageInputOptions(False)
   FEMApplyListValidation ws.range("E2:E2000"), "1,0"
 End Sub
 

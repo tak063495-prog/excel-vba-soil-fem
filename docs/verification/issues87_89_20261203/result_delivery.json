@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "source_sha256": "98317462b72267d279987feee2bdbbc2325d848e07e1a0d4c55f529c2020d348",
+  "archives": [
+    {
+      "file": "2DSoilFEM_1m_Fs1_issues87_89_20261203.zip",
+      "bytes": 95193133,
+      "sha256": "cc3163ad099258e41e0d77e40a6f2b7b29301ca69efd235963bece3ef01cbef1",
+      "files": 7
+    },
+    {
+      "file": "2DSoilFEM_issues87_89_Evidence_20261203.zip",
+      "bytes": 93820177,
+      "sha256": "1905fe6d172506566fe26e4c2b2876b81f3bd5e7170fc3641feadc52267f03ea",
+      "files": 4584
+    }
+  ]
+}

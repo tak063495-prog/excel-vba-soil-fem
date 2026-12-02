@@ -1,0 +1,374 @@
+{
+  "passed": true,
+  "build": "20261203_ISSUES87_89_01",
+  "source_sha256": "98317462b72267d279987feee2bdbbc2325d848e07e1a0d4c55f529c2020d348",
+  "registered_modules": 64,
+  "regressions": {
+    "core": 17,
+    "staging": 18,
+    "ground": 17,
+    "ground_mixed": 2,
+    "joint": 7,
+    "wet_k0": 12,
+    "structure": 4
+  },
+  "total_cases": 77,
+  "issue_regressions": {
+    "87": "normal ZIP and seven corrupt ZIPs; old erroneous acceptance reproduced",
+    "88": "RCM ON/OFF; finite ux/uy changes rejected; valid own/later checkpoints accepted",
+    "89": "saved Excel validation rules; original K0/reference/load plan completed"
+  },
+  "full_1m_runs": [
+    {
+      "name": "continuous",
+      "status": "passed",
+      "excel_pid": 12240,
+      "criteria": [
+        "20261203_ISSUES87_89_01",
+        1e-05,
+        0.0001,
+        1e-08,
+        50,
+        4
+      ],
+      "started_jst": "2026-12-03T07:33:35+09:00",
+      "seconds": 707.4917008001357,
+      "result": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        3,
+        8.858705448628931e-08,
+        5.3811190294036425e-05,
+        607.4385315787289,
+        -9.094947017729282e-13,
+        80441.62838629997,
+        79541.62838630141,
+        0.0,
+        -79541.62838630045,
+        17,
+        79,
+        24568,
+        12117,
+        49136,
+        "NONE",
+        0.0
+      ],
+      "finished_jst": "2026-12-03T07:45:22+09:00",
+      "materials": [
+        [
+          14000.0,
+          0.3,
+          21.8,
+          500.0,
+          35.0,
+          35.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          18.4,
+          56.0,
+          12.4,
+          12.4,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.0,
+          0.0,
+          36.0,
+          36.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.0,
+          0.0,
+          35.0,
+          35.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          17.0,
+          0.0,
+          30.0,
+          30.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.4,
+          700.0,
+          0.0,
+          0.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          18.4,
+          56.0,
+          12.4,
+          12.4,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.0,
+          0.0,
+          36.0,
+          36.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.4,
+          45.0,
+          13.2,
+          13.2,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.0,
+          0.0,
+          35.0,
+          35.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          20.0,
+          6000.0,
+          35.0,
+          35.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          17.0,
+          6000.0,
+          30.0,
+          30.0,
+          "SOIL"
+        ]
+      ],
+      "clean_compile_passed": true
+    },
+    {
+      "name": "restart",
+      "status": "passed",
+      "excel_pid": 21040,
+      "criteria": [
+        "20261203_ISSUES87_89_01",
+        1e-05,
+        0.0001,
+        1e-08,
+        50,
+        4
+      ],
+      "started_jst": "2026-12-03T07:45:40+09:00",
+      "seconds": 204.1635527999606,
+      "result": [
+        true,
+        "PASS",
+        "",
+        1.0,
+        3,
+        8.858705292658833e-08,
+        5.381118934661395e-05,
+        607.4385315787289,
+        2.0321522242738865e-12,
+        80441.6283863,
+        79541.62838630163,
+        0.0,
+        -79541.62838630045,
+        9,
+        20,
+        24568,
+        12117,
+        49136,
+        "NONE",
+        0.0
+      ],
+      "finished_jst": "2026-12-03T07:49:05+09:00",
+      "materials": [
+        [
+          14000.0,
+          0.3,
+          21.8,
+          500.0,
+          35.0,
+          35.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          18.4,
+          56.0,
+          12.4,
+          12.4,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.0,
+          0.0,
+          36.0,
+          36.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.0,
+          0.0,
+          35.0,
+          35.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          17.0,
+          0.0,
+          30.0,
+          30.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.4,
+          700.0,
+          0.0,
+          0.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          18.4,
+          56.0,
+          12.4,
+          12.4,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.0,
+          0.0,
+          36.0,
+          36.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.4,
+          45.0,
+          13.2,
+          13.2,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          19.0,
+          0.0,
+          35.0,
+          35.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          20.0,
+          6000.0,
+          35.0,
+          35.0,
+          "SOIL"
+        ],
+        [
+          14000.0,
+          0.3,
+          17.0,
+          6000.0,
+          30.0,
+          30.0,
+          "SOIL"
+        ]
+      ],
+      "clean_compile_passed": true
+    }
+  ],
+  "restart": {
+    "max_displacement_difference_m": 3.6914915568786455e-15,
+    "max_construction_difference_m": 3.191891195797325e-15,
+    "max_reaction_component_difference_kN": 2.5895952049381776e-11,
+    "max_stress_difference_kPa": 7.280220870597987e-11,
+    "max_stress_relative_difference": 2.7098153606901413e-11,
+    "max_last_increment_plastic_difference": 1.0999881561168934e-14,
+    "max_cumulative_plastic_difference": 7.016609515630989e-14
+  },
+  "independent_loaded": {
+    "passed": true,
+    "checkpoint": "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues87_89_20261203\\full_1m\\continuous\\construction_1m_out\\stg03_APPLY",
+    "loaded": true,
+    "method": "Independent quadratic T6 shape derivatives and Duffy quadrature; compression-positive saved total stresses; no VBA stiffness/force arrays",
+    "nodes": 24568,
+    "gauss_points": 48468,
+    "external": [
+      0.0,
+      -80441.62838629977
+    ],
+    "support_reaction": [
+      -1.0055289934030043e-12,
+      80441.62838629268
+    ],
+    "free_relative_residual": 8.858718758278621e-08,
+    "global_force_balance": [
+      -1.0055289934030043e-12,
+      -7.487034991982e-09
+    ],
+    "global_force_balance_relative": 9.307413514837694e-14,
+    "moment_balance": -4.818430170416832e-07,
+    "moment_balance_relative": 4.6076699599802455e-14
+  },
+  "unchanged": {
+    "passed": true,
+    "reference_source_sha256": "5554488759e95eaad2837ec0b200b1c00e8b9619d909adb86c6385db0f401ca4",
+    "candidate_source_sha256": "98317462b72267d279987feee2bdbbc2325d848e07e1a0d4c55f529c2020d348",
+    "comparison": {
+      "continuous": {
+        "nodes.csv": 0.0,
+        "construction.csv": 0.0,
+        "stress_relative": 0.0,
+        "stress_max_kPa": 0.0
+      },
+      "restart": {
+        "nodes.csv": 0.0,
+        "construction.csv": 0.0,
+        "stress_relative": 0.0,
+        "stress_max_kPa": 0.0
+      }
+    },
+    "scope": "New ground and joint history options OFF; unchanged original1m material/mesh/boundary/load/criteria physics."
+  }
+}

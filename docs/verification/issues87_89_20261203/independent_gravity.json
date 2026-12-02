@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "checkpoint": "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\issues87_89_20261203\\full_1m\\continuous\\construction_1m_out\\stg01_GRAVITY",
+  "loaded": false,
+  "method": "Independent quadratic T6 shape derivatives and Duffy quadrature; compression-positive saved total stresses; no VBA stiffness/force arrays",
+  "nodes": 24568,
+  "gauss_points": 48468,
+  "external": [
+    0.0,
+    -79541.62838629988
+  ],
+  "support_reaction": [
+    -1.380356919877812e-07,
+    79541.62838629252
+  ],
+  "free_relative_residual": 1.075696436693009e-06,
+  "global_force_balance": [
+    -1.380356919877812e-07,
+    -7.47844763893113e-09
+  ],
+  "global_force_balance_relative": 1.7353893148553652e-12,
+  "moment_balance": 4.089437425136566e-06,
+  "moment_balance_relative": 3.9548110342693297e-13
+}

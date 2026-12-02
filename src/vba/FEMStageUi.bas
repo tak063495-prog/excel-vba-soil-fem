@@ -444,7 +444,7 @@ Private Sub Render(ByVal ws As Worksheet)
       CacheBlock ws.name, "水条件", "B3:B6"
       ws.range("B8:H2006").locked = False: ws.range("B8:H2006").Interior.Color = RGB(235, 245, 255)
       With ws.range("B8:B2006").Validation
-        .Delete: .Add xlValidateList, xlValidAlertStop, xlBetween, "自重,載荷,除荷,盛土・追加,掘削・撤去,水位変更,時間経過,SRM照査,初期応力K0,変位基準設定,変位リセット,応力リセット,材料変更"
+        .Delete: .Add xlValidateList, xlValidAlertStop, xlBetween, FEMStageInputOptions(True)
         .ShowError = True
       End With
       ws.range("A5").value2 = "上から順に施工。有効1=実行/0=スキップ。D列:倍率・途中SRMの必要Fs・材料変更式。水位線はWATER行のH列で選択（N→従来C→既定）。IDは移動しても維持。"

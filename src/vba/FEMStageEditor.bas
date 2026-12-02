@@ -25,6 +25,16 @@ Private Function FEM24Canon(ByVal s As String) As String
   End Select
 End Function
 
+Public Function FEMStageInputOptions(Optional ByVal japanese As Boolean = False) As String
+  Dim choices As Variant, item As Variant, text As String
+  choices = Array("GRAVITY", "LOAD", "UNLOAD", "BIRTH", "DEATH", "WATER", "WAIT", "SRM", "K0_INIT", "REFERENCE_U", "RESET_U", "RESET_STRESS", "MATSET")
+  For Each item In choices
+    If Len(text) > 0 Then text = text & Application.International(xlListSeparator)
+    If japanese Then text = text & FEM24Label(CStr(item)) Else text = text & CStr(item)
+  Next item
+  FEMStageInputOptions = text
+End Function
+
 Private Function FEM24Label(ByVal s As String) As String
   Select Case s
     Case "GRAVITY": FEM24Label = "自重"

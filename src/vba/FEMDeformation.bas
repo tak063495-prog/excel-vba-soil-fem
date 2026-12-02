@@ -5,6 +5,11 @@ Option Explicit
 Private mReference() As Double
 Private mReferenceReady As Boolean
 Private mReferenceStage As Long
+Private mReferenceReadError As String
+
+Public Function FEMReferenceReadFailure() As String
+  FEMReferenceReadFailure = mReferenceReadError
+End Function
 
 Public Function FEMDeformationMode() As Boolean
   FEMDeformationMode = (P6ReadSetting("DEFORMATION_MODE", 0#) = 1#)
@@ -102,8 +107,9 @@ End Function
 Public Function FEMReferenceRead(ByVal folder As String, ByVal prefix As Long) As Boolean
   Dim f As Integer, i As Long, node As Long, stage As Long, expected As Long, count As Long
   Dim path As String, line As String, parts() As String, seen() As Boolean, work() As Double
-  Dim x As Double, y As Double, n As Double, s As Double
+  Dim x As Double, y As Double, n As Double, s As Double, internal As Long
   On Error GoTo Failed
+  mReferenceReadError = ""
   For i = 1 To prefix
     If P3StageOn(i) Then
       If P3StageKind(i) = "REFERENCE_U" Then expected = P3StageId(i)
@@ -138,6 +144,20 @@ Public Function FEMReferenceRead(ByVal folder As String, ByVal prefix As Long) A
   Loop
   Close #f: f = 0
   If count <> NumberOfFreeNode Then Exit Function
+  ' At the reference-setting checkpoint, both files serialize the SAME TDisp
+  ' with the same precision. Later checkpoints legitimately differ from the gauge.
+  If prefix > 0 And prefix <= P3StageN Then
+    If P3StageOn(prefix) And P3StageKind(prefix) = "REFERENCE_U" And P3StageId(prefix) = expected Then
+      For node = 0 To NumberOfFreeNode - 1
+        internal = 2 * P6GetInternalFreeNode(node)
+        If internal < 0 Or internal + 1 > lastDof Then Exit Function
+        If work(2 * node) <> TDisp(internal) Or work(2 * node + 1) <> TDisp(internal + 1) Then
+          mReferenceReadError = "変位基準CSVとnode.csvの変位が一致しません。基準工程=" & CStr(expected) & " 節点ID=" & CStr(node + 1)
+          Exit Function
+        End If
+      Next node
+    End If
+  End If
   mReference = work: mReferenceStage = expected: mReferenceReady = True
   FEMReferenceRead = True: Exit Function
 Failed:

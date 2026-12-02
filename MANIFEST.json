@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 36979,
-    "sha256": "fca93aa1b3efe401395cd67ed4bba60d2da5874c1e3cb70a24cb1c5e312c0985"
+    "bytes": 39438,
+    "sha256": "b5c2d40dafbb80ccafab4fc1bdb19e420b75f64fe331135012372727a167ddd5"
   },
   {
     "path": "docs/ACCELERATION_HISTORY.md",
@@ -11491,8 +11491,8 @@
   },
   {
     "path": "src/vba/FEM.bas",
-    "bytes": 184958,
-    "sha256": "b74f0169cb97cbec7a5f1dbcd04130d6ff207587d18239506131577aae51ee55"
+    "bytes": 185396,
+    "sha256": "fe1370b8e28ef372c85c5e6ef7a3340e7b446606f01b6f900eee96768b7eedea"
   },
   {
     "path": "src/vba/FEMAccel.bas",
@@ -11506,13 +11506,13 @@
   },
   {
     "path": "src/vba/FEMCore.bas",
-    "bytes": 54435,
-    "sha256": "db6fc8b627f40ed2f8ed4a7dfb1ad2b1e6b29b3b942da9bc940940ab7e99384a"
+    "bytes": 54486,
+    "sha256": "444d3784bb3aa12fab414cc810a5edd91cceeeb3e8d0f8673e1ae60368f6821b"
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 340060,
-    "sha256": "2c36d82618b3ffc43a961b6c4d77f2675df13e3a8ade087a3c83cdb7a08f8f7a"
+    "bytes": 341282,
+    "sha256": "06187f67ed836c598add1a108f6083f57545eaf3f6119ae950879e69b45dd8b4"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -11561,8 +11561,8 @@
   },
   {
     "path": "src/vba/FEMIo.bas",
-    "bytes": 194247,
-    "sha256": "7dfa566b82bf9b284a201c0765d091927be6e1728b8d909b145f812f7f7e9381"
+    "bytes": 196064,
+    "sha256": "e2d8b6cc10fa1dfa6da6a9d563d40e71e2047ed3212a0e186dc78e53b2fcffed"
   },
   {
     "path": "src/vba/FEMJointWater.bas",
@@ -11591,13 +11591,13 @@
   },
   {
     "path": "src/vba/FEMNativeMat.bas",
-    "bytes": 15595,
-    "sha256": "f14b35c47e620491956f162bf03c54aad0382a908ba4f2b8e03228468551dce1"
+    "bytes": 15695,
+    "sha256": "5a42780744e252ea5d137bcecff718ab6ec06df33f5b5a5ffb54757a5b353618"
   },
   {
     "path": "src/vba/FEMPlasticLog.bas",
-    "bytes": 7548,
-    "sha256": "d9cc0a665f263f617a31afa99348e9f107bc94da7cc843e758744cc6fab17cf8"
+    "bytes": 7630,
+    "sha256": "409f813aab2dcb8e4e6e8210f95a5180c20f96303908d675ac7602f1518d0f75"
   },
   {
     "path": "src/vba/FEMPolicyLog.bas",
@@ -11606,8 +11606,8 @@
   },
   {
     "path": "src/vba/FEMPractical.bas",
-    "bytes": 7255,
-    "sha256": "0f39d154d02a7e487cc3094e7e48a0cadffdf6378b74126906da701d2de79ca2"
+    "bytes": 7913,
+    "sha256": "419b9480339d1430b5496de44b70de3e66971da4e346284034475afc5e0e715d"
   },
   {
     "path": "src/vba/FEMProgress.bas",
@@ -11631,18 +11631,18 @@
   },
   {
     "path": "src/vba/FEMSolver.bas",
-    "bytes": 196843,
-    "sha256": "9858fa6dda03090b2dfe247182602fdbfc2402321f0bf0b61bf02a9ed073ef9a"
+    "bytes": 196916,
+    "sha256": "8809e5841776955a43789dd00ca03c59208aab08fd22ef9a3acfcf997d74510a"
   },
   {
     "path": "src/vba/FEMStageEditor.bas",
-    "bytes": 16832,
-    "sha256": "a7a08f11876df3e745a227f9148edff94a712c3568f19b34413ff2f4133d7c72"
+    "bytes": 17387,
+    "sha256": "5efdbe659e4228d1e3f04fe4fc7a72bbc2ef70987bbbe1befe24e4fe2d2b8490"
   },
   {
     "path": "src/vba/FEMStageUi.bas",
-    "bytes": 47197,
-    "sha256": "9cb946206b7b40a201295e8d49f5c16b45922f5c82c35ebf443fc8074f00ffbb"
+    "bytes": 47048,
+    "sha256": "fadef86561f8812608c0a425fe0da695a3ca2e32cf0a7a6e80a16ccb103cc81a"
   },
   {
     "path": "src/vba/FEMStepRecovery.bas",
@@ -11671,8 +11671,8 @@
   },
   {
     "path": "src/vba/FEMUiInputs.bas",
-    "bytes": 26942,
-    "sha256": "fe6198eb333e27c746bd0f9f6fa709e08b14b91c1bf05e7bf9bcf32be47475c3"
+    "bytes": 26990,
+    "sha256": "a5df4fe91012b57a73b822eb84c95819721e39cf25aca6cbc4c03a1f4716c150"
   },
   {
     "path": "src/vba/FEMUiLayout.bas",
@@ -11686,8 +11686,8 @@
   },
   {
     "path": "src/vba/FEMUiValidation.bas",
-    "bytes": 15478,
-    "sha256": "6b3ca82f915fd28adbcdcf227f79332c50a252d2d7aecd147494f6b9c3e4393b"
+    "bytes": 15503,
+    "sha256": "9d20953a19421bd124828c044c1832bf2474aa3e3cb0d49e49c575373bc67520"
   },
   {
     "path": "src/vba/FEMViewIncrement.bas",
@@ -11701,8 +11701,8 @@
   },
   {
     "path": "src/vba/FEMWater.bas",
-    "bytes": 64861,
-    "sha256": "1c2076748d5d4a46d5ed8d7bb87f8432d99171f8e0ea30865e0e84d2abfeb3cd"
+    "bytes": 66966,
+    "sha256": "9ad77d7207134d2efd4d2f47c72c994a84d91e61978527e032887968e08051f7"
   },
   {
     "path": "src/vba/FEMWaterGeometry.bas",
@@ -11741,13 +11741,13 @@
   },
   {
     "path": "src/vba/ThisWorkbook.cls",
-    "bytes": 3245,
-    "sha256": "c027ad274920b16a8fe15ec5a2068886488c435b9cc1be272ed5913795954d18"
+    "bytes": 3275,
+    "sha256": "d9ea91ce3ba4bfaff9c644ce4124d995b192e61d7a324600b416f65e5e6a11ba"
   },
   {
     "path": "src/vba/modules.json",
-    "bytes": 6526,
-    "sha256": "2264956eae49bc8aa294d75116afc484da7356807368905916a505b98acbb095"
+    "bytes": 6818,
+    "sha256": "e0cd9b9a96c5f7fc7995f9076aab030d09796f107892f6bdc1617c91f3879d04"
   },
   {
     "path": "tests/annotate_fixed_stress_manual.py",
@@ -15261,8 +15261,8 @@
   },
   {
     "path": "src/vba/FEMBodyWeight.bas",
-    "bytes": 2444,
-    "sha256": "28fee95346bb93e28f176ffc745d34b8f27566b113c213a6acf814ff6de6eec2"
+    "bytes": 2565,
+    "sha256": "8e2d439ae396826614ff509d6848e3099edf780507ca73bc7af952b2835675cd"
   },
   {
     "path": "src/vba/FEMFaceSupport.bas",
@@ -15736,8 +15736,8 @@
   },
   {
     "path": "docs/DEFORMATION_PRIORITIES_20261202.md",
-    "bytes": 11312,
-    "sha256": "bd05c4498728b91e2982c3a00ad6f9f77a6f5d0bce311afdf22d060e0e4619dc"
+    "bytes": 11494,
+    "sha256": "b73c4f56f8cd09feb82f5d177309ad99dc9bede9fc99aa9d657f495fe13b7d19"
   },
   {
     "path": "docs/verification/deformation_20261202/build.json",
@@ -15786,28 +15786,28 @@
   },
   {
     "path": "src/vba/FEMDeformation.bas",
-    "bytes": 20588,
-    "sha256": "7cdeba6a987aaf0891e87832b8ae49361e22f26fd7b6550ecb7e187d281b5b8e"
+    "bytes": 22866,
+    "sha256": "4b19f30ff7291145361c62736adf3e1f850787d55dc7d3d9762e5d49e1c7ed8a"
   },
   {
     "path": "tests/build_deformation_workbook.py",
-    "bytes": 2768,
-    "sha256": "8267e843b36c5f0167172904549862478857d67c367c63cca740d6903bb53129"
+    "bytes": 3584,
+    "sha256": "ea01febb1b593a4c71a5ae22c210d7ad0c2ae06c8750667d0f21e4af42baf9ba"
   },
   {
     "path": "tests/check_deformation_compatibility.py",
-    "bytes": 3147,
-    "sha256": "4edfe122bcc569a24a1cf143c199eabfcfac5fcde2359193d8540edf97fe9ba1"
+    "bytes": 3227,
+    "sha256": "cd3206f0509f7d707edc6af23e20b572ca450f85a33858bd571dc734e3048261"
   },
   {
     "path": "tests/check_deformation_delivery.py",
-    "bytes": 3836,
-    "sha256": "1c4c33badae458dea88ccfb9d77e219d08fd6f6da83e1bfa417d47ac30bc2c0a"
+    "bytes": 4419,
+    "sha256": "74ea7c75b179796d80c9df50f7ca707531b07b575ee729cd6a483ce1da9dc0da"
   },
   {
     "path": "tests/check_deformation_priorities_excel.py",
-    "bytes": 7502,
-    "sha256": "f2db781938a8c30dac6d041cae75caa607162149f688be6565f63572c48e7fad"
+    "bytes": 7708,
+    "sha256": "a3997ba5e1d84d4767fa0c686765e24f3a9d92725bc46dcb797176a55e15beea"
   },
   {
     "path": "tests/check_deformation_regressions_excel.py",
@@ -15831,12 +15831,497 @@
   },
   {
     "path": "tests/package_deformation_priorities.py",
-    "bytes": 6590,
-    "sha256": "2463919e361688dfbcc4f275e17c476f6b992f5830a0c5f1774c3930851a5d07"
+    "bytes": 7514,
+    "sha256": "21b20ba4efe660d4ff945031a343ca85e017260f988c93f388021dd0688ffc45"
   },
   {
     "path": "delivery/2DSoilFEM_deformation_priorities_20261202.zip",
     "bytes": 23457577,
     "sha256": "e4df7c3e52e4b6cb0d7766f362eacee3a3adaf9a5caf7e7c5e849aeeaef2b720"
+  },
+  {
+    "path": "delivery/2DSoilFEM_1m_Fs1_issues87_89_20261203.zip",
+    "bytes": 95193133,
+    "sha256": "cc3163ad099258e41e0d77e40a6f2b7b29301ca69efd235963bece3ef01cbef1"
+  },
+  {
+    "path": "delivery/2DSoilFEM_deformation_issues87_89_20261203.zip",
+    "bytes": 24813395,
+    "sha256": "2bc2a4c7a8b6dee5ebb767608107f28432142bdf7f9cde7c07c648632169933d"
+  },
+  {
+    "path": "delivery/2DSoilFEM_issues87_89_Evidence_20261203.zip",
+    "bytes": 93820177,
+    "sha256": "1905fe6d172506566fe26e4c2b2876b81f3bd5e7170fc3641feadc52267f03ea"
+  },
+  {
+    "path": "docs/DEFORMATION_1M_RESTART_20261202.md",
+    "bytes": 7682,
+    "sha256": "f547d5c4ab6742ffcdbb2fed3232c656b074a98c24894358a31764f38457402b"
+  },
+  {
+    "path": "docs/DEFORMATION_GROUND_MODEL.md",
+    "bytes": 6833,
+    "sha256": "4fcb09f0912c7b1795d3ae08a4ba6db94daf3f9ccc9a0857e7e02dd58406f590"
+  },
+  {
+    "path": "docs/DEFORMATION_HYDROSTATIC_K0.md",
+    "bytes": 3061,
+    "sha256": "c115259792f12ee90bf712ab8d397481472294a0b69ba25102a79d272a1e6dd6"
+  },
+  {
+    "path": "docs/DEFORMATION_JOINT_HISTORY.md",
+    "bytes": 4078,
+    "sha256": "6e891f427751c8c64a26db23445c04e320b2d8bd5b08236efdbe54390bb89805"
+  },
+  {
+    "path": "docs/DEFORMATION_MATERIAL_SEPARATION.md",
+    "bytes": 3102,
+    "sha256": "e542d30176d466dce2397d3bf0c0e212c4b3b52a6e493ab4da800ae1f482ff45"
+  },
+  {
+    "path": "docs/DEFORMATION_STAGE_B_20261203.md",
+    "bytes": 6237,
+    "sha256": "48625442a4015f635fcb2d9437538973b8934cb2c1689f341b4fe632ee002aab"
+  },
+  {
+    "path": "docs/ISSUES87_89_20261203.md",
+    "bytes": 5332,
+    "sha256": "e1b8accb3f3009314d7f37b31f66cc3f24a47408b90614532c7660238ed5f58b"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/before_fix.json",
+    "bytes": 485,
+    "sha256": "c7f69e502a76d6b193b134f5c7645b9b4f2687bd29bcdf3eb61e8f41576f704a"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/build.json",
+    "bytes": 596,
+    "sha256": "de2e1a24e1331eda2fda956d30d16f07dbd7ba53e18608a9d4a0f43024238522"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/compatibility.json",
+    "bytes": 114534,
+    "sha256": "514b4847c0ee967bc1626791786cd45080063efda02d33d4b01bfd086cc1abab"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/core.json",
+    "bytes": 82947,
+    "sha256": "6ee2e32cd4b736f9ca61fc1833f6c665a1efede77ec5c4b578d2ce557813f850"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/delivery.json",
+    "bytes": 503,
+    "sha256": "04c7ba418efcdb6f493792c7204b45e1fa1f171e2e22441b71215d6b76fb5048"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/independent_gravity.json",
+    "bytes": 799,
+    "sha256": "e9b3ef3b462ebe24260145c5d4071fce44de00be78aedde41ef7531f857a6248"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/independent_loaded.json",
+    "bytes": 796,
+    "sha256": "728620743ba02234a7618f145b6d8cd7f41214634e2a970e5a407bed294a7548"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/independent_restart.json",
+    "bytes": 793,
+    "sha256": "0e4797c532a19f461cce98aa62571ac030b01c816fe11ff925b2a69e2782a4d1"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/small_native.json",
+    "bytes": 5046,
+    "sha256": "d917c0394ac92a357619bf01875f66b7805d873927bd6253d282a5e3e65bfde4"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/small_vba.json",
+    "bytes": 5045,
+    "sha256": "e228ca1ffc78406ceacc9f31dcfc5d66acea1f92c6e9f0ab1c7d7a8cb9a57a08"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/staging.json",
+    "bytes": 94744,
+    "sha256": "60b0963d8ea03f9a6a77a2423eea723642dcd9df1954aa2c5fee54b664ebbb03"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/structure_bending_preparation.json",
+    "bytes": 116384,
+    "sha256": "c85f200a690ffabff3285012c5f3dd7054df724cfcdacc7f5d191b9e66a5698c"
+  },
+  {
+    "path": "docs/verification/deformation_1m_20261202/verification.json",
+    "bytes": 2877,
+    "sha256": "136c6cc9ff91b22c80deb25e4a6141f3e7d357147017ddbd98017637475fc0a8"
+  },
+  {
+    "path": "docs/verification/deformation_ground_20261203/build.json",
+    "bytes": 596,
+    "sha256": "3dbe2bb8568bf4d90c5ddf944fac501dae07d0ede8c6ef372fddbd570720b528"
+  },
+  {
+    "path": "docs/verification/deformation_ground_20261203/compatibility.json",
+    "bytes": 114533,
+    "sha256": "f59919479f0fc7e1b758b1a93c94c5f00b14c7e7167fc4dc87d9a966eb56f4dd"
+  },
+  {
+    "path": "docs/verification/deformation_ground_20261203/default_core.json",
+    "bytes": 82936,
+    "sha256": "26f174dff8cb3b00b351bc83e82c72a62005837ea4032235ca5403b2dfaae875"
+  },
+  {
+    "path": "docs/verification/deformation_ground_20261203/model.json",
+    "bytes": 75316,
+    "sha256": "e30d292200aad88692990d44059d62677abf6dab051ada60842ce050590b3415"
+  },
+  {
+    "path": "docs/verification/deformation_ground_20261203/structure.json",
+    "bytes": 116752,
+    "sha256": "e4d1e86e11fd6df4ade1d03e9836e26208ef519c8e2ebdd1ee1682db10e08304"
+  },
+  {
+    "path": "docs/verification/deformation_materials_20261203/comparison.json",
+    "bytes": 6308,
+    "sha256": "ed4a4541df10d0c9b25bbad06c716159e9860670073eeae964547ca85294d560"
+  },
+  {
+    "path": "docs/verification/deformation_materials_20261203/concrete_e.json",
+    "bytes": 2893,
+    "sha256": "123566f197ca7a401621c8f00efdfeeebdb350d311ac87d2eaa9ac46ee645525"
+  },
+  {
+    "path": "docs/verification/deformation_materials_20261203/independent_gravity.json",
+    "bytes": 813,
+    "sha256": "bd94041ccc51af1619bb34431e71589e9c0364a0a380d6e388969ba351a05fde"
+  },
+  {
+    "path": "docs/verification/deformation_materials_20261203/independent_loaded.json",
+    "bytes": 808,
+    "sha256": "999c3ea3daf986c3a1672f759337337bf946a623e5e6727d193fd3ffc1e776dc"
+  },
+  {
+    "path": "docs/verification/deformation_materials_20261203/independent_restart.json",
+    "bytes": 805,
+    "sha256": "8ff0170fe3ed6a90cfdf82ea0c6cfacf3656cc199f96674755b60206dd5aa4b8"
+  },
+  {
+    "path": "docs/verification/deformation_materials_20261203/same_e.json",
+    "bytes": 2877,
+    "sha256": "136c6cc9ff91b22c80deb25e4a6141f3e7d357147017ddbd98017637475fc0a8"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/1m.json",
+    "bytes": 2877,
+    "sha256": "fc910d143cfcbb58832bbde61c92a57ffacd14bca2ce8a0915b1b53d1be63094"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/build.json",
+    "bytes": 596,
+    "sha256": "ad04cde6783483cd9538a2291441e5c96b30e0f91221aa1345fb282222922f30"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/compatibility.json",
+    "bytes": 116484,
+    "sha256": "00d98a14e7f1775180b724705f59f8370c38df8637118e1659fadc133e303808"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/core.json",
+    "bytes": 82931,
+    "sha256": "ff1aa572a69139e03da4e454cffc6526f96696e66b453aeb94ac051ee4c32bda"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/default_comparison.json",
+    "bytes": 636,
+    "sha256": "67768f95be99331f5b4d74c098edc7cfde57597447e839535e8e2bd802e67603"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/ground.json",
+    "bytes": 75482,
+    "sha256": "4955c9c926662a2120444dfe2b7915e55f0e293ef928137fe2366a09984eb4e9"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/ground_mixed.json",
+    "bytes": 15536,
+    "sha256": "fa5e948f28b327080d4d2b861fa290f562eb85d87edd79a2af10438e214f2634"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/independent_gravity.json",
+    "bytes": 864,
+    "sha256": "470e690802a129b93cf2b1f93fbfa4c88c01d6dc70df8b0cbeab180c1958eb1e"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/independent_loaded.json",
+    "bytes": 861,
+    "sha256": "92acbf67bfc9b3a8105bbdcfe4253c1ac7013f53c83185c3204dcae14067cc8b"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/independent_restart.json",
+    "bytes": 858,
+    "sha256": "2f660d3a02501c9a2e8686fde03b1a2acfcdfabcd0769f3ec468583f6274ea5c"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/joint.json",
+    "bytes": 51016,
+    "sha256": "887f3178fea9332b890fb66eff4e2af8069bae0b5bc273de45b5390e7b829f7d"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/staging.json",
+    "bytes": 94732,
+    "sha256": "e8da4010e6a7c018862592d95d0f3f78ad14b5952d6a4cb84fef1aaea2ad1641"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/structure.json",
+    "bytes": 116752,
+    "sha256": "ce9b8f4537b99158cd278ff418c0a4cbb11fdf4ae111690d470ab4775001f1a2"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/summary.json",
+    "bytes": 3574,
+    "sha256": "a2adfbc2ce2d1516214ece2973cb8e69657ed41d3182e67966543942631e2bd9"
+  },
+  {
+    "path": "docs/verification/deformation_stage_b_20261203/wet_k0.json",
+    "bytes": 87194,
+    "sha256": "30c89be3a60d946e6e7b63e378d86db3155fbf5cf67343815d802da2baa4417e"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/1m_full.json",
+    "bytes": 2877,
+    "sha256": "566365040d9b0c91f6b94647ac46ea0e8d007be7f333ce59235d367cc3921746"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/1m_unchanged.json",
+    "bytes": 636,
+    "sha256": "0f0b6784972825cae740402d311af047db8c89db349b80182ff1e857dbd99116"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/build.json",
+    "bytes": 596,
+    "sha256": "66740efb5646fbe59d8748b9bc63da7a285bce0b5730c1f6eb301c65d1358990"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/compatibility.json",
+    "bytes": 116476,
+    "sha256": "85818bc294d2052edd4c7ca47ef015f8535f223a5edeeef04da15af672561ea0"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/core.json",
+    "bytes": 82931,
+    "sha256": "f5500aa9df8aaee79038e5c0cd028d1d1fc969c80320764ed172484b02a88d5e"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/delivery_verified.json",
+    "bytes": 354,
+    "sha256": "ea79770da0bce1683637e75bf90ce9430256cf3a156e826bd11689732e1227cf"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/ground.json",
+    "bytes": 75485,
+    "sha256": "77c6cdf24e624b08d6ee405a18811d2a7820cd26fa0f3bfa3d4b604c3c867b4f"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/ground_mixed.json",
+    "bytes": 15537,
+    "sha256": "7d1db538c797d64a60e7b7bc4a3ebdbe0c978149f9123558d5a2a5252daf67c7"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/independent_gravity.json",
+    "bytes": 852,
+    "sha256": "1020856ad94ce74cc6cd6f0b19d3add11dd66566e918f2fd6746fe412e30ad6e"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/independent_loaded.json",
+    "bytes": 849,
+    "sha256": "ed9acc7a3d88a0cc5c6d33a148bd7921aefcefc33299ecb8130d777d7c2ef802"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/independent_restart.json",
+    "bytes": 846,
+    "sha256": "dea4f1a597a75f09ddf77d0adae8eff82cd52a88745afd848c3bd36288ce7aee"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/initialization.json",
+    "bytes": 474,
+    "sha256": "f6d03d351c72c17976f9e90ad93ac8c8ad34f47bd1e253bdf547df321c46c97b"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/joint.json",
+    "bytes": 51021,
+    "sha256": "6b4ad658f97791913e5aef01fb3785c263197d440006dee96383f80777439995"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/reference_integrity.json",
+    "bytes": 10094,
+    "sha256": "b9d234656b41f456ac9d256d1832412151dd0a58255b03c68156f46f067bc5d4"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/reproduce_choices.json",
+    "bytes": 5428,
+    "sha256": "9f8a967f1d40c187d1012b5123568e2e7e937075fb4beb2a9864f2b224b61226"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/reproduce_reference.json",
+    "bytes": 4555,
+    "sha256": "61f733bd4d59a3a9805c9de2d9cc6fdf746fa373ee5fcedb424f72adb5f8c649"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/result_delivery.json",
+    "bytes": 528,
+    "sha256": "a3faf4ceb3a589080021e69c7dfcf3640b5576572509b7a0da8929496cfd6570"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/stage_options.json",
+    "bytes": 5633,
+    "sha256": "a03e00fa2a1a9de993c5cde7880208d6d6b02ec97b16aff510fa36d94725e43a"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/staging.json",
+    "bytes": 94732,
+    "sha256": "0ab2600c0bd88bdf1a6b92f707cb9a602d88022d2e67be6a38fe52c21ee8c34c"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/structure.json",
+    "bytes": 116750,
+    "sha256": "d0d65e31b5110a65053792b9ba4eb36a55ad8871168feaa4cc5dbe08b10ec592"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/summary.json",
+    "bytes": 7629,
+    "sha256": "a6886f58a238fbd349d8b1a2c2b594ab8642623b46612bc432d33cca2f08bfda"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/ui.json",
+    "bytes": 401,
+    "sha256": "8e907780be3b4fdb323a1f949f424296781fb8c42c50fd0fa416c4a34723bd71"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/wet_k0.json",
+    "bytes": 87195,
+    "sha256": "de9e598332c3850ccada24a627c9ff0d65ce6ba8e053b9bced965f54f568ca0a"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/zip_negative_baseline.json",
+    "bytes": 1433,
+    "sha256": "f2c9fb9cd2422ca40b6b28cfb6d7f43ce2aadf431386f92179fc502a089352c2"
+  },
+  {
+    "path": "docs/verification/issues87_89_20261203/zip_negative_fixed.json",
+    "bytes": 1430,
+    "sha256": "1365caee3753f30dc3d6f8d92d29a5aa7f077f8e173067811bcb3de697f8b0a6"
+  },
+  {
+    "path": "src/vba/FEMGround.bas",
+    "bytes": 32420,
+    "sha256": "f4b57ffe91f160cc7f6407842309008dbfb5b4bd46c4b64524522220d90be6ea"
+  },
+  {
+    "path": "src/vba/FEMJointHistory.bas",
+    "bytes": 3939,
+    "sha256": "38c62e8460dbef2ccce6330f473a589d5376c1d30a7585103cce35f5b4169748"
+  },
+  {
+    "path": "src/vba/FEMRestartNumerics.bas",
+    "bytes": 5632,
+    "sha256": "788febb1dbd9e762352b93c1d7e287dde0606d68c298cb7dbca5f88018259960"
+  },
+  {
+    "path": "tests/check_deformation_1m_default_compare.py",
+    "bytes": 1953,
+    "sha256": "3e1be96222cf5d16b8cb3a2af30f6fb915fd16caa91619a47329171759c3a24c"
+  },
+  {
+    "path": "tests/check_deformation_1m_run.py",
+    "bytes": 8302,
+    "sha256": "5f940fb02b811f76a1bcbb1f996ebde9dabb7614218140cbbb9b3c46fe00a2a7"
+  },
+  {
+    "path": "tests/check_deformation_checkpoint_1m.py",
+    "bytes": 3546,
+    "sha256": "deb1191fb34c53d3d59260fadda90c3bd22772cccdf82a54a4988933bc9c51e6"
+  },
+  {
+    "path": "tests/check_deformation_delivery_security.py",
+    "bytes": 3818,
+    "sha256": "0aa54c7e5608d8cde5dff8d89ea4d3e967f1252c2036028877814b313f5dbdb6"
+  },
+  {
+    "path": "tests/check_deformation_ground_excel.py",
+    "bytes": 15845,
+    "sha256": "2acf4e7174fc07294de252e028d549b00bbd927ef9a65fcd0dc6f687d2be211a"
+  },
+  {
+    "path": "tests/check_deformation_ground_mixed_excel.py",
+    "bytes": 4916,
+    "sha256": "ad405ea210b06701d394f39dc3bc8932febc0a305828db73dfafbd5cb1a7124d"
+  },
+  {
+    "path": "tests/check_deformation_joint_history_excel.py",
+    "bytes": 12497,
+    "sha256": "12f75897afc4be58f754431d3fed548cd0e712dbb0fc2d8b565be719f6869175"
+  },
+  {
+    "path": "tests/check_deformation_material_comparison.py",
+    "bytes": 3743,
+    "sha256": "b1a44f281da8acbd6460c154516a6ab4e03f62312468f4658804d2ef9f3e1905"
+  },
+  {
+    "path": "tests/check_deformation_restart_excel.py",
+    "bytes": 6379,
+    "sha256": "1ad42bf9634ee00a85cb34cb6679386072c926be5ce14d1037750258f0f5d244"
+  },
+  {
+    "path": "tests/check_deformation_structure_excel.py",
+    "bytes": 3960,
+    "sha256": "1eb5001afb9e50e578a92401a108d0c430acb39ffe232deb5014e767590ad7da"
+  },
+  {
+    "path": "tests/check_deformation_wet_k0_excel.py",
+    "bytes": 6683,
+    "sha256": "7d30601df8cd00e1de055b1a0dfd3f14b3a674cb3665c2a755c1c5ae532b30fc"
+  },
+  {
+    "path": "tests/check_reference_integrity_excel.py",
+    "bytes": 5199,
+    "sha256": "a66c4c45dcc595835a4f827942fec08c869209dc436ef59772d2ce459359f542"
+  },
+  {
+    "path": "tests/check_stage_choices_excel.py",
+    "bytes": 3562,
+    "sha256": "3f690e5fbf307091fa52e70134d591cb5c8c8d84abf730a7401d6b3ea44e93e0"
+  },
+  {
+    "path": "tests/deformation_delivery_contract.py",
+    "bytes": 1266,
+    "sha256": "efcb8c0f1cc3859e620e4544a11a39aa66d6dc4f79bdb8ac8d73ac3141695831"
+  },
+  {
+    "path": "tests/deformation_ground_models.py",
+    "bytes": 3592,
+    "sha256": "ec1e0dde7dac7f3cf855f6e524431965c756be3f960855e5f7964b474a63ee38"
+  },
+  {
+    "path": "tests/package_deformation_1m.py",
+    "bytes": 5087,
+    "sha256": "a87e6c4a2233ec1f2e78393dee731b7724e2d170a0dd82a4a28d0a91a8e3b8ec"
+  },
+  {
+    "path": "tests/package_deformation_issue_results.py",
+    "bytes": 6705,
+    "sha256": "a9b00d7e2337c186bc775be00e4a6dbe17140a072884e9b98313ea32e831701d"
+  },
+  {
+    "path": "tests/package_deformation_stage_b.py",
+    "bytes": 7399,
+    "sha256": "297850eb6c87051773e5a5111ef8d8f0f26b49ed8448f1230d5a8393e2cf25ae"
+  },
+  {
+    "path": "tests/run_deformation_1m_excel.py",
+    "bytes": 11142,
+    "sha256": "389302c0c95c1729dedca4c683f5dd75aa66fe4b53dae16de3f88dadb079e2dc"
+  },
+  {
+    "path": "tests/summarize_deformation_stage_b.py",
+    "bytes": 6933,
+    "sha256": "a69249331108d02c3c09e75d3091baf4c000c48e4600dd13b011e015132a12d6"
   }
 ]
