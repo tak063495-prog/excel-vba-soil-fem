@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "archive_sha256": "e4df7c3e52e4b6cb0d7766f362eacee3a3adaf9a5caf7e7c5e849aeeaef2b720",
+  "files": 537,
+  "registered_modules": 61,
+  "primary_embedded_modules": 109,
+  "core_cases": 17,
+  "staging_cases": 18,
+  "scope": "Offline integrity and recorded actual-Excel regressions; not a new 1m full SRM or field calibration.",
+  "archive": "delivery/2DSoilFEM_deformation_priorities_20261202.zip",
+  "archive_bytes": 23457577
+}

@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": [
+    "python tests/check_issues80_82_delivery.py",
+    "python tests/check_full_srm_1m_delivery.py"
+  ],
+  "scope": "Frozen historical artifacts and results, archived code/inputs/constants and original 3DLLs; no physical rerun"
+}

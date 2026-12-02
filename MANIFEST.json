@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 36279,
-    "sha256": "cbbece79db7764a82a816d940b4dab2c51678a7314096d23798cf63742d13898"
+    "bytes": 36979,
+    "sha256": "fca93aa1b3efe401395cd67ed4bba60d2da5874c1e3cb70a24cb1c5e312c0985"
   },
   {
     "path": "docs/ACCELERATION_HISTORY.md",
@@ -11491,8 +11491,8 @@
   },
   {
     "path": "src/vba/FEM.bas",
-    "bytes": 184901,
-    "sha256": "c79f970997ecdf9669d660fefeaae8ccdda883deb161ceafed8854072c2b9212"
+    "bytes": 184958,
+    "sha256": "b74f0169cb97cbec7a5f1dbcd04130d6ff207587d18239506131577aae51ee55"
   },
   {
     "path": "src/vba/FEMAccel.bas",
@@ -11506,13 +11506,13 @@
   },
   {
     "path": "src/vba/FEMCore.bas",
-    "bytes": 54418,
-    "sha256": "df69a430930e227d83a729b9afc951e00c889a48650a43061a394fec94532b3d"
+    "bytes": 54435,
+    "sha256": "db6fc8b627f40ed2f8ed4a7dfb1ad2b1e6b29b3b942da9bc940940ab7e99384a"
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 337969,
-    "sha256": "748fcd752579c4becdb885bdd3104c6db9bc0f3fae943c6f91095317fec24ab7"
+    "bytes": 340060,
+    "sha256": "2c36d82618b3ffc43a961b6c4d77f2675df13e3a8ade087a3c83cdb7a08f8f7a"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -11561,8 +11561,8 @@
   },
   {
     "path": "src/vba/FEMIo.bas",
-    "bytes": 193286,
-    "sha256": "dd0bf65bcb4d890871ece0ec84138fcd185b4811db0ae589a88ae2445daadad8"
+    "bytes": 194247,
+    "sha256": "7dfa566b82bf9b284a201c0765d091927be6e1728b8d909b145f812f7f7e9381"
   },
   {
     "path": "src/vba/FEMJointWater.bas",
@@ -11636,13 +11636,13 @@
   },
   {
     "path": "src/vba/FEMStageEditor.bas",
-    "bytes": 16590,
-    "sha256": "8a96fbeeb4f9e9bf1310fcf544251d907a37617894a8a1ea15ca3cf4fb33071c"
+    "bytes": 16832,
+    "sha256": "a7a08f11876df3e745a227f9148edff94a712c3568f19b34413ff2f4133d7c72"
   },
   {
     "path": "src/vba/FEMStageUi.bas",
-    "bytes": 47040,
-    "sha256": "58b73d986839408dcf1508dd897232b56b84f64dab1bf58a9d4bfa715013e3a7"
+    "bytes": 47197,
+    "sha256": "9cb946206b7b40a201295e8d49f5c16b45922f5c82c35ebf443fc8074f00ffbb"
   },
   {
     "path": "src/vba/FEMStepRecovery.bas",
@@ -11671,8 +11671,8 @@
   },
   {
     "path": "src/vba/FEMUiInputs.bas",
-    "bytes": 26843,
-    "sha256": "f4f746a00d0beb20bb8d30d86908433dd32dd566c66a01b3494bedbb2cf69a0c"
+    "bytes": 26942,
+    "sha256": "fe6198eb333e27c746bd0f9f6fa709e08b14b91c1bf05e7bf9bcf32be47475c3"
   },
   {
     "path": "src/vba/FEMUiLayout.bas",
@@ -11686,8 +11686,8 @@
   },
   {
     "path": "src/vba/FEMUiValidation.bas",
-    "bytes": 15428,
-    "sha256": "ac1dca118432ec9c0b3d61f16d1c2197b639bcb5d39f95e8a02b38ee6da90426"
+    "bytes": 15478,
+    "sha256": "6b3ca82f915fd28adbcdcf227f79332c50a252d2d7aecd147494f6b9c3e4393b"
   },
   {
     "path": "src/vba/FEMViewIncrement.bas",
@@ -11696,8 +11696,8 @@
   },
   {
     "path": "src/vba/FEMViewer.bas",
-    "bytes": 36314,
-    "sha256": "a08368fb27343c5ab009c1b4e1688c83db8b11cc1487de4e42c45e4b38f459b1"
+    "bytes": 36519,
+    "sha256": "73440c25bd1176308d8a13a1bd77652d94cf6ee43c8960667d36ad2576b27fd6"
   },
   {
     "path": "src/vba/FEMWater.bas",
@@ -11746,8 +11746,8 @@
   },
   {
     "path": "src/vba/modules.json",
-    "bytes": 6415,
-    "sha256": "a0756314aa4df383eb6df9b7a96e90d92a6d469f9bbc9b99b832c1de5aca43de"
+    "bytes": 6526,
+    "sha256": "2264956eae49bc8aa294d75116afc484da7356807368905916a505b98acbb095"
   },
   {
     "path": "tests/annotate_fixed_stress_manual.py",
@@ -15266,8 +15266,8 @@
   },
   {
     "path": "src/vba/FEMFaceSupport.bas",
-    "bytes": 14126,
-    "sha256": "80cfcef8aeaf9825c1bb26f3dca5397365b6b14642cc34223b525ebf47429dcf"
+    "bytes": 14152,
+    "sha256": "f701618a32e13d5b39a7f960bd52f893719918a6f546197f35aa1f5d4d517d15"
   },
   {
     "path": "src/vba/FEMIterationProgress.bas",
@@ -15666,8 +15666,8 @@
   },
   {
     "path": "tests/check_issues80_82_delivery.py",
-    "bytes": 3718,
-    "sha256": "7fd7a44ff03b8c6519018213da46ca60fc62f3013505bdd1ee7bb24cbd9e4905"
+    "bytes": 3822,
+    "sha256": "4a7357c92c803fa65aa0df4e696d123a5a0811c2dd04e833d7ac479a2992dd2e"
   },
   {
     "path": "tests/check_issues80_82_excel.py",
@@ -15733,5 +15733,110 @@
     "path": "docs/verification/issue85_20261201/after.json",
     "bytes": 2291,
     "sha256": "fe99e2ce8fa7f67cbba38e686f04fda39d63c07246c7e18f1d9166087b8c9793"
+  },
+  {
+    "path": "docs/DEFORMATION_PRIORITIES_20261202.md",
+    "bytes": 11312,
+    "sha256": "bd05c4498728b91e2982c3a00ad6f9f77a6f5d0bce311afdf22d060e0e4619dc"
+  },
+  {
+    "path": "docs/verification/deformation_20261202/build.json",
+    "bytes": 596,
+    "sha256": "1d5f13e1bfda2641f23fb443e75e659ce4cb4410a75fab4db5530b0ee4008952"
+  },
+  {
+    "path": "docs/verification/deformation_20261202/compatibility.json",
+    "bytes": 114526,
+    "sha256": "9ceb095864f4c17ba5c03d1699b8dee2da14ecebf03f54a2a2dcb7d88f9e9064"
+  },
+  {
+    "path": "docs/verification/deformation_20261202/core.json",
+    "bytes": 76187,
+    "sha256": "cd9e8b3a46f1a767fa35629477c30602e5c9249c9e153f37bb14f2393f771193"
+  },
+  {
+    "path": "docs/verification/deformation_20261202/delivery.json",
+    "bytes": 446,
+    "sha256": "a9d85fa21fb96b5a60f53dbc4c0cf2820c78128e645b53a76b7a6b0761c47820"
+  },
+  {
+    "path": "docs/verification/deformation_20261202/historical_archives.json",
+    "bytes": 269,
+    "sha256": "647fa3b570e765130ebf69add1006940a8e147de4512bc6ef2b4ea432f16b2aa"
+  },
+  {
+    "path": "docs/verification/deformation_20261202/initialization_1m.json",
+    "bytes": 474,
+    "sha256": "a67a6b4d779eed1617b621ddcb811fac39d20dccc57b9b8d6ee634325f1aa355"
+  },
+  {
+    "path": "docs/verification/deformation_20261202/staging.json",
+    "bytes": 87299,
+    "sha256": "8394e52da4f371c17bbcdca8bc6b540f52ea94db10a414aa4492f1e15a06d93a"
+  },
+  {
+    "path": "docs/verification/deformation_20261202/ui.json",
+    "bytes": 401,
+    "sha256": "5d325856964c5a980371231bb20f2993a8370a22832167d4b704e50ed0a46754"
+  },
+  {
+    "path": "docs/verification/deformation_20261202/ui_packaged.json",
+    "bytes": 401,
+    "sha256": "76326300d0657d369ab937c287bccd03921fba5eb1d2f3f69418c81e6b90d452"
+  },
+  {
+    "path": "src/vba/FEMDeformation.bas",
+    "bytes": 20588,
+    "sha256": "7cdeba6a987aaf0891e87832b8ae49361e22f26fd7b6550ecb7e187d281b5b8e"
+  },
+  {
+    "path": "tests/build_deformation_workbook.py",
+    "bytes": 2768,
+    "sha256": "8267e843b36c5f0167172904549862478857d67c367c63cca740d6903bb53129"
+  },
+  {
+    "path": "tests/check_deformation_compatibility.py",
+    "bytes": 3147,
+    "sha256": "4edfe122bcc569a24a1cf143c199eabfcfac5fcde2359193d8540edf97fe9ba1"
+  },
+  {
+    "path": "tests/check_deformation_delivery.py",
+    "bytes": 3836,
+    "sha256": "1c4c33badae458dea88ccfb9d77e219d08fd6f6da83e1bfa417d47ac30bc2c0a"
+  },
+  {
+    "path": "tests/check_deformation_priorities_excel.py",
+    "bytes": 7502,
+    "sha256": "f2db781938a8c30dac6d041cae75caa607162149f688be6565f63572c48e7fad"
+  },
+  {
+    "path": "tests/check_deformation_regressions_excel.py",
+    "bytes": 8277,
+    "sha256": "65d8afeee4128fdd98872395f9f4453304794e57c03a923e36d45aeb8114e4e7"
+  },
+  {
+    "path": "tests/check_deformation_staging_excel.py",
+    "bytes": 9318,
+    "sha256": "e194005eb263254c08934a0843db4c18e0b23236cc261f1e1955f27c58481527"
+  },
+  {
+    "path": "tests/check_deformation_ui_excel.py",
+    "bytes": 3111,
+    "sha256": "84bb68ba6f8457f3200d6a890da1a9b2349f39602552d2ba077383008b16dc0c"
+  },
+  {
+    "path": "tests/deformation_models.py",
+    "bytes": 2221,
+    "sha256": "9a9b583a807b5dc84be38795810d477f919a03cfc653812f103c56d4e89e3004"
+  },
+  {
+    "path": "tests/package_deformation_priorities.py",
+    "bytes": 6590,
+    "sha256": "2463919e361688dfbcc4f275e17c476f6b992f5830a0c5f1774c3930851a5d07"
+  },
+  {
+    "path": "delivery/2DSoilFEM_deformation_priorities_20261202.zip",
+    "bytes": 23457577,
+    "sha256": "e4df7c3e52e4b6cb0d7766f362eacee3a3adaf9a5caf7e7c5e849aeeaef2b720"
   }
 ]

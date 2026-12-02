@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "source_sha256": "d9933b3d556a2ef1b9719a184c04812915e9578764b64253e26dd9916d56e11b",
+  "result": [
+    true,
+    "基準工程ID",
+    "有効要素に接続(1/0)",
+    1,
+    4143
+  ],
+  "active_node_flags_checked": true,
+  "scope": "Fresh Excel reopen of hypothetical 2m ground + removed 2m fill; front UI construction table and saved reference drawing, no solve"
+}

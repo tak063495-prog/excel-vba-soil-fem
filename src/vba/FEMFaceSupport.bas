@@ -102,7 +102,7 @@ NextInput:
   For r = 2 To stages.cells(stages.rows.count, 1).End(xlUp).row
     If Val(CStr(stages.cells(r, 5).value2)) <> 0# Then
       mode = P3NormalizeStageKind(CStr(stages.cells(r, 2).value2))
-      If mode <> "GRAVITY" And mode <> "LOAD" And mode <> "UNLOAD" And mode <> "APPLY" And mode <> "SRM" Then SupportFail "壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。"
+      If mode <> "GRAVITY" And mode <> "LOAD" And mode <> "UNLOAD" And mode <> "APPLY" And mode <> "SRM" And mode <> "REFERENCE_U" Then SupportFail "壁面支持は静的GRAVITY/LOAD/UNLOAD/SRMのみです。"
     End If
   Next r
   Set ws = ThisWorkbook.Worksheets("水条件")

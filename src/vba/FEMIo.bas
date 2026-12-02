@@ -112,6 +112,7 @@ Private Sub FEMRebuildSettingsLayout(ByVal ws As Worksheet)
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MESH_BC_PIN_CORNER", "メッシュ", "剛体モード止め", "NONE", "AUTO=底面の最小X節点をXY固定 / NONE=しない", True
   writeRow = writeRow + 1
   FEMPutSection ws, writeRow, "2. 解析（共通）"
+  FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "DEFORMATION_MODE", "解析", "変形解析モード", 0, "1=元強度・入力流れ則による施工変位解析。FLOW_POLICY=INCONSISTENT、SRM/旧RESETとは別実行。0=従来経路。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "WEIGHT_MODE", "解析", "自重", "TOTAL", "TOTALのみ。入力γによる自重。水圧・外水圧は水条件で別途計算（自重を自動で水中重量へ変更しない）", True
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "Q8_HOURGLASS_FACTOR", "解析", "アワーグラス係数", 0.05, "0～1", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "RCM_POLICY", "解析", "RCM", "AUTO", "AUTO=帯幅が減るときだけ並び替え / ON=必ずRCM / OFF=入力順", True
@@ -161,6 +162,7 @@ Private Sub FEMRebuildSettingsLayout(ByVal ws As Worksheet)
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "VIEW_MIN_X", "表示", "原点X", 1000#, "作図原点X", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "VIEW_MAX_Y", "表示", "原点Y", 1000#, "作図原点Y", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "VIEW_SCALE", "表示", "スケール", 50#, "座標→図形", False
+  FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "VIEW_DEFORMATION_REFERENCE", "表示", "施工基準差分で変形図", 0, "1=REFERENCE_Uからの差分変位で描画。全変位・力・応力は変更しない。0=全変位。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "VIEW_DISP_SCALE", "表示", "変位倍率", 100#, "変形図", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "VIEW_COLOR_RESULT", "表示", "色付け", 18#, "P1結果ID", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "VIEW_SCALE_MODE", "表示", "色スケール", "SYMMETRIC", "AUTO=最大最小 / SYMMETRIC=正負対称 / USER=手入力", True
@@ -2287,6 +2289,7 @@ Private Function FEMIoContentHash() As String
   If Len(FaceSupportSignature) > 0 Then h = FEMIoMixText(h, FaceSupportSignature)
   h = FEMIoMixText(h, UCase$(Trim$(P6ReadTextSetting("RCM_POLICY", "AUTO"))))
   h = FEMIoMixText(h, UCase$(Trim$(P6ReadTextSetting("FLOW_POLICY", "INCONSISTENT"))))
+  If FEMDeformationMode() Then h = FEMIoMixText(h, "DEFORMATION_MODE_V1")
   ' Older DAVIS+SRM checkpoints included an unbounded elastic hourglass
   ' force. Reject that incompatible operator while preserving other histories.
   If P3SrmEnabled And UCase$(Trim$(P6ReadTextSetting("FLOW_POLICY", "INCONSISTENT"))) = "DAVIS" And P6ReadSetting("Q8_HOURGLASS_FACTOR", 0.05) > 0# Then h = FEMIoMixText(h, "SRM_MC_FORCE_V2")
@@ -2483,6 +2486,7 @@ Public Sub FEMIoExportStage(ByVal stageNo As Long, ByVal kindText As String, ByV
     If Not FEMIoWriteGauss(tmpFolder) Then GoTo ExportFail
     If Not GWWriteCheckpoint(tmpFolder) Then GoTo ExportFail
     If Not FSWriteCheckpoint(tmpFolder) Then GoTo ExportFail
+    If Not FEMReferenceWrite(tmpFolder) Then GoTo ExportFail
     If FSActive Then
       If Not FEMIncrementWriteFile(tmpFolder) Then GoTo ExportFail
     End If
@@ -2520,6 +2524,7 @@ Public Function FEMIoExportTime(ByVal folder As String, ByVal stageId As Long, B
   If Not FEMIoWriteOrigin(tmp) Then GoTo Failed
   If Not GWWriteCheckpoint(tmp) Then GoTo Failed
   If Not FSWriteCheckpoint(tmp) Then GoTo Failed
+  If Not FEMReferenceWrite(tmp) Then GoTo Failed
   If Not FEMIncrementWriteFile(tmp) Then GoTo Failed
   If Not PlasticLogWrite(tmp) Then GoTo Failed
   If branch Then
@@ -3101,6 +3106,10 @@ ReadSelectedCheckpoint:
   End If
   If Not FEMIoLoadOrigin(stageFolder) Then
     SetAnalysisFailure RESULT_INPUT_ERROR, "origin.csv が不完全です。RESET/MATSET originを復元できないため再開できません。", vbObjectError + 3100, -1, -1, 0, 0
+    Exit Function
+  End If
+  If Not FEMReferenceRead(stageFolder, femIoResumeIndex) Then
+    SetAnalysisFailure RESULT_INPUT_ERROR, "変位基準CSVが欠損・重複・不正です。保存状態を復元できません。", vbObjectError + 8253, -1, -1, 0, 0
     Exit Function
   End If
   P3CommitMaterialState

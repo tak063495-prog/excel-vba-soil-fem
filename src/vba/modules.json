@@ -298,5 +298,10 @@
         "name": "FEMSparse",
         "file": "FEMSparse.bas",
         "type": 1
+    },
+    {
+        "name":  "FEMDeformation",
+        "file":  "FEMDeformation.bas",
+        "type":  1
     }
 ]
