@@ -76,20 +76,30 @@ End Function
 
 Public Sub FSLedgerRead(ByVal folder As String)
   Dim f As Integer, line As String, fields() As String, e As Long
+  Dim failedNumber As Long, failedSource As String, failedDescription As String
+  On Error GoTo Failed
   f = FreeFile: Open folder & Application.PathSeparator & "fixed_stress_volume.csv" For Input As #f
   Line Input #f, line
-  If line <> "element,active,content_m3,known,reference_volume_m3" Then Close #f: FSCoupledInputError "流体量履歴の列が不正です。"
+  If line <> "element,active,content_m3,known,reference_volume_m3" Then FSCoupledInputError "流体量履歴の列が不正です。"
   For e = 0 To NumberOfElement - 1
-    If EOF(f) Then Close #f: FSCoupledInputError "流体量履歴が不足しています。"
+    If EOF(f) Then FSCoupledInputError "流体量履歴が不足しています。"
     Line Input #f, line: fields = Split(line, ",")
-    If UBound(fields) <> 4 Then Close #f: FSCoupledInputError "流体量履歴が不完全です。"
-    If fields(0) <> CStr(e + 1) Or fields(1) <> IIf(mActive(e), "1", "0") Or (fields(3) <> "0" And fields(3) <> "1") Then Close #f: FSCoupledInputError "流体量履歴の接続が一致しません。"
+    If UBound(fields) <> 4 Then FSCoupledInputError "流体量履歴が不完全です。"
+    If fields(0) <> CStr(e + 1) Or fields(1) <> IIf(mActive(e), "1", "0") Or (fields(3) <> "0" And fields(3) <> "1") Then FSCoupledInputError "流体量履歴の接続が一致しません。"
     mContent(e) = FSCheckpointNumber(fields(2)): mVolume(e) = FSCheckpointNumber(fields(4)): mKnown(e) = (fields(3) = "1")
-    If mVolume(e) < 0# Then Close #f: FSCoupledInputError "流体量履歴の体積が不正です。"
+    If mVolume(e) < 0# Then FSCoupledInputError "流体量履歴の体積が不正です。"
   Next e
-  If Not EOF(f) Then Close #f: FSCoupledInputError "流体量履歴に余分な行があります。"
-  Close #f
+  If Not EOF(f) Then FSCoupledInputError "流体量履歴に余分な行があります。"
+  Close #f: f = 0
   FSLedgerClose 0#, 0#
+  Exit Sub
+Failed:
+  failedNumber = Err.Number: failedSource = Err.Source: failedDescription = Err.Description
+  On Error Resume Next
+  If f > 0 Then Close #f
+  On Error GoTo 0
+  If failedNumber = 18 Then P3UserCancel = True: P3SearchFatal = True
+  Err.Raise failedNumber, failedSource, failedDescription
 End Sub
 
 Private Function FSInvariant(ByVal value As Double) As String

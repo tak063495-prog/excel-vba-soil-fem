@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 40166,
-    "sha256": "502b216ed156c7865fa3bd3cbf2ce2dd63c799ba030c941c7b887ffc8a8d285d"
+    "bytes": 40841,
+    "sha256": "f36601751127d81e45f2126559df690078e84bb8b6c15855a44a9bf249f00159"
   },
   {
     "path": "docs/ACCELERATION_HISTORY.md",
@@ -11506,8 +11506,8 @@
   },
   {
     "path": "src/vba/FEMCore.bas",
-    "bytes": 54489,
-    "sha256": "f792b2fac471c46cc22d1d8cfb7c9e31c0255b3d619f5f30cd8b291d47c38d69"
+    "bytes": 54488,
+    "sha256": "4b82eb483bdc0c75d0f37579f26d3b6022643cb6f338149dc9ebc5485b6d3ce3"
   },
   {
     "path": "src/vba/FEMEngine.bas",
@@ -11516,8 +11516,8 @@
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
-    "bytes": 48172,
-    "sha256": "3b55a2603d39357181b8d4de6dd8ab72881e1b12770df083a56a08ed2909b5ec"
+    "bytes": 48357,
+    "sha256": "aa2f8bde02c84fe1d503dc0e65ad0522e1a096439b45454a9d2a115d015a0ba1"
   },
   {
     "path": "src/vba/FEMFixedStressGauge.bas",
@@ -11531,8 +11531,8 @@
   },
   {
     "path": "src/vba/FEMFixedStressLedger.bas",
-    "bytes": 5554,
-    "sha256": "94ad2bdb55205e778b3d95a1c9764587024916e2891497551dc6d7c1506de15f"
+    "bytes": 5919,
+    "sha256": "34f42d286a55f303301656a6e917b3a9b6c03542338695247eb7723f97f45a7d"
   },
   {
     "path": "src/vba/FEMFixedStressMatrix.bas",
@@ -11541,8 +11541,8 @@
   },
   {
     "path": "src/vba/FEMFixedStressResults.bas",
-    "bytes": 9679,
-    "sha256": "7c61c329881b40aef905f1edb3a34b273890cfaf86d6c1f0d9b045701a349692"
+    "bytes": 9757,
+    "sha256": "f90d449058db0eeed7801d22c005f16b828d805f63de51edaf875c5951be0a81"
   },
   {
     "path": "src/vba/FEMFixedStressSrm.bas",
@@ -16513,5 +16513,85 @@
     "path": "tests/check_rcm_policy_excel.py",
     "bytes": 2576,
     "sha256": "3e5655e98b8a840412484038f355f43d8a7dcd248af4d928e3a52e63afd967ed"
+  },
+  {
+    "path": "delivery/2DSoilFEM_resume_cleanup_20261203.zip",
+    "bytes": 9673122,
+    "sha256": "2924042ac3ae8c021520b001104e711347f9589d05c7b1c15302ad63169037e0"
+  },
+  {
+    "path": "docs/CODE_REVIEW_RESUME_20261203.md",
+    "bytes": 5456,
+    "sha256": "609082aae7071b382a341f1ae9bde087dd153f95d0d8e8aca68bb4d7fa2c026b"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/archive_mutations.json",
+    "bytes": 1921,
+    "sha256": "edc59b7146b613bdd1d3d02779c4686e99a61c6766e87e9b2c66caa6cb18e8c4"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/build.json",
+    "bytes": 596,
+    "sha256": "2720bf9278e14fce03dee472add108f464ec5d4ac8848fc70ba248a172f74f80"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/cleanup_after.json",
+    "bytes": 15917,
+    "sha256": "5ce6b39bad5b2ac5e6421aa506686b663379403a97d3c699192be6e9d1527e64"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/cleanup_before.json",
+    "bytes": 15906,
+    "sha256": "3da0e5b7e1f8e1b22229d0b44724da9e95639383fb397b62acc394b8ec2d0314"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/compatibility.json",
+    "bytes": 116478,
+    "sha256": "dc4a45c418df790eda8372df10bb7fad02394844137fb3c858f87e6b45d8740a"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/core.json",
+    "bytes": 82909,
+    "sha256": "9bb9ca665cc7fb5609b3a7121c557a5b82a05c57da8d7890aeb719be48e60138"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/delivery.json",
+    "bytes": 447,
+    "sha256": "028cbd2151a7dedf5e8bc44d49b04f6813f66ac8fed6e702501f899ce4752233"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/initialization.json",
+    "bytes": 474,
+    "sha256": "d15e1cdaf9d605ff6a72b406766a4c1a5acdbb01ea09d67085e48452f3f20c28"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/source_delta.json",
+    "bytes": 370,
+    "sha256": "734c2d84e34423381880b4b84eab6ecfa988b71b1d04bfc6a23a54af118712f1"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/staging.json",
+    "bytes": 94733,
+    "sha256": "9d6a7bd19021754b183053422ad3622936b00f60e4d736ac73e57cec901fd4fc"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/ui.json",
+    "bytes": 401,
+    "sha256": "36b6bdaf24d451bd3030cc573fa38fd35782b8c96fe991bb160dec012a851165"
+  },
+  {
+    "path": "docs/verification/review_resume_20261203/wet_k0.json",
+    "bytes": 87191,
+    "sha256": "69d10a9c9fffc1daf49e2f3a6072a144937ada41b1bcb1cbadef00b48756ff1a"
+  },
+  {
+    "path": "tests/check_fixed_stress_resume_cleanup_excel.py",
+    "bytes": 8288,
+    "sha256": "91b79cbaf15fcd304a6c54a05a25b347a95c51012c5cb478f8ab9a0f8002902c"
+  },
+  {
+    "path": "tests/check_resume_cleanup_delivery.py",
+    "bytes": 5576,
+    "sha256": "3f006c59cefe9774a2c286ac389b00f0faafa4a9ca1b6ca8513be18aa2252cfa"
   }
 ]

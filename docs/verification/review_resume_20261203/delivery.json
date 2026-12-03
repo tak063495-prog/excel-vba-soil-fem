@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "workbook_sha256": "f6fa3e5a7c5f28bad79ec484fadd15e134e0f8487fa8cd5cc443da9044b60b63",
+  "registered_modules": 64,
+  "embedded_modules": 112,
+  "prior_regression_cases": 47,
+  "read_controls": 12,
+  "resume_controls": 3,
+  "scope": "Scoped save/resume repair, physical input/criteria audit and 1m initialization; no new full 1m solve.",
+  "archive_sha256": "2924042ac3ae8c021520b001104e711347f9589d05c7b1c15302ad63169037e0"
+}
