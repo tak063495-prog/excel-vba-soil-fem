@@ -425,7 +425,7 @@ Private Sub P6EvaluateRCMBandwidth(ByVal originalBandwidth As Long)
   End If
   If P6RCMCacheReady Then
     P6RCMCandidateBandwidth = P6RCMCacheCandidateBandwidth
-    If P6RCMCandidateBandwidth < P6RCMOriginalBandwidth Then
+    If rcmPolicy = "ON" Or P6RCMCandidateBandwidth < P6RCMOriginalBandwidth Then
       P6ApplyRCMOrdering P6RCMOldToNew, P6RCMNewToOld
       P6RCMStatus = "RCM再利用: DOF帯域幅 " & CStr(P6RCMOriginalBandwidth) & " -> " & CStr(P6RCMCandidateBandwidth)
       P6NodeOrderingPolicy = "保存済みRCM内部自由度順序を再利用。結果出力は原自由度順へ逆変換; RCM_POLICY=" & rcmPolicy
@@ -455,7 +455,7 @@ Private Sub P6EvaluateRCMBandwidth(ByVal originalBandwidth As Long)
     P6RCMNewToOld(failureNumber) = newToOld(failureNumber)
   Next failureNumber
   P6RCMCacheReady = True
-  If P6RCMCandidateBandwidth < P6RCMOriginalBandwidth Then
+  If rcmPolicy = "ON" Or P6RCMCandidateBandwidth < P6RCMOriginalBandwidth Then
     P6ApplyRCMOrdering oldToNew, newToOld
     P6RCMStatus = "RCM適用: DOF帯域幅 " & CStr(P6RCMOriginalBandwidth) & " -> " & CStr(P6RCMCandidateBandwidth)
     P6NodeOrderingPolicy = "RCM内部自由度順序を適用。結果出力は原自由度順へ逆変換; RCM_POLICY=" & rcmPolicy

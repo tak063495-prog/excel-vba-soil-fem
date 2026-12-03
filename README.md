@@ -1,6 +1,12 @@
 # VBA版 2D Soil FEM
 
-## Issues #87～#89修正版・1m施工変形の回帰（2026-12-03）
+## コードレビュー修正版（2026-12-03）
+
+[修正版1m入力・仮定4例題・3DLL・ソース・検証記録](delivery/2DSoilFEM_deformation_review_20261203.zip?raw=true)／[レビュー内容と回帰](docs/CODE_REVIEW_20261203.md)
+
+保存・読込中のユーザー中断の伝播、接合塑性すべりと保存応力の整合性、RCMの強制ONを修正しました。既存77ケースと専用回帰、1m・Fs=1の全工程・別Excelでの再開・独立な力の釣合いを確認しています。材料11・12のc=6,000kPa、元の物性・メッシュ・収束判定を保持し、元1mの結果はレビュー前と一致しました。実地盤の較正・大変形は含みません。
+
+## 履歴：Issues #87～#89修正版・1m施工変形の回帰（2026-12-03）
 
 [修正版入力・仮定4例題・DLL・ソース](delivery/2DSoilFEM_deformation_issues87_89_20261203.zip?raw=true)／[1m・Fs=1施工入力と結果](delivery/2DSoilFEM_1m_Fs1_issues87_89_20261203.zip?raw=true)／[全ログと照合記録](delivery/2DSoilFEM_issues87_89_Evidence_20261203.zip?raw=true)
 

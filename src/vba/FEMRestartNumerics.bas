@@ -5,7 +5,7 @@ Option Explicit
 ' Binary Double storage also preserves small nonsymmetric tangent components.
 Public Function FEMRestartNumericsWrite(ByVal folder As String, ByVal stageId As Long) As Boolean
   Dim f As Integer, e As Long, g As Long, i As Long, j As Long, p As Long
-  Dim values() As Double, magic As Long, version As Long, count As Long, width As Long
+  Dim values() As Double, magic As Long, version As Long, count As Long, width As Long, errNumber As Long
   On Error GoTo Failed
   If Not FEMDeformationMode() Then FEMRestartNumericsWrite = True: Exit Function
   count = NumberOfElement: width = 60: magic = &H44464331: version = 1
@@ -31,12 +31,15 @@ Public Function FEMRestartNumericsWrite(ByVal folder As String, ByVal stageId As
   Put #f, , values
   Close #f: f = 0: FEMRestartNumericsWrite = True: Exit Function
 Failed:
+  errNumber = Err.Number
   On Error Resume Next: If f <> 0 Then Close #f
+  On Error GoTo 0
+  If errNumber = 18 Then P3UserCancel = True: P3SearchFatal = True: Err.Raise 18
 End Function
 
 Public Function FEMRestartNumericsRead(ByVal folder As String, ByVal stageId As Long) As Boolean
   Dim f As Integer, e As Long, g As Long, i As Long, j As Long, p As Long
-  Dim values() As Double, magic As Long, version As Long, count As Long, savedStage As Long, nodes As Long, width As Long
+  Dim values() As Double, magic As Long, version As Long, count As Long, savedStage As Long, nodes As Long, width As Long, errNumber As Long
   On Error GoTo Failed
   If Not FEMDeformationMode() Then FEMRestartNumericsRead = True: Exit Function
   If Dir$(folder & Application.PathSeparator & "constitutive_tangent.bin") = "" Then Exit Function
@@ -73,7 +76,10 @@ Public Function FEMRestartNumericsRead(ByVal folder As String, ByVal stageId As 
   P6InvalidateTangentGeneration
   FEMRestartNumericsRead = True: Exit Function
 Failed:
+  errNumber = Err.Number
   On Error Resume Next: If f <> 0 Then Close #f
+  On Error GoTo 0
+  If errNumber = 18 Then P3UserCancel = True: P3SearchFatal = True: Err.Raise 18
 End Function
 
 Public Function FEMCheckpointNumber(ByVal value As Double) As String
@@ -86,7 +92,7 @@ End Function
 
 ' Strict locale-independent decimal grammar for new history sidecars.
 Public Function FEMCheckpointParseInvariant(ByVal text As String, ByRef value As Double) As Boolean
-  Dim cursor As Long, digits As Long, exponentDigits As Long, ch As String, hasDot As Boolean, inExponent As Boolean
+  Dim cursor As Long, digits As Long, exponentDigits As Long, ch As String, hasDot As Boolean, inExponent As Boolean, errNumber As Long
   On Error GoTo Failed
   value = 0#
   If Len(text) = 0 Then Exit Function
@@ -112,6 +118,9 @@ Public Function FEMCheckpointParseInvariant(ByVal text As String, ByRef value As
   If digits = 0 Or (inExponent And exponentDigits = 0) Then Exit Function
   value = Val(text)
   If Not P2IsFinite(value) Then value = 0#: Exit Function
-  FEMCheckpointParseInvariant = True
+  FEMCheckpointParseInvariant = True: Exit Function
 Failed:
+  errNumber = Err.Number
+  value = 0#
+  If errNumber = 18 Then P3UserCancel = True: P3SearchFatal = True: Err.Raise 18
 End Function

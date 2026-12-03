@@ -37,6 +37,13 @@ def main():
     execute('missing_example_dll',{k:v for k,v in original.items() if k!='examples/'+first},False,False)
     data={k:v for k,v in original.items() if k not in {first,'examples/'+first}};build=json.loads(data['evidence/build.json']);del build['dll_sha256'][first];data['evidence/build.json']=json.dumps(build).encode();execute('missing_pair_and_record',data,False,True)
     data=original.copy();data[first]=b'changed bytes with original build record';execute('changed_bytes_only',data,False,False)
+    review=['history_cancel','joint_consistency','rcm_policy','joint_matset']
+    review_paths={'evidence/'+label+'.json' for label in review}
+    if review_paths<=set(original):
+        execute('missing_review_evidence',{k:v for k,v in original.items() if k not in review_paths},False)
+        for label in review:
+            data=original.copy();key='evidence/'+label+'.json';record=json.loads(data[key]);record['records']=[]
+            data[key]=json.dumps(record).encode();execute('empty_review_'+label,data,False)
     assert sha(a.archive.read_bytes())==before
     report=dict(passed=True,issue=87,source_archive_sha256=before,records=records,scope='Actual full checker processes; internally self-consistent corrupt ZIPs; no Excel rerun or solver-parameter changes.')
     (out/'report.json').write_bytes(json.dumps(report,ensure_ascii=False,indent=2).encode())

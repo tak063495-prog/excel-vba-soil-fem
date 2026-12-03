@@ -90,7 +90,7 @@ Private Function ReferenceNumber(ByVal value As Double) As String
 End Function
 
 Public Function FEMReferenceWrite(ByVal folder As String) As Boolean
-  Dim f As Integer, node As Long
+  Dim f As Integer, node As Long, errNumber As Long
   On Error GoTo Failed
   If Not mReferenceReady Then FEMReferenceWrite = True: Exit Function
   f = FreeFile: Open folder & Application.PathSeparator & "displacement_reference.csv" For Output As #f
@@ -101,13 +101,16 @@ Public Function FEMReferenceWrite(ByVal folder As String) As Boolean
   Close #f: f = 0: FEMReferenceWrite = True
   Exit Function
 Failed:
+  errNumber = Err.Number
   On Error Resume Next: If f <> 0 Then Close #f
+  On Error GoTo 0
+  If errNumber = 18 Then P3UserCancel = True: P3SearchFatal = True: Err.Raise 18
 End Function
 
 Public Function FEMReferenceRead(ByVal folder As String, ByVal prefix As Long) As Boolean
   Dim f As Integer, i As Long, node As Long, stage As Long, expected As Long, count As Long
   Dim path As String, line As String, parts() As String, seen() As Boolean, work() As Double
-  Dim x As Double, y As Double, n As Double, s As Double, internal As Long
+  Dim x As Double, y As Double, n As Double, s As Double, internal As Long, errNumber As Long
   On Error GoTo Failed
   mReferenceReadError = ""
   For i = 1 To prefix
@@ -161,7 +164,10 @@ Public Function FEMReferenceRead(ByVal folder As String, ByVal prefix As Long) A
   mReference = work: mReferenceStage = expected: mReferenceReady = True
   FEMReferenceRead = True: Exit Function
 Failed:
+  errNumber = Err.Number
   On Error Resume Next: If f <> 0 Then Close #f
+  On Error GoTo 0
+  If errNumber = 18 Then P3UserCancel = True: P3SearchFatal = True: Err.Raise 18
 End Function
 
 Public Sub FEMReferenceOutput(ByVal stageId As Long)
