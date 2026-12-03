@@ -126,69 +126,71 @@ Public Sub FSReadCheckpoint(ByVal folder As String)
   Dim savedTime As Double, savedCount As Long, p() As Double, reference() As Double, expected As String
   Dim savedFluid As Double, savedMass As Double, savedOuter As Long
   Dim locked() As Boolean, boundary() As Double
+  Dim failedNumber As Long, failedSource As String, failedDescription As String
+  On Error GoTo Failed
   If Dir$(folder & Application.PathSeparator & "fixed_stress.csv") = "" Then Exit Sub
   f = FreeFile
   Open folder & Application.PathSeparator & "fixed_stress.csv" For Input As #f
   Line Input #f, line
   expected = "FIXED_STRESS_V3," & GWInputSignature() & "," & CStr(NumberOfFreeNode)
-  If line <> expected Then Close #f: FSCoupledInputError "時間連成チェックポイントの版・入力・節点数が一致しません。"
+  If line <> expected Then FSCoupledInputError "時間連成チェックポイントの版・入力・節点数が一致しません。"
   Line Input #f, line: parts = Split(line, ",")
-  If UBound(parts) <> 5 Then Close #f: FSCoupledInputError "時間連成の時刻情報が不完全です。"
+  If UBound(parts) <> 5 Then FSCoupledInputError "時間連成の時刻情報が不完全です。"
   savedTime = FSCheckpointNumber(parts(1)): savedCount = FSCheckpointInteger(parts(2))
   savedFluid = FSCheckpointNumber(parts(3)): savedMass = FSCheckpointNumber(parts(4)): savedOuter = FSCheckpointInteger(parts(5))
-  If parts(0) <> "STATE" Or savedTime < 0# Or savedCount < 0 Then Close #f: FSCoupledInputError "時間連成の時刻情報が不正です。"
+  If parts(0) <> "STATE" Or savedTime < 0# Or savedCount < 0 Then FSCoupledInputError "時間連成の時刻情報が不正です。"
   FSPrepare True
   Line Input #f, line
-  If Left$(line, 6) <> "DRAIN," Then Close #f: FSCoupledInputError "排水状態がありません。"
+  If Left$(line, 6) <> "DRAIN," Then FSCoupledInputError "排水状態がありません。"
   mDrainSet = Mid$(line, 7)
   Line Input #f, line: parts = Split(line, ",")
-  If UBound(parts) <> 5 Then Close #f: FSCoupledInputError "時間工程の途中状態が不完全です。"
-  If parts(0) <> "PHASE" Then Close #f: FSCoupledInputError "時間工程情報がありません。"
+  If UBound(parts) <> 5 Then FSCoupledInputError "時間工程の途中状態が不完全です。"
+  If parts(0) <> "PHASE" Then FSCoupledInputError "時間工程情報がありません。"
   FSRunningStage = FSCheckpointInteger(parts(1)): FSStageElapsed = FSCheckpointNumber(parts(2)): FSStageDuration = FSCheckpointNumber(parts(3)): mStageDt = FSCheckpointNumber(parts(4))
-  If parts(5) <> "0" And parts(5) <> "1" Then Close #f: FSCoupledInputError "途中状態フラグが不正です。"
+  If parts(5) <> "0" And parts(5) <> "1" Then FSCoupledInputError "途中状態フラグが不正です。"
   FSResumePending = (parts(5) = "1")
-  If FSRunningStage <= 0 Or FSStageElapsed < 0# Or FSStageDuration < FSStageElapsed Or mStageDt < 0# Then Close #f: FSCoupledInputError "時間工程の途中状態が不正です。"
+  If FSRunningStage <= 0 Or FSStageElapsed < 0# Or FSStageDuration < FSStageElapsed Or mStageDt < 0# Then FSCoupledInputError "時間工程の途中状態が不正です。"
   Line Input #f, line
-  If Left$(line, 14) <> "START_PROFILE," Then Close #f: FSCoupledInputError "工程開始水位がありません。"
+  If Left$(line, 14) <> "START_PROFILE," Then FSCoupledInputError "工程開始水位がありません。"
   mStageStartProfile = Mid$(line, 15)
   ReDim p(NumberOfFreeNode - 1): ReDim reference(NumberOfFreeNode - 1)
   Line Input #f, line
-  If line <> "node,used,pressure_kPa,reference_kPa,boundary_inflow_m3s" Then Close #f: FSCoupledInputError "時間連成チェックポイントの列が不正です。"
+  If line <> "node,used,pressure_kPa,reference_kPa,boundary_inflow_m3s" Then FSCoupledInputError "時間連成チェックポイントの列が不正です。"
   For i = 0 To NumberOfFreeNode - 1
-    If EOF(f) Then Close #f: FSCoupledInputError "時間連成チェックポイントが不足しています。"
+    If EOF(f) Then FSCoupledInputError "時間連成チェックポイントが不足しています。"
     Line Input #f, line: parts = Split(line, ",")
-    If UBound(parts) <> 4 Then Close #f: FSCoupledInputError "時間連成チェックポイントが不完全です。"
-    If parts(0) <> CStr(i) Or parts(1) <> IIf(mUsed(i), "1", "0") Then Close #f: FSCoupledInputError "時間連成の圧力接続が一致しません。"
-    If Not IsNumeric(parts(2)) Or Not IsNumeric(parts(3)) Then Close #f: FSCoupledInputError "時間連成チェックポイントに非数値があります。"
+    If UBound(parts) <> 4 Then FSCoupledInputError "時間連成チェックポイントが不完全です。"
+    If parts(0) <> CStr(i) Or parts(1) <> IIf(mUsed(i), "1", "0") Then FSCoupledInputError "時間連成の圧力接続が一致しません。"
+    If Not IsNumeric(parts(2)) Or Not IsNumeric(parts(3)) Then FSCoupledInputError "時間連成チェックポイントに非数値があります。"
     p(i) = FSCheckpointNumber(parts(2)): reference(i) = FSCheckpointNumber(parts(3))
     mBoundaryFlow(i) = FSCheckpointNumber(parts(4))
-    If Not P2IsFinite(p(i)) Or Not P2IsFinite(reference(i)) Then Close #f: FSCoupledInputError "時間連成チェックポイントが非有限値です。"
+    If Not P2IsFinite(p(i)) Or Not P2IsFinite(reference(i)) Then FSCoupledInputError "時間連成チェックポイントが非有限値です。"
   Next i
   Line Input #f, line
-  If line <> "dof,base_body,base_applied,base_boundary,end_body,end_applied,end_boundary" Then Close #f: FSCoupledInputError "時間工程の荷重履歴がありません。"
+  If line <> "dof,base_body,base_applied,base_boundary,end_body,end_applied,end_boundary" Then FSCoupledInputError "時間工程の荷重履歴がありません。"
   ReDim mStageBaseSelf(lastDof): ReDim mStageBaseApplied(lastDof): ReDim mStageBaseBoundary(lastDof)
   ReDim mStageEndSelf(lastDof): ReDim mStageEndApplied(lastDof): ReDim mStageEndBoundary(lastDof)
   For i = 0 To lastDof
-    If EOF(f) Then Close #f: FSCoupledInputError "時間工程の荷重履歴が不足しています。"
+    If EOF(f) Then FSCoupledInputError "時間工程の荷重履歴が不足しています。"
     Line Input #f, line: parts = Split(line, ",")
-    If UBound(parts) <> 6 Then Close #f: FSCoupledInputError "時間工程の荷重履歴が不完全です。"
-    If parts(0) <> CStr(i) Then Close #f: FSCoupledInputError "時間工程の荷重自由度が不正です。"
+    If UBound(parts) <> 6 Then FSCoupledInputError "時間工程の荷重履歴が不完全です。"
+    If parts(0) <> CStr(i) Then FSCoupledInputError "時間工程の荷重自由度が不正です。"
     mStageBaseSelf(i) = FSCheckpointNumber(parts(1)): mStageBaseApplied(i) = FSCheckpointNumber(parts(2)): mStageBaseBoundary(i) = FSCheckpointNumber(parts(3))
     mStageEndSelf(i) = FSCheckpointNumber(parts(4)): mStageEndApplied(i) = FSCheckpointNumber(parts(5)): mStageEndBoundary(i) = FSCheckpointNumber(parts(6))
   Next i
   Line Input #f, line
-  If line <> "element,gauss,reference_pressure_kPa" Then Close #f: FSCoupledInputError "過剰水圧の基準場がありません。"
+  If line <> "element,gauss,reference_pressure_kPa" Then FSCoupledInputError "過剰水圧の基準場がありません。"
   For e = 0 To NumberOfElement - 1
     For g = 0 To 3
-      If EOF(f) Then Close #f: FSCoupledInputError "過剰水圧の基準場が不足しています。"
+      If EOF(f) Then FSCoupledInputError "過剰水圧の基準場が不足しています。"
       Line Input #f, line: parts = Split(line, ",")
-      If UBound(parts) <> 2 Then Close #f: FSCoupledInputError "過剰水圧の基準場が不完全です。"
-      If parts(0) <> CStr(e + 1) Or parts(1) <> CStr(g + 1) Then Close #f: FSCoupledInputError "過剰水圧の基準場の要素・GPが不正です。"
+      If UBound(parts) <> 2 Then FSCoupledInputError "過剰水圧の基準場が不完全です。"
+      If parts(0) <> CStr(e + 1) Or parts(1) <> CStr(g + 1) Then FSCoupledInputError "過剰水圧の基準場の要素・GPが不正です。"
       mReferenceGp(g, e) = FSCheckpointNumber(parts(2))
     Next g
   Next e
-  If Not EOF(f) Then Close #f: FSCoupledInputError "時間連成チェックポイントに余分な行があります。"
-  Close #f
+  If Not EOF(f) Then FSCoupledInputError "時間連成チェックポイントに余分な行があります。"
+  Close #f: f = 0
   mP = p: mOldP = p: mReference = reference
   FSTime = savedTime: FSAccepted = savedCount
   FSFluidResidual = savedFluid: FSMassError = savedMass: FSOuterIteration = savedOuter
@@ -199,6 +201,14 @@ Public Sub FSReadCheckpoint(ByVal folder As String)
   FSUpdateField mP, True
   FSLedgerRead folder
   FEMIncrementReadFile folder
+  Exit Sub
+Failed:
+  failedNumber = Err.Number: failedSource = Err.Source: failedDescription = Err.Description
+  On Error Resume Next
+  If f > 0 Then Close #f
+  On Error GoTo 0
+  If failedNumber = 18 Then P3UserCancel = True: P3SearchFatal = True
+  Err.Raise failedNumber, failedSource, failedDescription
 End Sub
 
 Private Sub FSRestoreTimeBoundary()

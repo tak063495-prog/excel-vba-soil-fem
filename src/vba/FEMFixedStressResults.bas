@@ -113,11 +113,12 @@ Public Sub FSResultsResume(ByVal folder As String, ByVal stageId As Long)
     Set ws = ThisWorkbook.Worksheets.Add(After:=ThisWorkbook.Worksheets(ThisWorkbook.Worksheets.count)): ws.name = "時間履歴"
   End If
   For row = ws.cells(ws.rows.count, 1).End(xlUp).row To 2 Step -1
-    id = CStr(ws.cells(row, 1).value2): count = Val(Mid$(Split(id, "_")(0), 2)): index = 0
+    ' Val already stops at the branch suffix; avoid Split("")'s empty array.
+    id = CStr(ws.cells(row, 1).value2): count = Val(Mid$(id, 2)): index = 0
     For i = 1 To P3StageN
       If P3StageId(i) = Val(CStr(ws.cells(row, 2).value2)) Then index = i: Exit For
     Next i
-    If count > FSAccepted Or index > femIoResumeIndex Or index = 0 Then
+    If Len(id) = 0 Or count > FSAccepted Or index > femIoResumeIndex Or index = 0 Then
       ws.rows(row).Delete
     ElseIf id = "C" & Format$(FSAccepted, "000000") Then
       found = True

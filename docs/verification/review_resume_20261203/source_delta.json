@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "source_sha256": "f6fa3e5a7c5f28bad79ec484fadd15e134e0f8487fa8cd5cc443da9044b60b63",
+  "baseline_sha256": "0e7e25e057c6f1af083451393f3fb80e9375298870eb3c476bf9fa582e3615f2",
+  "changed_modules": [
+    "FEMCore.bas",
+    "FEMFixedStress.bas",
+    "FEMFixedStressLedger.bas",
+    "FEMFixedStressResults.bas"
+  ],
+  "unchanged_embedded_modules": 108
+}
