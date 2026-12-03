@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse,hashlib,json,zipfile
 from workbook_audit import modules
 from check_embedded_sources import normalize
-from deformation_delivery_contract import check_required_payload
+from deformation_delivery_contract import check_required_payload, check_review_evidence
 p=argparse.ArgumentParser();p.add_argument('archive',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
 with zipfile.ZipFile(a.archive) as z:
     names=z.namelist();assert len(names)==len(set(names))
@@ -28,6 +28,10 @@ with zipfile.ZipFile(a.archive) as z:
     if registered==64:
         for label in ['reference_integrity','stage_options','1m_full']:
             extra=json.loads(z.read('evidence/'+label+'.json'));assert extra['passed'] and extra['source_sha256']==primary_sha,label
+    if 'femjointhistoryreadfailure' in expected.get('FEMJointHistory.bas',''):
+        for label in ['history_cancel','joint_consistency','rcm_policy','joint_matset']:
+            record=json.loads(z.read('evidence/'+label+'.json'))
+            check_review_evidence(record,label,primary_sha)
     baseline=modules(z.read(primary));assert len(baseline)=={61:109,64:112}[registered]
     for name in names:
         if not name.endswith('.xlsm'):continue

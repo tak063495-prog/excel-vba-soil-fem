@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "archive_sha256": "2bc2a4c7a8b6dee5ebb767608107f28432142bdf7f9cde7c07c648632169933d",
+  "files": 843,
+  "registered_modules": 64,
+  "primary_embedded_modules": 112,
+  "core_cases": 17,
+  "staging_cases": 18,
+  "scope": "Offline integrity and recorded actual-Excel regressions; not a new 1m full SRM or field calibration."
+}

@@ -1,4 +1,4 @@
-﻿Option Explicit
+Option Explicit
 Private femIoViewingCheckpoint As Boolean
 Private femIoResumeFosText As String
 Private femIoResumeFosStageId As Long, femIoResumeHasFosStageId As Boolean
@@ -3512,6 +3512,16 @@ Public Function FEMIoFinishResume() As Boolean
     If Not P3SetMaterialForStrengthFactor(femIoResumeFs) Then Exit Function
   End If
   If femIoResumeFss > 0# Then FSS = femIoResumeFss
+  ' Check joint history against the RESTORED gauss.csv traction before
+  ' SetElmMat/P3JointBuild can replace it by a constitutive projection.
+  If Not FEMJointHistoryRead(femIoResumeFolder, femIoResumeStage, True) Then
+    If Len(FEMJointHistoryReadFailure()) > 0 Then
+      SetAnalysisFailure RESULT_INPUT_ERROR, FEMJointHistoryReadFailure(), vbObjectError + 8271, -1, -1, 0, 0
+    Else
+      SetAnalysisFailure RESULT_INPUT_ERROR, "接合面の塑性すべり履歴が不完全なため再開できません。", vbObjectError + 8271, -1, -1, 0, 0
+    End If
+    Exit Function
+  End If
   If Not FEMIoRebuildResumeGeometry() Then Exit Function
   If Not FEMRestartNumericsRead(femIoResumeFolder, femIoResumeStage) Then
     SetAnalysisFailure RESULT_INPUT_ERROR, "接線・局所積分の保存状態が不完全なため変形解析を再開できません。", vbObjectError + 8257, -1, -1, 0, 0
@@ -3519,10 +3529,6 @@ Public Function FEMIoFinishResume() As Boolean
   End If
   If Not FEMGroundRead(femIoResumeFolder, femIoResumeStage) Then
     SetAnalysisFailure RESULT_INPUT_ERROR, "地盤剛性の最大せん断応力履歴が不完全なため再開できません。", vbObjectError + 8262, -1, -1, 0, 0
-    Exit Function
-  End If
-  If Not FEMJointHistoryRead(femIoResumeFolder, femIoResumeStage) Then
-    SetAnalysisFailure RESULT_INPUT_ERROR, "接合面の塑性すべり履歴が不完全なため再開できません。", vbObjectError + 8271, -1, -1, 0, 0
     Exit Function
   End If
   GWReadCheckpoint femIoResumeFolder

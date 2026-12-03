@@ -1,6 +1,6 @@
 """Plastic dry restart: accepted tangent, full cumulative history and corruption guards."""
 from pathlib import Path
-import argparse,copy,json,struct
+import argparse,copy,hashlib,json,struct
 import numpy as np
 from deformation_models import column
 from check_deformation_priorities_excel import solve,read_csv
@@ -85,7 +85,7 @@ def main():
         check.before=np.array([[float(r[k]) for k in ['ex_pl_cumulative','ey_pl_cumulative','gxy_pl_cumulative','ez_pl_cumulative','mult_cumulative']] for r in rows])
         return check(app,w,run,folder,record)
     record=solve(a.book.resolve(),out/'plastic',model,before)
-    (out/'report.json').write_text(json.dumps(dict(passed=True,records=[record]),ensure_ascii=False,indent=2),encoding='utf8')
+    (out/'report.json').write_text(json.dumps(dict(passed=True,source_sha256=hashlib.sha256(a.book.read_bytes()).hexdigest(),records=[record]),ensure_ascii=False,indent=2),encoding='utf8')
     print('PASS: plastic restart, complete accumulation and tangent corruption guards',flush=True)
 
 if __name__=='__main__':main()

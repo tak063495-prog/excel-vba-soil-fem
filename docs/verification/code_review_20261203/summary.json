@@ -1,0 +1,81 @@
+{
+  "passed": true,
+  "reviewed_main_commit": "4e194603d7da7bfd9ad4e1d91e7bb5327c8f7540",
+  "build": "20261203_REVIEW_HISTORY_01",
+  "source_sha256": "0e7e25e057c6f1af083451393f3fb80e9375298870eb3c476bf9fa582e3615f2",
+  "registered_modules": 64,
+  "findings": 3,
+  "regressions": {
+    "core": 17,
+    "staging": 18,
+    "ground": 17,
+    "ground_mixed": 2,
+    "wet_k0": 12,
+    "structure": 4,
+    "joint": 7
+  },
+  "total_existing_cases": 77,
+  "dedicated_cases": {
+    "history_cancel": 1,
+    "joint_consistency": 2,
+    "rcm_policy": 3,
+    "joint_matset": 2
+  },
+  "restart": {
+    "max_displacement_difference_m": 3.6914915568786455e-15,
+    "max_construction_difference_m": 3.191891195797325e-15,
+    "max_reaction_component_difference_kN": 2.5895952049381776e-11,
+    "max_stress_difference_kPa": 7.280220870597987e-11,
+    "max_stress_relative_difference": 2.7098153606901413e-11,
+    "max_last_increment_plastic_difference": 1.0999881561168934e-14,
+    "max_cumulative_plastic_difference": 7.016609515630989e-14
+  },
+  "force_balance": {
+    "passed": true,
+    "checkpoint": "C:\\Users\\link_\\Documents\\Codex\\2026-11-26\\br-bagu-pdf\\work\\fem\\review_main_20261203\\full_1m\\continuous\\construction_1m_out\\stg03_APPLY",
+    "loaded": true,
+    "method": "Independent quadratic T6 shape derivatives and Duffy quadrature; compression-positive saved total stresses; no VBA stiffness/force arrays",
+    "nodes": 24568,
+    "gauss_points": 48468,
+    "external": [
+      0.0,
+      -80441.62838629977
+    ],
+    "support_reaction": [
+      -1.0055289934030043e-12,
+      80441.62838629268
+    ],
+    "free_relative_residual": 8.858718758278621e-08,
+    "global_force_balance": [
+      -1.0055289934030043e-12,
+      -7.487034991982e-09
+    ],
+    "global_force_balance_relative": 9.307413514837694e-14,
+    "moment_balance": -4.818430170416832e-07,
+    "moment_balance_relative": 4.6076699599802455e-14
+  },
+  "unchanged": {
+    "passed": true,
+    "reference_source_sha256": "98317462b72267d279987feee2bdbbc2325d848e07e1a0d4c55f529c2020d348",
+    "candidate_source_sha256": "0e7e25e057c6f1af083451393f3fb80e9375298870eb3c476bf9fa582e3615f2",
+    "comparison": {
+      "continuous": {
+        "nodes.csv": 0.0,
+        "construction.csv": 0.0,
+        "stress_relative": 0.0,
+        "stress_max_kPa": 0.0
+      },
+      "restart": {
+        "nodes.csv": 0.0,
+        "construction.csv": 0.0,
+        "stress_relative": 0.0,
+        "stress_max_kPa": 0.0
+      }
+    },
+    "scope": "New ground and joint history options OFF; unchanged original1m material/mesh/boundary/load/criteria physics."
+  },
+  "one_m_seconds": {
+    "continuous": 706.9712783999275,
+    "restart": 202.7472604000941
+  }
+}
