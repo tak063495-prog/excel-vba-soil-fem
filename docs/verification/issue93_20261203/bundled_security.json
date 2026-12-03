@@ -1,0 +1,106 @@
+{
+  "passed": true,
+  "issue": 93,
+  "source_archive_sha256": "fdcbd9145c32be18e55d73e81fde1b6375be77ac057a2719b30739923628ad80",
+  "records": [
+    {
+      "case": "normal",
+      "fixed_accepted": true,
+      "expected": true,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "catalog_reordered",
+      "fixed_accepted": true,
+      "expected": true,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "explicit_standard_module_type",
+      "fixed_accepted": true,
+      "expected": true,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "issue93_duplicate_row",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "duplicate_file",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "duplicate_name",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "unique_unregistered_substitution",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "registration_type_changed",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "unregistered_extra_source",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "source_missing_honest_catalog",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "duplicated_cases_core",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "duplicated_cases_staging",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "duplicated_cases_wet_k0",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": null,
+      "legacy": false
+    },
+    {
+      "case": "rejection_falsely_passed",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": null,
+      "legacy": false
+    }
+  ],
+  "scope": "Full offline checkers against actual ZIP bytes; refreshed internal checksums; original XLSM, DLLs and physical/solver settings untouched; no Excel reanalysis."
+}

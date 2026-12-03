@@ -1,0 +1,134 @@
+{
+  "passed": true,
+  "issue": 93,
+  "source_archive_sha256": "2924042ac3ae8c021520b001104e711347f9589d05c7b1c15302ad63169037e0",
+  "records": [
+    {
+      "case": "normal",
+      "fixed_accepted": true,
+      "expected": true,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "catalog_reordered",
+      "fixed_accepted": true,
+      "expected": true,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "explicit_standard_module_type",
+      "fixed_accepted": true,
+      "expected": true,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "issue93_duplicate_row",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "duplicate_file",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "duplicate_name",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "unique_unregistered_substitution",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "registration_type_changed",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "unregistered_extra_source",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "source_missing_honest_catalog",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": false,
+      "legacy": false
+    },
+    {
+      "case": "duplicated_cases_core",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "duplicated_cases_staging",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "duplicated_cases_wet_k0",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "rejection_falsely_passed",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": false
+    },
+    {
+      "case": "legacy64_normal",
+      "fixed_accepted": true,
+      "expected": true,
+      "old_accepted": true,
+      "legacy": true
+    },
+    {
+      "case": "legacy64_unique_substitution",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": true
+    },
+    {
+      "case": "legacy61_normal",
+      "fixed_accepted": true,
+      "expected": true,
+      "old_accepted": true,
+      "legacy": true
+    },
+    {
+      "case": "legacy61_unique_substitution",
+      "fixed_accepted": false,
+      "expected": false,
+      "old_accepted": true,
+      "legacy": true
+    }
+  ],
+  "scope": "Full offline checkers against actual ZIP bytes; refreshed internal checksums; original XLSM, DLLs and physical/solver settings untouched; no Excel reanalysis."
+}

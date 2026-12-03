@@ -16,8 +16,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 40841,
-    "sha256": "f36601751127d81e45f2126559df690078e84bb8b6c15855a44a9bf249f00159"
+    "bytes": 41483,
+    "sha256": "a36595af79d73b3adb2e5117049d4c8d994bcaa68df6de8c920d5e4c90c569e9"
   },
   {
     "path": "docs/ACCELERATION_HISTORY.md",
@@ -15801,8 +15801,8 @@
   },
   {
     "path": "tests/check_deformation_delivery.py",
-    "bytes": 4739,
-    "sha256": "8b1813a65d4f909a2dbf504b30eee2b17daa5d761675218c6e991241d9d5a58e"
+    "bytes": 4684,
+    "sha256": "00510cc1105f0646ae09aa10323cf3ebdb93c3564e92f6a221f8024d519f7309"
   },
   {
     "path": "tests/check_deformation_priorities_excel.py",
@@ -16291,8 +16291,8 @@
   },
   {
     "path": "tests/deformation_delivery_contract.py",
-    "bytes": 3717,
-    "sha256": "49f5b05f0768e7ce5f80dfe30cd5de2a1828155b4b24565200930ee3a1d52a8a"
+    "bytes": 5273,
+    "sha256": "f6ec8a8170c6918331a37116f206012df60fa2e59d8fc8020bbb0ce39b670b2d"
   },
   {
     "path": "tests/deformation_ground_models.py",
@@ -16591,7 +16591,42 @@
   },
   {
     "path": "tests/check_resume_cleanup_delivery.py",
-    "bytes": 5576,
-    "sha256": "3f006c59cefe9774a2c286ac389b00f0faafa4a9ca1b6ca8513be18aa2252cfa"
+    "bytes": 6633,
+    "sha256": "c6e4bef0d8496c6b216015a02b29d0d45952efbf88ab65bbdfa34fc5d61669d3"
+  },
+  {
+    "path": "delivery/2DSoilFEM_delivery_audit_issue93_20261203.zip",
+    "bytes": 9683138,
+    "sha256": "fdcbd9145c32be18e55d73e81fde1b6375be77ac057a2719b30739923628ad80"
+  },
+  {
+    "path": "docs/ISSUE93_SOURCE_CATALOG_20261203.md",
+    "bytes": 4224,
+    "sha256": "4380b462dfefbcbb118e49f6c2b40b41455d1d6c3d82cec3845127a170a19dc3"
+  },
+  {
+    "path": "docs/verification/issue93_20261203/bundled_security.json",
+    "bytes": 2538,
+    "sha256": "829b09ab9715579ba734426cd2ffb822e0b20bc07d659cd0e03432c0bded724f"
+  },
+  {
+    "path": "docs/verification/issue93_20261203/delivery.json",
+    "bytes": 447,
+    "sha256": "a25dd915435274279dd2e6a10e29f681491e2426e8ce382b959926b17f364669"
+  },
+  {
+    "path": "docs/verification/issue93_20261203/provenance.json",
+    "bytes": 7626,
+    "sha256": "52332d1c75328bba619b54c0e2b61ca713477a7a401b6de50683dc3014938625"
+  },
+  {
+    "path": "docs/verification/issue93_20261203/security.json",
+    "bytes": 3165,
+    "sha256": "6838e073f9864793ee6dbe857b294199bca0cb4fdaa8029702a1e9c307bbdff2"
+  },
+  {
+    "path": "tests/check_issue93_delivery_security.py",
+    "bytes": 6208,
+    "sha256": "4524dcabbfd7d66355b1f224b34a0076db0ba705addec819f278fadce5d39d98"
   }
 ]

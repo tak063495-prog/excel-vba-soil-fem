@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse,hashlib,json,zipfile
 from workbook_audit import modules
 from check_embedded_sources import normalize
-from deformation_delivery_contract import check_required_payload, check_review_evidence
+from deformation_delivery_contract import check_required_payload, check_review_evidence, check_source_catalog
 p=argparse.ArgumentParser();p.add_argument('archive',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
 with zipfile.ZipFile(a.archive) as z:
     names=z.namelist();assert len(names)==len(set(names))
@@ -11,7 +11,7 @@ with zipfile.ZipFile(a.archive) as z:
     assert all(not v.startswith(('/', '\\')) and '..' not in Path(v).parts for v in names)
     manifest=json.loads(z.read('checksums.json'));assert set(names)==set(manifest)|{'checksums.json'}
     for name,digest in manifest.items():assert hashlib.sha256(z.read(name)).hexdigest()==digest,name
-    catalog=json.loads(z.read('src/vba/modules.json'));expected={v['file']:normalize(z.read('src/vba/'+v['file']).decode('utf-8-sig')) for v in catalog};registered=len(expected);assert registered in {61,64} and len(catalog)==registered
+    catalog=check_source_catalog(z);expected={v['file']:normalize(z.read('src/vba/'+v['file']).decode('utf-8-sig')) for v in catalog};registered=len(expected)
     assert 'FEMDeformation.bas' in expected
     if registered==64:assert {'FEMRestartNumerics.bas','FEMGround.bas','FEMJointHistory.bas'}<=set(expected)
     core=json.loads(z.read('evidence/core.json'));staging=json.loads(z.read('evidence/staging.json'));build=json.loads(z.read('evidence/build.json'));audit=json.loads(z.read('evidence/compatibility.json'));initial=json.loads(z.read('evidence/1m_initialization.json'))
