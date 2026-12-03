@@ -1,6 +1,12 @@
 # VBA版 2D Soil FEM
 
-## 追加レビュー：連成保存再開の修正版（2026-12-03）
+## Issue #93・配布検査の修正版（2026-12-03）
+
+[入力Excel・修正した検査ツール・ソース・記録](delivery/2DSoilFEM_delivery_audit_issue93_20261203.zip?raw=true)／[修正と回帰](docs/ISSUE93_SOURCE_CATALOG_20261203.md)
+
+ソースカタログの重複・未登録モジュールへの置換・検証例の複製を見逃す配布検査を修正しました。実ZIPの旧／新比較18条件で、正常5条件を受理、改変13条件を拒否しています。VBA・入力Excel・3DLLは前回PR #92と同一で、解析条件・収束判定は変更していません。今回のExcel再解析はありません。
+
+## 履歴：連成保存再開の修正版（2026-12-03）
 
 [修正版1m入力・3DLL・ソース・限定回帰記録](delivery/2DSoilFEM_resume_cleanup_20261203.zip?raw=true)／[修正と検証範囲](docs/CODE_REVIEW_RESUME_20261203.md)
 

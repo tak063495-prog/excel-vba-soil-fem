@@ -10,6 +10,32 @@ EXPECTED_DLLS={
 }
 REQUIRED_EXAMPLES=tuple('examples/'+s+'.xlsm' for s in ['k0_layers','birth_death_q8','plastic_cycle','elastic_concrete'])
 
+# Canonical (name, file, type) registrations from the reviewed 61/64-module
+# releases. Keep this authority outside the archive being checked. Missing
+# type means standard module (1), as in the original FEMRestartNumerics row.
+EXPECTED_CATALOGS={
+    61:'326c3ef298a8a838600840b0f011d3728b8ca2606db1eb3e549940826fbb6a16',
+    64:'1cd58e484ff0ac5d6d032d69bfb4a47ea1aa0531e5226fc2b0c1b9b0dbd7217b',
+}
+
+def check_source_catalog(z, allowed_counts=(61,64)):
+    catalog=json.loads(z.read('src/vba/modules.json'))
+    assert isinstance(catalog,list) and len(catalog) in allowed_counts,'Unsupported VBA catalog'
+    rows=[]
+    for item in catalog:
+        assert isinstance(item,dict) and set(item) in ({'name','file'},{'name','file','type'}),'Invalid VBA catalog row'
+        name,file,kind=item['name'],item['file'],item.get('type',1)
+        assert isinstance(name,str) and isinstance(file,str) and type(kind) is int,'Invalid VBA registration types'
+        rows.append((name,file,kind))
+    assert len({r[0] for r in rows})==len(rows),'Duplicate VBA module name'
+    assert len({r[1] for r in rows})==len(rows),'Duplicate VBA source file'
+    digest=hashlib.sha256(json.dumps(sorted(rows),separators=(',',':')).encode()).hexdigest()
+    assert digest==EXPECTED_CATALOGS[len(rows)],'VBA catalog differs from reviewed registrations'
+    expected={'src/vba/'+r[1] for r in rows}|{'src/vba/modules.json'}
+    actual={n for n in z.namelist() if n.startswith('src/vba/')}
+    assert actual==expected,'Missing or unexpected VBA source payload'
+    return catalog
+
 def check_required_payload(z):
     names=set(z.namelist())
     assert set(REQUIRED_EXAMPLES)<=names,'Missing required validation examples'

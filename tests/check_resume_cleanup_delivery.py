@@ -6,10 +6,16 @@ from pathlib import Path
 import argparse, hashlib, json, math, zipfile
 from workbook_audit import modules
 from check_embedded_sources import normalize
-from deformation_delivery_contract import EXPECTED_DLLS
+from deformation_delivery_contract import EXPECTED_DLLS, check_source_catalog
 
 BOOK_SHA256 = 'f6fa3e5a7c5f28bad79ec484fadd15e134e0f8487fa8cd5cc443da9044b60b63'
 BASE_SHA256 = '0e7e25e057c6f1af083451393f3fb80e9375298870eb3c476bf9fa582e3615f2'
+
+REQUIRED_CASES = {
+    'core': frozenset('elastic_reference_resume elastic_without_reference elastic_refined elastic_t6 elastic_concrete elastic_rcm_off elastic_native plastic_cycle plastic_cycle_control plastic_steps_1 plastic_steps_20 reject_davis reject_fixed_fs reject_srm reject_reset legacy_srm_new legacy_srm_old'.split()),
+    'staging': frozenset('k0_q8 k0_t6 k0_japanese k0_layers birth_death_q8 birth_death_t6 two_dimensional_width_1 two_dimensional_width_4 reject_k0_sloping reject_k0_free_side reject_k0_yield reject_k0_late reject_reference_duration reject_reference_drain reject_reference_mode reject_reference_detail coupled_reference coupled_control'.split()),
+    'wet_k0': frozenset('wet_k0_q8 wet_k0_t6 wet_k0_fitted wet_k0_native wet_k0_layers wet_k0_consolidation_1.0 wet_k0_consolidation_0.6 reject_ponded reject_sloping reject_unfitted reject_total_basis reject_effective_yield'.split()),
+}
 
 
 def verify(z):
@@ -22,7 +28,7 @@ def verify(z):
     book = z.read('修正版1m.xlsm')
     assert hashlib.sha256(book).hexdigest() == BOOK_SHA256
     embedded = modules(book)
-    catalog = json.loads(z.read('src/vba/modules.json'))
+    catalog = check_source_catalog(z, (64,))
     assert len(catalog) == 64 and len(embedded) == 112
     for item in catalog:
         assert normalize(z.read('src/vba/' + item['file']).decode('utf-8-sig')) == embedded[item['file']], item
@@ -40,12 +46,12 @@ def verify(z):
     compatibility = report('compatibility')
     assert compatibility['passed'] and compatibility['workbook_sha256'] == BOOK_SHA256
     assert all(compatibility[k] for k in ['physical_data_preserved', 'existing_numerical_constants_unchanged', 'existing_udt_layouts_unchanged'])
-    for label, count in [('core', 17), ('staging', 18), ('wet_k0', 12)]:
+    for label, required in REQUIRED_CASES.items():
         data = report(label)
         assert data['passed'] and data['source_sha256'] == BOOK_SHA256
-        assert len(data['records']) == count
+        assert len(data['records']) == len(required) and {r['case'] for r in data['records']} == required, 'Missing or duplicated regression cases: ' + label
         for row in data['records']:
-            assert row['state'][1] in ['PASS', 'INPUT_ERROR'], row['state']
+            assert row['state'][1] == ('INPUT_ERROR' if row['case'].startswith('reject_') else 'PASS'), row['case']
             assert row['state'][0] == (row['state'][1] == 'PASS')
     initialization = report('initialization')
     assert initialization['passed'] and initialization['source_sha256'] == BOOK_SHA256
