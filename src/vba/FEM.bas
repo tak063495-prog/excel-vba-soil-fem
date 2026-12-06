@@ -3808,6 +3808,8 @@ Public Sub SaveP0Progress(ByVal stageName As String)
   ws.cells(6, 1).value2 = "FailureElement"
   ws.cells(6, 2).value2 = FailureElement
   If SuppressUserMessages Then
-    If stageName = "start" Then ThisWorkbook.Save
+    If stageName = "start" Then
+      If P6ReadSetting("P0_SAVE_ON_START", 0#) = 1# Then ThisWorkbook.Save
+    End If
   End If
 End Sub

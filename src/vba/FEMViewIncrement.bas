@@ -34,6 +34,7 @@ Public Sub FEMIncrementCapture(ByVal loadFactor As Double)
   If NumberOfElement < 1 Or lastDof < 0 Then Exit Sub
   ReDim incData(0 To 6, 0 To 3, 0 To NumberOfElement - 1)
   ReDim incActive(0 To NumberOfElement - 1)
+  If FEMMatIncrementCapture(incData, incActive) Then GoTo IncCaptureDone
   For e = 0 To NumberOfElement - 1
     If P3IsElementActive(e) And Not Elem(e).IsJoint Then
       incActive(e) = True
@@ -61,6 +62,7 @@ Public Sub FEMIncrementCapture(ByVal loadFactor As Double)
       Next gp
     End If
   Next e
+IncCaptureDone:
   incFs = P3CurrentStrengthFactor: incLambda = loadFactor: incNo = CurrentIncrement
   incReady = True: FEMIncrementLastError = ""
   Exit Sub

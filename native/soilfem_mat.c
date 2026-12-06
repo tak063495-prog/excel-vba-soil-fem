@@ -348,7 +348,7 @@ typedef struct {
   int64_t dEF;
 } sfm_eval_slot;
 
-#define SFM_EVAL_BATCH 64
+#define SFM_EVAL_BATCH 256
 static sfm_eval_slot g_eval_slots[SFM_EVAL_BATCH];
 
 static void eval_one_compute(const int64_t *P, int k, sfm_eval_slot *slot) {
@@ -1098,4 +1098,315 @@ __declspec(dllexport) int32_t __stdcall sfm_hg_apply(const int64_t *P, const int
   }
   fp_clear();
   return applied;
+}
+
+/* =========================================================================
+ * Phase 4A: Zero-ULP native loop kernels (x87-synced, exact element order)
+ * ========================================================================= */
+
+/* P3IncrementPotential exact C mirror (0-ULP in STRICT x87).
+ * Returns: 0 = eligible & finite (*outPot set), 1 = not eligible, -1 = error/non-finite. */
+__declspec(dllexport) int32_t __stdcall sfm_increment_potential(
+    const int64_t *P, const int32_t *matAssoc,
+    const double *targetForce, const double *tDisp, const double *incBase,
+    const int32_t *nodeCond, const double *disp, int32_t nDof, double *outPot) {
+  char *base = (char *)(intptr_t)P[0];
+  const int64_t *off = (const int64_t *)(intptr_t)P[1];
+  int nElem = (int)P[2];
+  const double *mt = (const double *)(intptr_t)P[9];
+  int nMat = (int)P[10];
+  int k, g, j, i;
+  double pot = 0.0;
+  if (!g_ready || !P || !matAssoc || !targetForce || !tDisp || !incBase || !nodeCond || !disp || !outPot) return -1;
+  *outPot = 0.0;
+  for (i = 0; i < nDof; i++) {
+    if (nodeCond[i] != 0 && ABS(disp[i]) > 0.000000000001) return 1;
+  }
+  fp_clear();
+  for (k = 0; k < nElem; k++) {
+    char *e; int m; double young, poisson, thick;
+    const double *B, *u, *St, *mSt, *dj; const int32_t *ls;
+    if (!elem_active(P, k)) continue;
+    e = base + off[O_STRIDE] * (int64_t)k;
+    if (*EP(e, off[O_ISJOINT], int16_t) || *EP(e, off[O_HGCOUNT], int32_t) > 0) return 1;
+    m = *EP(e, off[O_MATNO], int32_t);
+    if (m < 0 || m >= nMat || !matAssoc[m]) return 1;
+    young = mt[m * MAT_STRIDE + M_YOUNG];
+    poisson = mt[m * MAT_STRIDE + M_POISSON];
+    thick = mt[m * MAT_STRIDE + M_THICK];
+    B = EP(e, off[O_BMAT], double);
+    u = EP(e, off[O_U], double);
+    St = EP(e, off[O_STMAT], double);
+    mSt = EP(e, off[O_MSTMAT], double);
+    dj = EP(e, off[O_DJ], double);
+    ls = EP(e, off[O_LASTSUB], int32_t);
+    for (g = 0; g < 4; g++) {
+      double ex = 0.0, ey = 0.0, gxy = 0.0;
+      double sx, sy, tau, sz, dx, dy, dt, dz, cw, lv;
+      const double *Bg = B + 48 * g;
+      if (ls[g] > 1) return 1;
+      for (j = 0; j < 16; j++) {
+        double uj = u[j];
+        ex = (xd)ex + (xd)Bg[3 * j + 0] * uj;
+        ey = (xd)ey + (xd)Bg[3 * j + 1] * uj;
+        gxy = (xd)gxy + (xd)Bg[3 * j + 2] * uj;
+      }
+      sx = St[0 + 17 * g]; sy = St[1 + 17 * g]; tau = St[2 + 17 * g]; sz = St[16 + 17 * g];
+      dx = (xd)sx - mSt[0 + 17 * g]; dy = (xd)sy - mSt[1 + 17 * g];
+      dt = (xd)tau - mSt[2 + 17 * g]; dz = (xd)sz - mSt[16 + 17 * g];
+      cw = ((xd)dx * dx + (xd)dy * dy + (xd)dz * dz
+            - (xd)2.0 * poisson * ((xd)dx * dy + (xd)dy * dz + (xd)dz * dx)
+            + (xd)2.0 * ((xd)1.0 + poisson) * ((xd)dt * dt)) / young;
+      lv = (xd)sx * ex + (xd)sy * ey + (xd)tau * gxy - (xd)0.5 * cw;
+      pot = (xd)pot + (xd)lv * dj[g] * thick;
+    }
+  }
+  for (i = 0; i < nDof; i++) {
+    pot = (xd)pot - (xd)targetForce[i] * ((xd)tDisp[i] - incBase[i]);
+  }
+  if (!is_finite(pot) || fp_bad()) { fp_clear(); return -1; }
+  fp_clear();
+  *outPot = pot;
+  return 0;
+}
+
+static uint8_t compute_mat_branch(const char *e, const int64_t *off, int gp) {
+  const int16_t *yld = EP(e, off[O_YIELDED], int16_t);
+  const double *pr; double sc, eps; int up, lo; uint8_t b;
+  if (!yld[gp]) return 0;
+  pr = EP(e, off[O_PRSTRESS], double) + 3 * gp;
+  sc = ABS(pr[0]) + ABS(pr[1]) + ABS(pr[2]);
+  if (sc < 1.0) sc = 1.0;
+  eps = (xd)0.0000001 * sc;
+  up = (ABS((xd)pr[0] - pr[1]) <= eps);
+  lo = (ABS((xd)pr[1] - pr[2]) <= eps);
+  b = 1;
+  if (up) b = 2;
+  if (lo) b = 3;
+  if (up && lo) b = 4;
+  return b;
+}
+
+typedef struct {
+  const int64_t *P;
+  double *factorSp;
+  uint8_t *factorBranch;
+} sfm_cap_ctx;
+
+static void sfm_capture_tangent_worker(int32_t tid, int32_t nthreads, void *arg) {
+  sfm_cap_ctx *ctx = (sfm_cap_ctx *)arg;
+  const int64_t *P = ctx->P;
+  char *base = (char *)(intptr_t)P[0];
+  const int64_t *off = (const int64_t *)(intptr_t)P[1];
+  int nElem = (int)P[2];
+  int k0 = (int)(((int64_t)nElem * tid) / nthreads);
+  int k1 = (int)(((int64_t)nElem * (tid + 1)) / nthreads);
+  int k, gp;
+  for (k = k0; k < k1; k++) {
+    const char *e = base + off[O_STRIDE] * (int64_t)k;
+    const int16_t *spv = EP(e, off[O_SPVALID], int16_t);
+    const double *Sp = EP(e, off[O_SPMAT], double);
+    const double *Sm = EP(e, off[O_SMAT], double);
+    double *dst = ctx->factorSp + (int64_t)k * 192;
+    uint8_t *br = ctx->factorBranch + (int64_t)k * 4;
+    for (gp = 0; gp < 4; gp++) {
+      br[gp] = compute_mat_branch(e, off, gp);
+      memcpy(dst + gp * 48, (spv[gp] ? Sp : Sm) + gp * 48, 48 * sizeof(double));
+    }
+  }
+}
+
+__declspec(dllexport) int32_t __stdcall sfm_capture_tangent(
+    const int64_t *P, double *factorSp, uint8_t *factorBranch) {
+  sfm_cap_ctx ctx;
+  int nElem, nt;
+  if (!g_ready || !P || !factorSp || !factorBranch) return -1;
+  nElem = (int)P[2];
+  if (nElem < 1) return 0;
+  ctx.P = P; ctx.factorSp = factorSp; ctx.factorBranch = factorBranch;
+  nt = (nElem >= 512) ? sfn_pool_threads() : 1;
+  if (nt > 1) sfn_pool_run(nt, 1, sfm_capture_tangent_worker, &ctx);
+  else sfm_capture_tangent_worker(0, 1, &ctx);
+  return 0;
+}
+
+/* AccelSmallTangentChange exact C mirror.
+ * Returns: 0 = OK, 1 = MATERIAL_BRANCH, 2 = TANGENT_CHANGE, -1 = error. */
+__declspec(dllexport) int32_t __stdcall sfm_small_tangent_change(
+    const int64_t *P, const double *factorSp, const uint8_t *factorBranch, double limit) {
+  char *base = (char *)(intptr_t)P[0];
+  const int64_t *off = (const int64_t *)(intptr_t)P[1];
+  int nElem = (int)P[2];
+  double lim2 = (xd)limit * limit;
+  int k, gp, m;
+  if (!g_ready || !P || !factorSp || !factorBranch) return -1;
+  for (k = 0; k < nElem; k++) {
+    const char *e; const int16_t *spv; const double *Sp, *Sm, *ref; const uint8_t *refBr;
+    double num = 0.0, den = 0.0;
+    if (!elem_active(P, k)) continue;
+    e = base + off[O_STRIDE] * (int64_t)k;
+    spv = EP(e, off[O_SPVALID], int16_t);
+    Sp = EP(e, off[O_SPMAT], double);
+    Sm = EP(e, off[O_SMAT], double);
+    ref = factorSp + (int64_t)k * 192;
+    refBr = factorBranch + (int64_t)k * 4;
+    for (gp = 0; gp < 4; gp++) {
+      const double *cur, *rp;
+      if (compute_mat_branch(e, off, gp) != refBr[gp]) return 1;
+      cur = (spv[gp] ? Sp : Sm) + gp * 48;
+      rp = ref + gp * 48;
+      for (m = 0; m < 48; m++) {
+        double d = (xd)cur[m] - rp[m];
+        num = (xd)num + (xd)d * d;
+        den = (xd)den + (xd)rp[m] * rp[m];
+      }
+    }
+    if (den <= 1E-30) {
+      if (num > 1E-30) return 2;
+    } else if (num > (xd)lim2 * den) {
+      return 2;
+    }
+  }
+  return 0;
+}
+
+/* Zero only structural scatter entries + diagonal in OriginalMat (avoids 209MB memset). */
+__declspec(dllexport) int32_t __stdcall sfm_band_scatter_zero(
+    int32_t n, const int32_t *sr, const int32_t *sc, double *band, int64_t ld, int32_t nDof) {
+  int32_t i;
+  if (n < 1 || nDof < 1 || ld < nDof || !sr || !sc || !band) return -1;
+  memset(band, 0, (size_t)nDof * sizeof(double));
+  for (i = 0; i < n; i++) {
+    band[sr[i] + ld * (int64_t)sc[i]] = 0.0;
+  }
+  return 0;
+}
+
+/* FEMIncrementCapture exact C mirror (0-ULP). */
+__declspec(dllexport) int32_t __stdcall sfm_increment_capture(
+    const int64_t *P, const double *tDisp, const double *commDisp,
+    double *incData, int16_t *incActive) {
+  char *base = (char *)(intptr_t)P[0];
+  const int64_t *off = (const int64_t *)(intptr_t)P[1];
+  int nElem = (int)P[2];
+  int e, gp, c, j;
+  if (!g_ready || !P || !tDisp || !commDisp || !incData || !incActive) return -1;
+  memset(incData, 0, (size_t)nElem * 28 * sizeof(double));
+  memset(incActive, 0, (size_t)nElem * sizeof(int16_t));
+  for (e = 0; e < nElem; e++) {
+    const char *el; const int32_t *eln; const double *B, *pl; int zeroLocal = 1;
+    double du[16];
+    if (!elem_active(P, e)) continue;
+    el = base + off[O_STRIDE] * (int64_t)e;
+    if (*EP(el, off[O_ISJOINT], int16_t)) continue;
+    incActive[e] = -1;
+    eln = EP(el, off[O_ELNODE], int32_t);
+    for (j = 0; j < 16; j++) {
+      int dof = eln[j];
+      if (dof >= 0) {
+        double d = (xd)tDisp[dof] - commDisp[dof];
+        du[j] = d;
+        if (ABS(d) > 1E-30) zeroLocal = 0;
+      } else {
+        du[j] = 0.0;
+      }
+    }
+    B = EP(el, off[O_BMAT], double);
+    pl = EP(el, off[O_PLSTRAIN], double);
+    for (gp = 0; gp < 4; gp++) {
+      double *dst = incData + ((int64_t)e * 4 + gp) * 7;
+      const double *Bg = B + 48 * gp;
+      for (c = 0; c < 3; c++) {
+        double s = 0.0;
+        for (j = 0; j < 16; j++) {
+          if (eln[j] >= 0) s = (xd)s + (xd)Bg[c + 3 * j] * du[j];
+        }
+        dst[c] = s;
+      }
+      if (!zeroLocal) {
+        for (c = 0; c < 4; c++) dst[c + 3] = pl[c + 4 * gp];
+      }
+    }
+  }
+  return 0;
+}
+
+/* PlasticLogAccepted exact C mirror (0-ULP). */
+__declspec(dllexport) int32_t __stdcall sfm_plastic_log_accept(
+    const int64_t *P, const double *tDisp, const double *commDisp,
+    int32_t alwaysUpdated, double *mTotal, double *mMult) {
+  char *base = (char *)(intptr_t)P[0];
+  const int64_t *off = (const int64_t *)(intptr_t)P[1];
+  int nElem = (int)P[2];
+  int e, gp, c, j;
+  if (!g_ready || !P || !tDisp || !commDisp || !mTotal || !mMult) return -1;
+  for (e = 0; e < nElem; e++) {
+    const char *el; const int32_t *eln; const double *pl, *pm; int updated = alwaysUpdated;
+    if (!elem_active(P, e)) continue;
+    el = base + off[O_STRIDE] * (int64_t)e;
+    if (!updated) {
+      eln = EP(el, off[O_ELNODE], int32_t);
+      for (j = 0; j < 16; j++) {
+        int dof = eln[j];
+        if (dof >= 0 && ABS((xd)tDisp[dof] - commDisp[dof]) > 1E-30) { updated = 1; break; }
+      }
+    }
+    if (!updated) continue;
+    pl = EP(el, off[O_PLSTRAIN], double);
+    pm = EP(el, off[O_PLMULT], double);
+    for (gp = 0; gp < 4; gp++) {
+      double *dt = mTotal + ((int64_t)e * 4 + gp) * 4;
+      for (c = 0; c < 4; c++) dt[c] = (xd)dt[c] + pl[c + 4 * gp];
+      mMult[(int64_t)e * 4 + gp] = (xd)mMult[(int64_t)e * 4 + gp] + pm[gp];
+    }
+  }
+  return 0;
+}
+
+/* P3MarkRestoredTangentDirty exact C mirror. */
+__declspec(dllexport) int32_t __stdcall sfm_mark_restored_dirty(
+    const int64_t *P, const int32_t *elemGen, const int16_t *elemHg,
+    int32_t wantGen, int16_t wantHg) {
+  char *base = (char *)(intptr_t)P[0];
+  const int64_t *off = (const int64_t *)(intptr_t)P[1];
+  int nElem = (int)P[2];
+  int k;
+  if (!g_ready || !P || !elemGen || !elemHg) return -1;
+  for (k = 0; k < nElem; k++) {
+    char *e = base + off[O_STRIDE] * (int64_t)k;
+    int16_t *td = EP(e, off[O_TDIRTY], int16_t);
+    if (*EP(e, off[O_ISJOINT], int16_t) || elemGen[k] != wantGen || elemHg[k] != wantHg) {
+      *td = -1;
+    } else {
+      const int16_t *yld = EP(e, off[O_YIELDED], int16_t);
+      if (yld[0] || yld[1] || yld[2] || yld[3]) *td = -1;
+    }
+  }
+  return 0;
+}
+
+/* Fast C zeroing of per-element trial state in P3InitializeTrialState.
+ * Sets Stmat/mStmat/P2PlasticStrain/P2PlasticMultiplier/P2YieldFunction/P2Yielded/
+ * P2PrincipalStress/P2EasySubstepStreak/SpmatValid to 0 and P2LastSuccessfulSubsteps to 1. */
+__declspec(dllexport) int32_t __stdcall sfm_zero_elem_state(const int64_t *P) {
+  char *base = (char *)(intptr_t)P[0];
+  const int64_t *off = (const int64_t *)(intptr_t)P[1];
+  int nElem = (int)P[2];
+  int k, g;
+  if (!g_ready || !P) return -1;
+  for (k = 0; k < nElem; k++) {
+    char *e = base + off[O_STRIDE] * (int64_t)k;
+    int32_t *ls = EP(e, off[O_LASTSUB], int32_t);
+    memset(EP(e, off[O_STMAT], void), 0, 17 * 4 * sizeof(double));
+    memset(EP(e, off[O_MSTMAT], void), 0, 17 * 4 * sizeof(double));
+    memset(EP(e, off[O_PLSTRAIN], void), 0, 4 * 4 * sizeof(double));
+    memset(EP(e, off[O_PLMULT], void), 0, 4 * sizeof(double));
+    memset(EP(e, off[O_YIELDF], void), 0, 4 * sizeof(double));
+    memset(EP(e, off[O_YIELDED], void), 0, 4 * sizeof(int16_t));
+    memset(EP(e, off[O_PRSTRESS], void), 0, 3 * 4 * sizeof(double));
+    memset(EP(e, off[O_STREAK], void), 0, 4 * sizeof(int32_t));
+    memset(EP(e, off[O_SPVALID], void), 0, 4 * sizeof(int16_t));
+    for (g = 0; g < 4; g++) ls[g] = 1;
+  }
+  return 0;
 }

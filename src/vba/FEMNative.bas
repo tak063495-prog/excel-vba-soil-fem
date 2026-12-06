@@ -24,6 +24,10 @@ Private Declare PtrSafe Function SfnBandSolve Lib "soilfem_native_x64.dll" Alias
 Private Declare PtrSafe Function SfnNsFactor Lib "soilfem_native_x64.dll" Alias "sfn_nsband_factor" (ByVal n As Long, ByVal b As Long, ByVal ld As Long, ByVal a As LongPtr, ByVal rhs As LongPtr, ByVal pivotRows As LongPtr, ByVal lower As LongPtr, ByRef failK As Long, ByRef reason As Long, ByRef largest As Double) As Long
 Private Declare PtrSafe Function SfnNsForward Lib "soilfem_native_x64.dll" Alias "sfn_nsband_forward" (ByVal n As Long, ByVal b As Long, ByVal ld As Long, ByVal pivotRows As LongPtr, ByVal lower As LongPtr, ByVal rhs As LongPtr) As Long
 Private Declare PtrSafe Function SfnNsBack Lib "soilfem_native_x64.dll" Alias "sfn_nsband_back" (ByVal n As Long, ByVal b As Long, ByVal ld As Long, ByVal a As LongPtr, ByVal rhs As LongPtr, ByVal sol As LongPtr, ByVal checkPivot As Long, ByRef failK As Long) As Long
+Private Declare PtrSafe Function SfnIoWriteNodeCsv Lib "soilfem_native_x64.dll" Alias "sfn_io_write_node_csv" (ByVal path As LongPtr, ByVal nFree As Long, ByVal origToInt As LongPtr, ByVal xxxPtr As LongPtr, ByVal tDispPtr As LongPtr, ByVal condPtr As LongPtr, ByVal maxDof As Long) As Long
+Private Declare PtrSafe Function SfnIoWriteGaussCsv Lib "soilfem_native_x64.dll" Alias "sfn_io_write_gauss_csv" (ByVal path As LongPtr, ByVal nElem As Long, ByVal elemBase As LongPtr, ByVal stride As LongLong, ByVal offStmat As LongLong, ByVal offPlStr As LongLong, ByVal offPlMult As LongLong, ByVal offYieldF As LongLong, ByVal offYielded As LongLong, ByVal deformMode As Long) As Long
+Private Declare PtrSafe Function SfnIoWriteDofCsv Lib "soilfem_native_x64.dll" Alias "sfn_io_write_dof_csv" (ByVal path As LongPtr, ByVal nFree As Long, ByVal origToInt As LongPtr, ByVal swPtr As LongPtr, ByVal apPtr As LongPtr, ByVal bdPtr As LongPtr, ByVal condPtr As LongPtr, ByVal maxDof As Long, ByVal deformMode As Long) As Long
+Private Declare PtrSafe Function SfnIoWritePlasticCsv Lib "soilfem_native_x64.dll" Alias "sfn_io_write_plastic_csv" (ByVal path As LongPtr, ByVal nElem As Long, ByVal totPtr As LongPtr, ByVal multPtr As LongPtr, ByVal isComplete As Long, ByVal steps As Long, ByVal deformMode As Long) As Long
 Private mHandle As LongPtr
 #End If
 Private Const SFN_DLL As String = "soilfem_native_x64.dll"
@@ -521,6 +525,86 @@ Public Function FEMNativeNsBack(ByRef a() As Double, ByRef rhs() As Double, ByRe
 Failed:
   If Err.number = 18 Then Err.Raise 18 ' ユーザー中断はDLL無効化・VBA代替へ進めず呼出側へ送る
   FEMNativeDisable "NS_BACK_ERR_" & CStr(Err.number)
+  Err.Clear
+#End If
+End Function
+
+' Phase 4B: fast buffered native CSV checkpoint writers (IO_FAST_PATH, default ON).
+Private Function FEMNativeIoReady(ByVal exportName As String) As Boolean
+#If Win64 Then
+  If P6ReadSetting("IO_FAST_PATH", 1#) = 0# Then Exit Function
+  If Not FEMNativeAvailable() Then Exit Function
+  If mHandle = 0 Then Exit Function
+  FEMNativeIoReady = (GetProcAddress(mHandle, exportName) <> 0)
+#End If
+End Function
+
+Public Function FEMNativeWriteNodeCsv(ByVal filePath As String) As Boolean
+#If Win64 Then
+  Dim mapPtr As LongPtr
+  If Not FEMNativeIoReady("sfn_io_write_node_csv") Then Exit Function
+  If NumberOfFreeNode < 1 Or lastDof < 2 * NumberOfFreeNode - 1 Then Exit Function
+  On Error GoTo FailedIo
+  If P6RCMMapReady Then mapPtr = VarPtr(P6RCMOldToNew(0)) Else mapPtr = 0
+  If SfnIoWriteNodeCsv(StrPtr(filePath), NumberOfFreeNode, mapPtr, VarPtr(XXX(0)), VarPtr(TDisp(0)), VarPtr(NodeCond(0)), lastDof) = 0 Then
+    FEMNativeWriteNodeCsv = True
+  End If
+  Exit Function
+FailedIo:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
+
+Public Function FEMNativeWriteGaussCsv(ByVal filePath As String, ByVal deformMode As Boolean) As Boolean
+#If Win64 Then
+  Dim basePtr As LongPtr, stride As LongLong
+  If Not FEMNativeIoReady("sfn_io_write_gauss_csv") Then Exit Function
+  If NumberOfElement < 1 Then Exit Function
+  On Error GoTo FailedIo
+  basePtr = VarPtr(Elem(0))
+  If NumberOfElement >= 2 Then stride = VarPtr(Elem(1)) - basePtr Else stride = 16384
+  If SfnIoWriteGaussCsv(StrPtr(filePath), NumberOfElement, basePtr, stride, _
+      VarPtr(Elem(0).Stmat(0, 0)) - basePtr, VarPtr(Elem(0).P2PlasticStrain(0, 0)) - basePtr, _
+      VarPtr(Elem(0).P2PlasticMultiplier(0)) - basePtr, VarPtr(Elem(0).P2YieldFunction(0)) - basePtr, _
+      VarPtr(Elem(0).P2Yielded(0)) - basePtr, IIf(deformMode, 1, 0)) = 0 Then
+    FEMNativeWriteGaussCsv = True
+  End If
+  Exit Function
+FailedIo:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
+
+Public Function FEMNativeWriteDofCsv(ByVal filePath As String, ByVal deformMode As Boolean) As Boolean
+#If Win64 Then
+  Dim mapPtr As LongPtr
+  If Not FEMNativeIoReady("sfn_io_write_dof_csv") Then Exit Function
+  If NumberOfFreeNode < 1 Or lastDof < 2 * NumberOfFreeNode - 1 Then Exit Function
+  On Error GoTo FailedIo
+  If P6RCMMapReady Then mapPtr = VarPtr(P6RCMOldToNew(0)) Else mapPtr = 0
+  If SfnIoWriteDofCsv(StrPtr(filePath), NumberOfFreeNode, mapPtr, VarPtr(P3LockedSelfWeight(0)), VarPtr(P3LockedApplied(0)), VarPtr(P3BoundaryDisp(0)), VarPtr(NodeCond(0)), lastDof, IIf(deformMode, 1, 0)) = 0 Then
+    FEMNativeWriteDofCsv = True
+  End If
+  Exit Function
+FailedIo:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
+
+Public Function FEMNativeWritePlasticCsv(ByVal filePath As String, ByRef mTotal() As Double, ByRef mMult() As Double, ByVal isComplete As Boolean, ByVal steps As Long, ByVal deformMode As Boolean) As Boolean
+#If Win64 Then
+  If Not FEMNativeIoReady("sfn_io_write_plastic_csv") Then Exit Function
+  If NumberOfElement < 1 Then Exit Function
+  On Error GoTo FailedIo
+  If SfnIoWritePlasticCsv(StrPtr(filePath), NumberOfElement, VarPtr(mTotal(0, 0, 0)), VarPtr(mMult(0, 0)), IIf(isComplete, 1, 0), steps, IIf(deformMode, 1, 0)) = 0 Then
+    FEMNativeWritePlasticCsv = True
+  End If
+  Exit Function
+FailedIo:
+  If Err.number = 18 Then Err.Raise 18
   Err.Clear
 #End If
 End Function

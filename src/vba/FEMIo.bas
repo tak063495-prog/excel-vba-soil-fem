@@ -2593,6 +2593,7 @@ Private Function FEMIoWriteNode(ByVal stageFolder As String) As Boolean
   Dim fileNumber As Integer, origFree As Long, internalNode As Long, dof0 As Long
   FEMIoWriteNode = False
   If NumberOfFreeNode <= 0 Then Exit Function
+  If FEMNativeWriteNodeCsv(stageFolder & Application.PathSeparator & "node.csv") Then FEMIoWriteNode = True: Exit Function
   fileNumber = FreeFile
   Open stageFolder & Application.PathSeparator & "node.csv" For Output As #fileNumber
   Print #fileNumber, "node,x,y,ux,uy,condx,condy"
@@ -2608,6 +2609,7 @@ End Function
 Private Function FEMIoWriteGauss(ByVal stageFolder As String) As Boolean
   Dim fileNumber As Integer, k As Long, im As Long
   FEMIoWriteGauss = False
+  If FEMNativeWriteGaussCsv(stageFolder & Application.PathSeparator & "gauss.csv", FEMDeformationMode()) Then FEMIoWriteGauss = True: Exit Function
   fileNumber = FreeFile
   Open stageFolder & Application.PathSeparator & "gauss.csv" For Output As #fileNumber
   Print #fileNumber, "elem,gp,sx,sy,txy,sz,ex_pl,ey_pl,gxy_pl,ez_pl,mult,f,yielded"
@@ -2636,6 +2638,7 @@ Private Function FEMIoWriteDofLock(ByVal stageFolder As String) As Boolean
   Err.Clear
   On Error GoTo 0
   If swBound <> lastDof Or apBound <> lastDof Or bdBound <> lastDof Then Exit Function
+  If FEMNativeWriteDofCsv(stageFolder & Application.PathSeparator & "dof.csv", FEMDeformationMode()) Then FEMIoWriteDofLock = True: Exit Function
   fileNumber = FreeFile
   Open stageFolder & Application.PathSeparator & "dof.csv" For Output As #fileNumber
   Print #fileNumber, "dof,locked_sw,locked_ap,bound_disp,cond"

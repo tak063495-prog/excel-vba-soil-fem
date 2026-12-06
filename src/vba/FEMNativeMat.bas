@@ -16,6 +16,13 @@ Private Declare PtrSafe Function GetModuleFileNameW Lib "kernel32" (ByVal module
 Private Declare PtrSafe Function SfmInit Lib "soilfem_native_x64.dll" Alias "sfm_init" () As Long
 Private Declare PtrSafe Function SfmEval Lib "soilfem_native_x64.dll" Alias "sfm_eval" (ByVal params As LongPtr, ByVal kStart As Long) As Long
 Private Declare PtrSafe Function SfmTangent Lib "soilfem_native_x64.dll" Alias "sfm_tangent" (ByVal params As LongPtr, ByVal doneFlags As LongPtr) As Long
+Private Declare PtrSafe Function SfmIncPot Lib "soilfem_native_x64.dll" Alias "sfm_increment_potential" (ByVal params As LongPtr, ByVal matAssoc As LongPtr, ByVal targetForce As LongPtr, ByVal tDisp As LongPtr, ByVal incBase As LongPtr, ByVal nodeCond As LongPtr, ByVal disp As LongPtr, ByVal nDof As Long, ByRef outPot As Double) As Long
+Private Declare PtrSafe Function SfmCapTan Lib "soilfem_native_x64.dll" Alias "sfm_capture_tangent" (ByVal params As LongPtr, ByVal factorSp As LongPtr, ByVal factorBranch As LongPtr) As Long
+Private Declare PtrSafe Function SfmSmallTan Lib "soilfem_native_x64.dll" Alias "sfm_small_tangent_change" (ByVal params As LongPtr, ByVal factorSp As LongPtr, ByVal factorBranch As LongPtr, ByVal limitVal As Double) As Long
+Private Declare PtrSafe Function SfmIncCap Lib "soilfem_native_x64.dll" Alias "sfm_increment_capture" (ByVal params As LongPtr, ByVal tDisp As LongPtr, ByVal commDisp As LongPtr, ByVal incData As LongPtr, ByVal incActive As LongPtr) As Long
+Private Declare PtrSafe Function SfmPlasAcc Lib "soilfem_native_x64.dll" Alias "sfm_plastic_log_accept" (ByVal params As LongPtr, ByVal tDisp As LongPtr, ByVal commDisp As LongPtr, ByVal alwaysUpdated As Long, ByVal mTotal As LongPtr, ByVal mMult As LongPtr) As Long
+Private Declare PtrSafe Function SfmMarkDirty Lib "soilfem_native_x64.dll" Alias "sfm_mark_restored_dirty" (ByVal params As LongPtr, ByVal elemGen As LongPtr, ByVal elemHg As LongPtr, ByVal wantGen As Long, ByVal wantHg As Integer) As Long
+Private Declare PtrSafe Function SfmZeroElem Lib "soilfem_native_x64.dll" Alias "sfm_zero_elem_state" (ByVal params As LongPtr) As Long
 Private mHandle As LongPtr
 Private mOff(0 To 25) As LongLong
 Private mPar(0 To 15) As LongLong
@@ -340,4 +347,142 @@ End Function
 Public Function FEMMatTangentDone(ByVal k As Long) As Boolean
   If Not mTangentOK Then Exit Function
   FEMMatTangentDone = (mDone(k) <> 0)
+End Function
+
+Public Function FEMMatHasExport(ByVal exportName As String) As Boolean
+#If Win64 Then
+  If mHandle = 0 Then Exit Function
+  FEMMatHasExport = (GetProcAddress(mHandle, exportName) <> 0)
+#End If
+End Function
+
+' Phase 4A: native P3IncrementPotential (0 = valid & computed, 1 = not eligible, -1 = fallback to VBA).
+Public Function FEMMatIncrementPotential(ByRef incrementBase() As Double, ByRef targetForce() As Double, ByRef potential As Double) As Long
+  FEMMatIncrementPotential = -1
+#If Win64 Then
+  Dim matAssoc() As Long, m As Long, rc As Long
+  If Not FEMMatAvailable(True) Then Exit Function
+  If Not FEMMatHasExport("sfm_increment_potential") Then Exit Function
+  If NumberOfElement < 1 Or lastDof < 0 Or NumberOfMaterial < 1 Then Exit Function
+  On Error GoTo FailedPot
+  ReDim matAssoc(0 To NumberOfMaterial - 1)
+  For m = 0 To NumberOfMaterial - 1
+    If Abs(Material(m).fai - Material(m).psai) <= 0.000000001 Then matAssoc(m) = 1
+  Next m
+  FEMMatCommonParams 0, True
+  rc = SfmIncPot(VarPtr(mPar(0)), VarPtr(matAssoc(0)), VarPtr(targetForce(0)), VarPtr(TDisp(0)), VarPtr(incrementBase(0)), VarPtr(NodeCond(0)), VarPtr(Disp(0)), lastDof + 1, potential)
+  If rc = 0 Or rc = 1 Then FEMMatIncrementPotential = rc
+  Exit Function
+FailedPot:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
+
+Public Function FEMMatCaptureTangent(ByRef factorSp() As Double, ByRef factorBranch() As Byte) As Boolean
+#If Win64 Then
+  If Not FEMMatAvailable(True) Then Exit Function
+  If Not FEMMatHasExport("sfm_capture_tangent") Then Exit Function
+  If NumberOfElement < 1 Then Exit Function
+  On Error GoTo FailedCap
+  FEMMatCommonParams 0, True
+  If SfmCapTan(VarPtr(mPar(0)), VarPtr(factorSp(0, 0, 0, 0)), VarPtr(factorBranch(0, 0))) = 0 Then
+    FEMMatCaptureTangent = True
+  End If
+  Exit Function
+FailedCap:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
+
+' Returns: 1 = OK (small change), 0 = rejected (gateReason set), -1 = fallback to VBA.
+Public Function FEMMatSmallTangentChange(ByRef factorSp() As Double, ByRef factorBranch() As Byte, ByVal limitVal As Double, ByRef gateReason As String) As Long
+  FEMMatSmallTangentChange = -1
+#If Win64 Then
+  Dim rc As Long
+  If Not FEMMatAvailable(True) Then Exit Function
+  If Not FEMMatHasExport("sfm_small_tangent_change") Then Exit Function
+  If NumberOfElement < 1 Then Exit Function
+  On Error GoTo FailedSmall
+  FEMMatCommonParams 0, True
+  rc = SfmSmallTan(VarPtr(mPar(0)), VarPtr(factorSp(0, 0, 0, 0)), VarPtr(factorBranch(0, 0)), limitVal)
+  If rc = 0 Then
+    gateReason = "OK": FEMMatSmallTangentChange = 1
+  ElseIf rc = 1 Then
+    gateReason = "MATERIAL_BRANCH": FEMMatSmallTangentChange = 0
+  ElseIf rc = 2 Then
+    gateReason = "TANGENT_CHANGE": FEMMatSmallTangentChange = 0
+  End If
+  Exit Function
+FailedSmall:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
+
+Public Function FEMMatIncrementCapture(ByRef incData() As Double, ByRef incActive() As Boolean) As Boolean
+#If Win64 Then
+  If Not FEMMatAvailable(True) Then Exit Function
+  If Not FEMMatHasExport("sfm_increment_capture") Then Exit Function
+  If NumberOfElement < 1 Or lastDof < 0 Then Exit Function
+  On Error GoTo FailedIncCap
+  FEMMatCommonParams 0, True
+  If SfmIncCap(VarPtr(mPar(0)), VarPtr(TDisp(0)), VarPtr(P3CommittedDisp(0)), VarPtr(incData(0, 0, 0)), VarPtr(incActive(0))) = 0 Then
+    FEMMatIncrementCapture = True
+  End If
+  Exit Function
+FailedIncCap:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
+
+Public Function FEMMatPlasticLogAccept(ByVal alwaysUpdated As Boolean, ByRef mTotal() As Double, ByRef mMult() As Double) As Boolean
+#If Win64 Then
+  If Not FEMMatAvailable(True) Then Exit Function
+  If Not FEMMatHasExport("sfm_plastic_log_accept") Then Exit Function
+  If NumberOfElement < 1 Or lastDof < 0 Then Exit Function
+  On Error GoTo FailedPlas
+  FEMMatCommonParams 0, True
+  If SfmPlasAcc(VarPtr(mPar(0)), VarPtr(TDisp(0)), VarPtr(P3CommittedDisp(0)), IIf(alwaysUpdated, 1, 0), VarPtr(mTotal(0, 0, 0)), VarPtr(mMult(0, 0))) = 0 Then
+    FEMMatPlasticLogAccept = True
+  End If
+  Exit Function
+FailedPlas:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
+
+Public Function FEMMatMarkRestoredDirty(ByRef elemGen() As Long, ByRef elemHg() As Integer, ByVal wantGen As Long, ByVal wantHg As Integer) As Boolean
+#If Win64 Then
+  If Not FEMMatAvailable(True) Then Exit Function
+  If Not FEMMatHasExport("sfm_mark_restored_dirty") Then Exit Function
+  If NumberOfElement < 1 Then Exit Function
+  On Error GoTo FailedMark
+  FEMMatCommonParams 0, True
+  If SfmMarkDirty(VarPtr(mPar(0)), VarPtr(elemGen(0)), VarPtr(elemHg(0)), wantGen, wantHg) = 0 Then
+    FEMMatMarkRestoredDirty = True
+  End If
+  Exit Function
+FailedMark:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
+
+Public Function FEMMatZeroElemState() As Boolean
+#If Win64 Then
+  If Not FEMMatAvailable(True) Then Exit Function
+  If Not FEMMatHasExport("sfm_zero_elem_state") Then Exit Function
+  If NumberOfElement < 1 Then Exit Function
+  On Error GoTo FailedZero
+  FEMMatCommonParams 0, True
+  If SfmZeroElem(VarPtr(mPar(0))) = 0 Then FEMMatZeroElemState = True
+  Exit Function
+FailedZero:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
 End Function

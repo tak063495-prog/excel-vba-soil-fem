@@ -256,7 +256,7 @@ Public P3FailureLinearResidual As Double
 Public P3FailureCorrection As Double
 Public P3FailurePlasticPoints As Long
 Public P3FailureMaxDisp As Double
-Public Const FEM_BUILD_STAMP As String = "20261206_PERF_PHASE3_01"
+Public Const FEM_BUILD_STAMP As String = "20261206_PERF_PHASE4_01"
 Public Const P1_FORMULATION_PLANE_STRESS As String = "PLANE_STRESS_2D"
 Public Const P1_FORMULATION_PLANE_STRAIN As String = "PLANE_STRAIN_2D"
 Public Const P1_RESULT_COUNT As Long = 22
@@ -865,6 +865,8 @@ Public P6ScatterLastDof As Long
 Public P6ScatterBand As Long
 Public P6ScatterActiveGen As Long
 Public P6ScatterRcm As Boolean
+Public P6OriginalMatScatterClean As Boolean
+Public P3SuppressFactorCapture As Boolean
 Public P6BandRawReady As Boolean
 Public P6DeltaAssembleStreak As Long
 Public P6DeltaAssembleCount As Long
@@ -1194,6 +1196,8 @@ Public Sub ResetAnalysisState()
   P6ProfTangentCount = 0
   P6ProfTangentMs = 0#
   P6ScatterReady = False
+  P6OriginalMatScatterClean = False
+  P3SuppressFactorCapture = False
   P3LoadIndexReady = False
   P6FactorNodeCondN = -1
   P6FactorConstraintGen = -1
@@ -1540,6 +1544,8 @@ End Function
 
 Public Sub P6InvalidateSpeedCaches()
   P6ScatterReady = False
+  P6OriginalMatScatterClean = False
+  P3SuppressFactorCapture = False
   P6BandRawReady = False
   P6DeltaAssembleStreak = 0
   P3LoadIndexReady = False

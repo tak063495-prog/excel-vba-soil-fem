@@ -43,6 +43,10 @@ Public Sub PlasticLogAccepted()
   Dim elementId As Long, gp As Long, comp As Long
   If Not mReady Then PlasticLogResetState
   If Not mReady Then Exit Sub
+  If FEMMatPlasticLogAccept((GWActive Or FSActive Or P6MixedUP), mTotal, mMultiplier) Then
+    mSteps = mSteps + 1
+    Exit Sub
+  End If
   For elementId = 0 To NumberOfElement - 1
     If P3IsElementActive(elementId) Then
       If PlasticLogElementUpdated(elementId) Then
@@ -108,6 +112,10 @@ Public Function PlasticLogWrite(ByVal folder As String) As Boolean
   Dim failedNumber As Long
   On Error GoTo Failed
   If Not mReady Then Exit Function
+  If FEMNativeWritePlasticCsv(folder & Application.PathSeparator & "plastic_cumulative.csv", mTotal, mMultiplier, mComplete, mSteps, FEMDeformationMode()) Then
+    PlasticLogWrite = True
+    Exit Function
+  End If
   If mComplete Then coverage = "FROM_ZERO_STATE" Else coverage = "PARTIAL_FROM_RESUME"
   fileNo = FreeFile
   Open folder & Application.PathSeparator & "plastic_cumulative.csv" For Output As #fileNo

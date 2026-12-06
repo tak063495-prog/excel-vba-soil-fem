@@ -1060,6 +1060,23 @@ Private Sub P3ResetElementElasticTangent(ByVal elementId As Long)
   materialIndex = Elem(elementId).MatNo
   If materialIndex < 0 Or materialIndex > NumberOfMaterial - 1 Then Exit Sub
   P3EnsureMaterialElasticCache materialIndex
+  If mElasticKmatReady And mElasticKmatHgGen = P6HgShapeGeneration And Not FEMGroundActive _
+     And UBound(mElemKmatElasticGen) >= elementId Then
+    If mElemKmatElasticGen(elementId) = mElasticKmatGen And mElemKmatElasticHg(elementId) = 2 _
+       And Abs(Elem(elementId).Dmat(0, 0) - Material(materialIndex).ElasticD00) <= 0# _
+       And Abs(Elem(elementId).Dmat(0, 1) - Material(materialIndex).ElasticD01) <= 0# _
+       And Abs(Elem(elementId).Dmat(2, 2) - Material(materialIndex).ElasticD22) <= 0# Then
+      For im = 0 To 3
+        For i = 0 To 2
+          For j = 0 To 2: Elem(elementId).Dpmat(i, j, im) = Elem(elementId).Dmat(i, j): Next j
+          For j = 0 To 15: Elem(elementId).Spmat(i, j, im) = Elem(elementId).Smat(i, j, im): Next j
+        Next i
+        Elem(elementId).SpmatValid(im) = True
+      Next im
+      Elem(elementId).TangentDirty = False
+      Exit Sub
+    End If
+  End If
   Elem(elementId).Dmat(0, 0) = Material(materialIndex).ElasticD00
   Elem(elementId).Dmat(0, 1) = Material(materialIndex).ElasticD01
   Elem(elementId).Dmat(0, 2) = 0#
@@ -2039,42 +2056,60 @@ Private Sub P3InitializeTrialState()
     UDisp(i) = 0#
     Disp(i) = 0#
   Next i
-  For k = 0 To NumberOfElement - 1
-    For im = 0 To 3
-      For j = 0 To 16
-        Elem(k).mStmat(j, im) = 0#
-        Elem(k).Stmat(j, im) = 0#
-      Next j
-      For j = 0 To 3
-        Elem(k).P2PlasticStrain(j, im) = 0#
-        P3CommittedPlasticStrain(j, im, k) = 0#
-        P3CommittedPlasticMultiplier(im, k) = 0#
-        P3CommittedYieldFunction(im, k) = 0#
-        P3CommittedYielded(im, k) = False
-      Next j
-      For j = 0 To 2
-        Elem(k).P2PrincipalStress(j, im) = 0#
-        P3CommittedPrincipalStress(j, im, k) = 0#
-      Next j
-      Elem(k).P2PlasticMultiplier(im) = 0#
-      Elem(k).P2YieldFunction(im) = 0#
-      Elem(k).P2Yielded(im) = False
-      Elem(k).P2LastSuccessfulSubsteps(im) = 1
-      Elem(k).P2EasySubstepStreak(im) = 0
-      Elem(k).SpmatValid(im) = False
-      P3CommittedSpmatValid(im, k) = False
-      P3ActivePlasticPoint(im, k) = False
-      For i = 0 To 2
-        For j = 0 To 15
-          P3CommittedSpmat(i, j, im, k) = 0#
-        Next j
-        For j = 0 To 2
-          P3CommittedDpmat(i, j, im, k) = 0#
-        Next j
-      Next i
-    Next im
-    P3ResetElementElasticTangent k
-  Next k
+  If NumberOfElement >= 1 Then
+    If FEMMatZeroElemState() Then
+      ReDim P3CommittedPlasticStrain(0 To 3, 0 To 3, 0 To NumberOfElement - 1)
+      ReDim P3CommittedPlasticMultiplier(0 To 3, 0 To NumberOfElement - 1)
+      ReDim P3CommittedYieldFunction(0 To 3, 0 To NumberOfElement - 1)
+      ReDim P3CommittedYielded(0 To 3, 0 To NumberOfElement - 1)
+      ReDim P3CommittedPrincipalStress(0 To 2, 0 To 3, 0 To NumberOfElement - 1)
+      ReDim P3CommittedSpmat(0 To 2, 0 To 15, 0 To 3, 0 To NumberOfElement - 1)
+      ReDim P3CommittedDpmat(0 To 2, 0 To 2, 0 To 3, 0 To NumberOfElement - 1)
+      ReDim P3CommittedSpmatValid(0 To 3, 0 To NumberOfElement - 1)
+      ReDim P3ActivePlasticPoint(0 To 3, 0 To NumberOfElement - 1)
+      P3StateWorkspaceElemN = NumberOfElement
+      For k = 0 To NumberOfElement - 1
+        P3ResetElementElasticTangent k
+      Next k
+    Else
+      For k = 0 To NumberOfElement - 1
+        For im = 0 To 3
+          For j = 0 To 16
+            Elem(k).mStmat(j, im) = 0#
+            Elem(k).Stmat(j, im) = 0#
+          Next j
+          For j = 0 To 3
+            Elem(k).P2PlasticStrain(j, im) = 0#
+            P3CommittedPlasticStrain(j, im, k) = 0#
+            P3CommittedPlasticMultiplier(im, k) = 0#
+            P3CommittedYieldFunction(im, k) = 0#
+            P3CommittedYielded(im, k) = False
+          Next j
+          For j = 0 To 2
+            Elem(k).P2PrincipalStress(j, im) = 0#
+            P3CommittedPrincipalStress(j, im, k) = 0#
+          Next j
+          Elem(k).P2PlasticMultiplier(im) = 0#
+          Elem(k).P2YieldFunction(im) = 0#
+          Elem(k).P2Yielded(im) = False
+          Elem(k).P2LastSuccessfulSubsteps(im) = 1
+          Elem(k).P2EasySubstepStreak(im) = 0
+          Elem(k).SpmatValid(im) = False
+          P3CommittedSpmatValid(im, k) = False
+          P3ActivePlasticPoint(im, k) = False
+          For i = 0 To 2
+            For j = 0 To 15
+              P3CommittedSpmat(i, j, im, k) = 0#
+            Next j
+            For j = 0 To 2
+              P3CommittedDpmat(i, j, im, k) = 0#
+            Next j
+          Next i
+        Next im
+        P3ResetElementElasticTangent k
+      Next k
+    End If
+  End If
   P3InitElementActive
   P6FactorReady = False
   P3UseNonlinearResidual = False
@@ -2237,6 +2272,7 @@ Private Sub P3MarkRestoredTangentDirty()
     Exit Sub
   End If
   If Not (P3SrmEnabled And Not P3IncoElasticCorrection) Then wantHg = 2 Else wantHg = 1
+  If FEMMatMarkRestoredDirty(mElemKmatElasticGen, mElemKmatElasticHg, mElasticKmatGen, wantHg) Then Exit Sub
   For k = 0 To NumberOfElement - 1
     If Elem(k).IsJoint Then
       Elem(k).TangentDirty = True
@@ -7231,6 +7267,10 @@ Private Function P3IncrementPotential(ByRef incrementBase() As Double, ByRef tar
   P3IncrementPotential = False: potential = 0#
   If Not P3FlowPolicyIsDavis() Then Exit Function
   If P6MixedUP Or GWActive Or FSActive Or P3HasJointElements Then Exit Function
+  Dim natPotRc As Long
+  natPotRc = FEMMatIncrementPotential(incrementBase, targetForce, potential)
+  If natPotRc = 0 Then P3IncrementPotential = True: Exit Function
+  If natPotRc = 1 Then Exit Function
   For i = 0 To lastDof
     If NodeCond(i) <> 0 And Abs(Disp(i)) > 0.000000000001 Then Exit Function
   Next i
@@ -7313,7 +7353,9 @@ Private Function P3TrySymmetricCorrection(ByRef incrementBase() As Double, ByRef
     localIteration = localIteration + 1
     P3GlobalIterationCount = P3GlobalIterationCount + 1
     P6PerfNewtonCount = P6PerfNewtonCount + 1
+    P3SuppressFactorCapture = True
     solved = BandSolver()
+    P3SuppressFactorCapture = False
     For i = 0 To lastDof: OriginalMat(i, 0) = diagSaved(i): Next i
     diagonalModified = False
     P6InvalidateNumericTangent
@@ -7332,6 +7374,7 @@ Private Function P3TrySymmetricCorrection(ByRef incrementBase() As Double, ByRef
   Next attempt
   Exit Function
 Failed:
+  P3SuppressFactorCapture = False
   errorNumber = Err.number: errorText = Err.description
   On Error Resume Next
   If diagonalModified Then
