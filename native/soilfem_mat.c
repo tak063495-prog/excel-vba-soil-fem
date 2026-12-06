@@ -1230,16 +1230,17 @@ __declspec(dllexport) int32_t __stdcall sfm_capture_tangent(
   return 0;
 }
 
-/* AccelSmallTangentChange exact C mirror.
+/* AccelSmallTangentChange exact C mirror (0-ULP: i outer 0..2, j inner 0..15,
+ * MSVCR100 pow for ^2, exact x87 threshold evaluation).
  * Returns: 0 = OK, 1 = MATERIAL_BRANCH, 2 = TANGENT_CHANGE, -1 = error. */
 __declspec(dllexport) int32_t __stdcall sfm_small_tangent_change(
     const int64_t *P, const double *factorSp, const uint8_t *factorBranch, double limit) {
   char *base = (char *)(intptr_t)P[0];
   const int64_t *off = (const int64_t *)(intptr_t)P[1];
   int nElem = (int)P[2];
-  double lim2 = (xd)limit * limit;
-  int k, gp, m;
+  int k, gp, i, j;
   if (!g_ready || !P || !factorSp || !factorBranch) return -1;
+  fp_clear();
   for (k = 0; k < nElem; k++) {
     const char *e; const int16_t *spv; const double *Sp, *Sm, *ref; const uint8_t *refBr;
     double num = 0.0, den = 0.0;
@@ -1252,21 +1253,27 @@ __declspec(dllexport) int32_t __stdcall sfm_small_tangent_change(
     refBr = factorBranch + (int64_t)k * 4;
     for (gp = 0; gp < 4; gp++) {
       const double *cur, *rp;
-      if (compute_mat_branch(e, off, gp) != refBr[gp]) return 1;
+      if (compute_mat_branch(e, off, gp) != refBr[gp]) { fp_clear(); return 1; }
       cur = (spv[gp] ? Sp : Sm) + gp * 48;
       rp = ref + gp * 48;
-      for (m = 0; m < 48; m++) {
-        double d = (xd)cur[m] - rp[m];
-        num = (xd)num + (xd)d * d;
-        den = (xd)den + (xd)rp[m] * rp[m];
+      for (i = 0; i < 3; i++) {
+        for (j = 0; j < 16; j++) {
+          int m = i + 3 * j;
+          double rv = rp[m];
+          double d = (xd)cur[m] - rv;
+          num = (xd)num + (xd)d * d;
+          if (!is_exact_zero(rv)) den = (xd)den + (xd)c_pow(rv, 2.0);
+        }
       }
     }
+    if (fp_bad()) { fp_clear(); return -1; }
     if (den <= 1E-30) {
-      if (num > 1E-30) return 2;
-    } else if (num > (xd)lim2 * den) {
-      return 2;
+      if (num > 1E-30) { fp_clear(); return 2; }
+    } else if ((xd)num > (xd)limit * limit * den) {
+      fp_clear(); return 2;
     }
   }
+  fp_clear();
   return 0;
 }
 
