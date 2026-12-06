@@ -120,6 +120,23 @@ Public Function FSFlowSolve(ByRef blocks() As Double, ByRef mapping() As Long, B
     If Not locked(i) Then residualScale = residualScale + (rhs(i) - product(i)) ^ 2
   Next i
   residualScale = Sqr(residualScale): If residualScale < 1E-30 Then residualScale = 1E-30
+  Dim dummyMask(0 To 0) As Double
+  If FEMSparseSolveElementsSPD(n, ne, 4, blocks, mapping, False, dummyMask, locked, rhs, prescribed, tol * 0.1, solution) Then
+    FSFlowMatVec blocks, mapping, ne, solution, product
+    norm = 0#
+    For i = 0 To n - 1
+      residual(i) = rhs(i) - product(i): reaction(i) = 0#
+      If locked(i) Then
+        reaction(i) = -residual(i): residual(i) = 0#
+      Else
+        norm = norm + residual(i) * residual(i)
+      End If
+    Next i
+    If Sqr(norm) <= tol * residualScale Then FSFlowSolve = True: Exit Function
+    For i = 0 To n - 1
+      If locked(i) Then solution(i) = prescribed(i) Else solution(i) = guess(i)
+    Next i
+  End If
   For it = 0 To maxit
     FSFlowMatVec blocks, mapping, ne, solution, product
     norm = 0#: nextRho = 0#
