@@ -7,6 +7,7 @@ Private Declare PtrSafe Function GetModuleHandleW Lib "kernel32" (ByVal name As 
 Private Declare PtrSafe Function GetModuleFileNameW Lib "kernel32" (ByVal module As LongPtr, ByVal buffer As LongPtr, ByVal size As Long) As Long
 Private Declare PtrSafe Function GetProcAddress Lib "kernel32" (ByVal module As LongPtr, ByVal name As String) As LongPtr
 Private Declare PtrSafe Function SparseAbi Lib "soilfem_sparse_x64.dll" Alias "sfs_abi" () As Long
+Private Declare PtrSafe Function SparseNextSessionKey Lib "soilfem_sparse_x64.dll" Alias "sfs_next_session_key" () As LongLong
 Private Declare PtrSafe Function SparseFactor Lib "soilfem_sparse_x64.dll" Alias "sfs_factor_band" (ByVal n As Long, ByVal bw As Long, ByVal ld As Long, ByVal band As LongPtr, ByVal locked As LongPtr, ByVal limitBytes As Double, ByRef token As LongLong, ByVal metrics As LongPtr) As Long
 Private Declare PtrSafe Function SparseFactorMapped Lib "soilfem_sparse_x64.dll" Alias "sfs_factor_band_mapped" (ByVal n As Long, ByVal bw As Long, ByVal ld As Long, ByVal band As LongPtr, ByVal locked As LongPtr, ByVal nScatter As Long, ByVal scRow As LongPtr, ByVal scCol As LongPtr, ByVal patternKey As LongLong, ByVal limitBytes As Double, ByRef token As LongLong, ByVal metrics As LongPtr) As Long
 Private Declare PtrSafe Function SparseFactorElementsSPD Lib "soilfem_sparse_x64.dll" Alias "sfs_factor_elements_spd" (ByVal n As Long, ByVal ne As Long, ByVal mLocal As Long, ByVal blocks As LongPtr, ByVal mapping As LongPtr, ByVal activeMask As LongPtr, ByVal locked As LongPtr, ByVal limitBytes As Double, ByRef token As LongLong, ByVal metrics As LongPtr) As Long
@@ -17,7 +18,7 @@ Private mMappedSeq As LongLong
 Private mFlowToken As LongLong
 #End If
 Private mChecked As Boolean, mAvailable As Boolean, mUsed As Boolean, mStarted As Boolean
-Private mHasMappedApi As Boolean, mHasElementsApi As Boolean
+Private mHasMappedApi As Boolean, mHasElementsApi As Boolean, mHasSessionKeyApi As Boolean
 Private mMappedLastValid As Boolean, mMappedLastGen As Long, mMappedLastDof As Long, mMappedLastBand As Long, mMappedLastN As Long, mMappedLastRcm As Boolean
 Private mFlowCacheActive As Boolean, mFlowN As Long, mFlowNe As Long, mFlowMLocal As Long
 Private mFactorGeneration As Long, mConstraintGeneration As Long, mRejectedGeneration As Long
@@ -29,7 +30,7 @@ Public Sub FEMSparseReset()
   FEMSparseReleaseFactor
   FEMSparseEndFlowCache
   mChecked = False: mAvailable = False: mStarted = True: mRejectedGeneration = -1
-  mHasMappedApi = False: mHasElementsApi = False: mMappedLastValid = False
+  mHasMappedApi = False: mHasElementsApi = False: mHasSessionKeyApi = False: mMappedLastValid = False
   FEMSparseFactorCalls = 0: FEMSparseSolveCalls = 0: FEMSparseFlowSolveCalls = 0: FEMSparseReason = "NOT_SELECTED"
 End Sub
 
@@ -101,6 +102,7 @@ Private Function SparseAvailable() As Boolean
   If SparseAbi() <> &H10000 Then FEMSparseReason = "DLL_ABI_MISMATCH": Exit Function
   mHasMappedApi = (GetProcAddress(mHandle, "sfs_factor_band_mapped") <> 0)
   mHasElementsApi = (GetProcAddress(mHandle, "sfs_factor_elements_spd") <> 0)
+  mHasSessionKeyApi = (GetProcAddress(mHandle, "sfs_next_session_key") <> 0)
   mAvailable = True: FEMSparseReason = "READY": SparseAvailable = True
   Exit Function
 Failed:
@@ -140,7 +142,8 @@ Public Function FEMSparseTryBandSolve(ByRef newFactor As Boolean) As Long
        And P6ScatterActiveGen = P3ActiveSetGen And P6ScatterRcm = P6RenumberingApplied Then
       If Not (mMappedLastValid And mMappedLastGen = P3ActiveSetGen And mMappedLastDof = lastDof _
               And mMappedLastBand = BandWidth And mMappedLastN = P6ScatterN And mMappedLastRcm = P6RenumberingApplied) Then
-        mMappedSeq = mMappedSeq + 1
+        If mHasSessionKeyApi Then mMappedSeq = SparseNextSessionKey() Else mMappedSeq = mMappedSeq + 1
+        If mMappedSeq = 0 Then mMappedSeq = 1
         mMappedLastGen = P3ActiveSetGen: mMappedLastDof = lastDof: mMappedLastBand = BandWidth
         mMappedLastN = P6ScatterN: mMappedLastRcm = P6RenumberingApplied: mMappedLastValid = True
       End If

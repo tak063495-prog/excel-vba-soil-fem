@@ -658,6 +658,8 @@ struct MappedBandCache {
     int64_t key = 0;
     int n = 0, bw = 0;
     std::vector<int> fixed;
+    std::vector<int> rawScRow;
+    std::vector<int> rawScCol;
     // Unique structural (row, colOffset) pairs in the upper band (colOffset >= 1).
     struct BandSlot { int row; int col; int offset; int cscPos1; int cscPos2; int boundIdx; };
     std::vector<BandSlot> slots;
@@ -672,6 +674,7 @@ static std::unordered_map<int64_t, std::unique_ptr<Factor>> registry;
 static int64_t nextToken = 1;
 static std::shared_ptr<SupernodalPattern> lastPattern;
 static std::unique_ptr<MappedBandCache> lastMapped;
+static int64_t nextSessionKey = 1;
 
 static std::shared_ptr<SupernodalPattern> get_or_analyze(const Sparse& A) {
     std::shared_ptr<SupernodalPattern> cached;
@@ -712,8 +715,15 @@ static int finalize_factor(std::unique_ptr<Factor>& f, double limitBytes,
 }
 
 #define API extern "C" __declspec(dllexport) int __stdcall
+#define API_I64 extern "C" __declspec(dllexport) int64_t __stdcall
 
 API sfs_abi() noexcept { return 0x10000; }
+
+API_I64 sfs_next_session_key() noexcept {
+    std::lock_guard<std::mutex> guard(registryMutex);
+    if (nextSessionKey <= 0 || nextSessionKey == INT64_MAX) nextSessionKey = 1;
+    return nextSessionKey++;
+}
 
 // VBA upper band a(row,offset), column-major. Exact Dirichlet elimination;
 // no penalty diagonal, diagonal shift, entry dropping, or force-law changes.
@@ -829,7 +839,11 @@ API sfs_factor_band_mapped(int n, int bw, int ld, const double* band, const int*
             if (lastMapped && lastMapped->key == patternKey &&
                 lastMapped->n == n && lastMapped->bw == bw &&
                 static_cast<int>(lastMapped->fixed.size()) == n &&
-                std::memcmp(lastMapped->fixed.data(), locked, static_cast<size_t>(n) * sizeof(int)) == 0) {
+                static_cast<int>(lastMapped->rawScRow.size()) == nScatter &&
+                static_cast<int>(lastMapped->rawScCol.size()) == nScatter &&
+                std::memcmp(lastMapped->fixed.data(), locked, static_cast<size_t>(n) * sizeof(int)) == 0 &&
+                std::memcmp(lastMapped->rawScRow.data(), scRow, static_cast<size_t>(nScatter) * sizeof(int)) == 0 &&
+                std::memcmp(lastMapped->rawScCol.data(), scCol, static_cast<size_t>(nScatter) * sizeof(int)) == 0) {
                 cache = std::move(lastMapped);
                 cacheHit = true;
             }
@@ -841,6 +855,8 @@ API sfs_factor_band_mapped(int n, int bw, int ld, const double* band, const int*
             cache->n = n;
             cache->bw = bw;
             cache->fixed.assign(locked, locked + n);
+            cache->rawScRow.assign(scRow, scRow + nScatter);
+            cache->rawScCol.assign(scCol, scCol + nScatter);
             // Collect unique structural upper-band (row, offset >= 1) pairs from scRow/scCol
             std::vector<uint64_t> pairs;
             pairs.reserve(static_cast<size_t>(nScatter));

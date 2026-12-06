@@ -21,6 +21,12 @@ class SparseDll:
         ]
         self.factor_band.restype = ctypes.c_int
 
+        self.has_session_key = hasattr(self.dll, "sfs_next_session_key")
+        if self.has_session_key:
+            self.next_session_key = self.dll.sfs_next_session_key
+            self.next_session_key.argtypes = []
+            self.next_session_key.restype = ctypes.c_int64
+
         self.has_mapped = hasattr(self.dll, "sfs_factor_band_mapped")
         if self.has_mapped:
             self.factor_band_mapped = self.dll.sfs_factor_band_mapped
@@ -211,7 +217,63 @@ def test_mapped(sdll: SparseDll):
         ctypes.c_int64(0), 512e6,
         ctypes.byref(tok_bad), metrics.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
     ) == 100
-    return {"err_miss": err_miss, "err_hit": err_hit, "diff_vs_band": diff_ref}
+
+    # Issue #101 regression: same key=1, same n=4, same bw=2, same locked=all-free,
+    # different connectivity A={(0,1),(0,2),(2,3)} vs B={(0,1),(1,3),(2,3)}.
+    assert sdll.has_session_key, "sfs_next_session_key missing"
+    k1 = sdll.next_session_key()
+    k2 = sdll.next_session_key()
+    assert k2 > k1 >= 1, (k1, k2)
+
+    def make_4x4(edges):
+        b = np.zeros((3, 4), dtype=np.float64)
+        d = np.zeros((4, 4), dtype=np.float64)
+        sr, sc = [], []
+        for i in range(4):
+            b[0, i] = 4.0
+            d[i, i] = 4.0
+            sr.append(i); sc.append(0)
+        for r, c in edges:
+            b[c - r, r] = -1.0
+            d[r, c] = -1.0; d[c, r] = -1.0
+            sr.append(r); sc.append(c - r)
+        return np.ascontiguousarray(b), np.array(sr, dtype=np.int32), np.array(sc, dtype=np.int32), d
+
+    bA, rA, cA, dA = make_4x4([(0, 1), (0, 2), (2, 3)])
+    bB, rB, cB, dB = make_4x4([(0, 1), (1, 3), (2, 3)])
+    l4 = np.zeros(4, dtype=np.int32)
+    rhsB = np.array([0.0, 1.0, 0.0, 0.0], dtype=np.float64)
+    pres4 = np.zeros(4, dtype=np.float64)
+    tokA = ctypes.c_int64(0)
+    assert sdll.factor_band_mapped(
+        4, 2, 4,
+        bA.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+        l4.ctypes.data_as(ctypes.POINTER(ctypes.c_int)),
+        len(rA), rA.ctypes.data_as(ctypes.POINTER(ctypes.c_int)), cA.ctypes.data_as(ctypes.POINTER(ctypes.c_int)),
+        ctypes.c_int64(1), 64e6, ctypes.byref(tokA), metrics.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+    ) == 0
+    sdll.release(tokA.value)
+    tokB = ctypes.c_int64(0)
+    assert sdll.factor_band_mapped(
+        4, 2, 4,
+        bB.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+        l4.ctypes.data_as(ctypes.POINTER(ctypes.c_int)),
+        len(rB), rB.ctypes.data_as(ctypes.POINTER(ctypes.c_int)), cB.ctypes.data_as(ctypes.POINTER(ctypes.c_int)),
+        ctypes.c_int64(1), 64e6, ctypes.byref(tokB), metrics.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+    ) == 0
+    xB = np.zeros(4, dtype=np.float64)
+    assert sdll.solve(
+        tokB.value, 4,
+        rhsB.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+        pres4.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+        1e-12, xB.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+        metrics.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+    ) == 0
+    sdll.release(tokB.value)
+    res_true_B = float(np.linalg.norm(dB @ xB - rhsB) / np.linalg.norm(rhsB))
+    assert res_true_B < 1e-14, f'Issue #101 stale cache reuse! true_B_residual={res_true_B}, xB={xB}'
+
+    return {"err_miss": err_miss, "err_hit": err_hit, "diff_vs_band": diff_ref, "issue101_true_B_residual": res_true_B}
 
 
 def test_elements_spd(sdll: SparseDll):
