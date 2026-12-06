@@ -18,6 +18,7 @@ Private Declare PtrSafe Function SfnGmresTuned Lib "soilfem_native_x64.dll" Alia
 Private Declare PtrSafe Function SfnGmresPrepared Lib "soilfem_native_x64.dll" Alias "sfn_gmres_prepared" (ByVal params As LongPtr, ByVal tol As Double) As Long
 Private Declare PtrSafe Function SfnGmres Lib "soilfem_native_x64.dll" Alias "sfn_gmres" (ByVal params As LongPtr, ByVal tol As Double) As Long
 Private Declare PtrSafe Function SfnRestoreCommitted Lib "soilfem_native_x64.dll" Alias "sfn_restore_committed" (ByVal n As Long, ByVal stride As LongLong, ByVal dst As LongPtr, ByVal src As LongPtr, ByVal active As LongPtr, ByVal activeLo As Long, ByVal activeHi As Long, ByVal plasticActive As LongPtr, ByRef activeCount As Long) As Long
+Private Declare PtrSafe Function SfnCommitCommitted Lib "soilfem_native_x64.dll" Alias "sfn_commit_committed" (ByVal n As Long, ByVal stride As LongLong, ByVal dst As LongPtr, ByVal src As LongPtr, ByVal active As LongPtr, ByVal activeLo As Long, ByVal activeHi As Long, ByVal plasticActive As LongPtr, ByRef activeCount As Long) As Long
 Private Declare PtrSafe Function SfnBandFactor Lib "soilfem_native_x64.dll" Alias "sfn_band_factor" (ByVal n As Long, ByVal bw As Long, ByVal ld As Long, ByVal band As LongPtr, ByVal packed As LongPtr, ByVal akj As LongPtr, ByVal tol As Double, ByRef failK As Long) As Long
 Private Declare PtrSafe Function SfnBandSolve Lib "soilfem_native_x64.dll" Alias "sfn_band_solve" (ByVal n As Long, ByVal bw As Long, ByVal packed As LongPtr, ByVal rhs As LongPtr, ByVal x As LongPtr, ByVal tol As Double, ByRef failK As Long) As Long
 Private Declare PtrSafe Function SfnNsFactor Lib "soilfem_native_x64.dll" Alias "sfn_nsband_factor" (ByVal n As Long, ByVal b As Long, ByVal ld As Long, ByVal a As LongPtr, ByVal rhs As LongPtr, ByVal pivotRows As LongPtr, ByVal lower As LongPtr, ByRef failK As Long, ByRef reason As Long, ByRef largest As Double) As Long
@@ -144,6 +145,65 @@ Public Function FEMNativeRestoreState() As Boolean
   If rc = 0 Then FEMNativeStateCopies = FEMNativeStateCopies + 1: FEMNativeRestoreState = True
   Exit Function
 FailedState:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
+
+' Exact byte copy of committed element state (mirror of FEMNativeRestoreState).
+Public Function FEMNativeCommitState() As Boolean
+#If Win64 Then
+  Dim dst(0 To 8) As LongLong, src(0 To 8) As LongLong, stride As LongLong
+  Dim activePtr As LongPtr, activeLo As Long, activeHi As Long, n As Long
+  Dim i As Long, rc As Long
+  On Error GoTo FailedCommit
+  If P6ReadSetting("NATIVE_STATE_COPY", 0#) <> 1# Then Exit Function
+  If FEMNativeModeText() <> "AUTO" Then Exit Function
+  If Not FEMNativeAvailable() Then Exit Function
+  If GetProcAddress(mHandle, "sfn_commit_committed") = 0 Then Exit Function
+  n = NumberOfElement
+  If n < 1 Or LBound(Elem) <> 0 Or UBound(Elem) < n - 1 Then Exit Function
+  If n > 1 Then stride = VarPtr(Elem(1)) - VarPtr(Elem(0))
+  If VarPtr(Elem(0).Stmat(0, 1)) - VarPtr(Elem(0).Stmat(0, 0)) <> 136 Then Exit Function
+  If VarPtr(Elem(0).Spmat(0, 0, 1)) - VarPtr(Elem(0).Spmat(0, 0, 0)) <> 384 Then Exit Function
+  If VarPtr(Elem(0).Dpmat(0, 0, 1)) - VarPtr(Elem(0).Dpmat(0, 0, 0)) <> 72 Then Exit Function
+  If VarPtr(Elem(0).P2Yielded(1)) - VarPtr(Elem(0).P2Yielded(0)) <> 2 Then Exit Function
+  If UBound(P3CommittedPlasticStrain, 1) <> 3 Or UBound(P3CommittedPlasticStrain, 2) <> 3 Or UBound(P3CommittedPlasticStrain, 3) < n - 1 Then Exit Function
+  If UBound(P3CommittedPlasticMultiplier, 1) <> 3 Or UBound(P3CommittedPlasticMultiplier, 2) < n - 1 Then Exit Function
+  If UBound(P3CommittedYieldFunction, 1) <> 3 Or UBound(P3CommittedYieldFunction, 2) < n - 1 Then Exit Function
+  If UBound(P3CommittedYielded, 1) <> 3 Or UBound(P3CommittedYielded, 2) < n - 1 Then Exit Function
+  If UBound(P3CommittedPrincipalStress, 1) <> 2 Or UBound(P3CommittedPrincipalStress, 2) <> 3 Or UBound(P3CommittedPrincipalStress, 3) < n - 1 Then Exit Function
+  If UBound(P3CommittedSpmatValid, 1) <> 3 Or UBound(P3CommittedSpmatValid, 2) < n - 1 Then Exit Function
+  If UBound(P3CommittedSpmat, 1) <> 2 Or UBound(P3CommittedSpmat, 2) <> 15 Or UBound(P3CommittedSpmat, 3) <> 3 Or UBound(P3CommittedSpmat, 4) < n - 1 Then Exit Function
+  If UBound(P3CommittedDpmat, 1) <> 2 Or UBound(P3CommittedDpmat, 2) <> 2 Or UBound(P3CommittedDpmat, 3) <> 3 Or UBound(P3CommittedDpmat, 4) < n - 1 Then Exit Function
+  If UBound(P3ActivePlasticPoint, 1) <> 3 Or UBound(P3ActivePlasticPoint, 2) < n - 1 Then Exit Function
+  For i = 1 To 2
+    If LBound(P3CommittedPlasticMultiplier, i) <> 0 Or LBound(P3CommittedYieldFunction, i) <> 0 Or LBound(P3CommittedYielded, i) <> 0 Then Exit Function
+    If LBound(P3CommittedSpmatValid, i) <> 0 Or LBound(P3ActivePlasticPoint, i) <> 0 Then Exit Function
+  Next i
+  For i = 1 To 3
+    If LBound(P3CommittedPlasticStrain, i) <> 0 Or LBound(P3CommittedPrincipalStress, i) <> 0 Then Exit Function
+  Next i
+  For i = 1 To 4
+    If LBound(P3CommittedSpmat, i) <> 0 Or LBound(P3CommittedDpmat, i) <> 0 Then Exit Function
+  Next i
+  src(0) = VarPtr(Elem(0).Stmat(0, 0)): dst(0) = VarPtr(Elem(0).mStmat(0, 0))
+  src(1) = VarPtr(Elem(0).P2PlasticStrain(0, 0)): dst(1) = VarPtr(P3CommittedPlasticStrain(0, 0, 0))
+  src(2) = VarPtr(Elem(0).P2PlasticMultiplier(0)): dst(2) = VarPtr(P3CommittedPlasticMultiplier(0, 0))
+  src(3) = VarPtr(Elem(0).P2YieldFunction(0)): dst(3) = VarPtr(P3CommittedYieldFunction(0, 0))
+  src(4) = VarPtr(Elem(0).P2Yielded(0)): dst(4) = VarPtr(P3CommittedYielded(0, 0))
+  src(5) = VarPtr(Elem(0).P2PrincipalStress(0, 0)): dst(5) = VarPtr(P3CommittedPrincipalStress(0, 0, 0))
+  src(6) = VarPtr(Elem(0).SpmatValid(0)): dst(6) = VarPtr(P3CommittedSpmatValid(0, 0))
+  src(7) = VarPtr(Elem(0).Spmat(0, 0, 0)): dst(7) = VarPtr(P3CommittedSpmat(0, 0, 0, 0))
+  src(8) = VarPtr(Elem(0).Dpmat(0, 0, 0)): dst(8) = VarPtr(P3CommittedDpmat(0, 0, 0, 0))
+  If P3ElementActiveReady Then
+    activeLo = LBound(P3ElementActive): activeHi = UBound(P3ElementActive)
+    activePtr = VarPtr(P3ElementActive(activeLo))
+  End If
+  rc = SfnCommitCommitted(n, stride, VarPtr(dst(0)), VarPtr(src(0)), activePtr, activeLo, activeHi, VarPtr(P3ActivePlasticPoint(0, 0)), P3ActivePlasticPointCount)
+  If rc = 0 Then FEMNativeStateCopies = FEMNativeStateCopies + 1: FEMNativeCommitState = True
+  Exit Function
+FailedCommit:
   If Err.number = 18 Then Err.Raise 18
   Err.Clear
 #End If
@@ -330,13 +390,19 @@ End Sub
 ' Return: 0 OK, 1 pivot failure (failK), -1 not handled (caller runs VBA).
 Public Function FEMNativeBandFactor(ByRef band() As Double, ByRef packed() As Double, ByRef work() As Double, _
     ByVal n As Long, ByVal bw As Long, ByVal tol As Double, ByRef failK As Long) As Long
-  Dim rc As Long, ld As Long
-  FEMNativeBandFactor = FEMBandFastFactor(band, packed, work, n, bw, tol, failK)
-  If FEMNativeBandFactor = 0 Or FEMNativeBandFactor = 1 Then
-    FEMNativeFactorCalls = FEMNativeFactorCalls + 1
-    Exit Function
+  Dim rc As Long, ld As Long, nativeReady As Boolean
+  FEMNativeBandFactor = -1
+  nativeReady = FEMNativeAvailable()
+  ' Route to strict x87 soilfem_band_fast_x64.dll only in STRICT mode (or when
+  ' soilfem_native_x64.dll is absent). AUTO/SSE2 uses the SIMD/parallel backend.
+  If Not nativeReady Or mPrecisionMode = 0 Then
+    FEMNativeBandFactor = FEMBandFastFactor(band, packed, work, n, bw, tol, failK)
+    If FEMNativeBandFactor = 0 Or FEMNativeBandFactor = 1 Then
+      FEMNativeFactorCalls = FEMNativeFactorCalls + 1
+      Exit Function
+    End If
   End If
-  If Not FEMNativeAvailable() Then Exit Function
+  If Not nativeReady Then Exit Function
 #If Win64 Then
   On Error GoTo Failed
   If LBound(band, 1) <> 0 Or LBound(band, 2) <> 0 Or UBound(band, 2) < bw Then Exit Function
@@ -360,13 +426,17 @@ End Function
 
 Public Function FEMNativeBandSolve(ByRef packed() As Double, ByRef rhs() As Double, ByRef x() As Double, _
     ByVal n As Long, ByVal bw As Long, ByVal tol As Double, ByRef failK As Long) As Long
-  Dim rc As Long
-  FEMNativeBandSolve = FEMBandFastSolve(packed, rhs, x, n, bw, tol, failK)
-  If FEMNativeBandSolve = 0 Or FEMNativeBandSolve = 1 Then
-    FEMNativeSolveCalls = FEMNativeSolveCalls + 1
-    Exit Function
+  Dim rc As Long, nativeReady As Boolean
+  FEMNativeBandSolve = -1
+  nativeReady = FEMNativeAvailable()
+  If Not nativeReady Or mPrecisionMode = 0 Then
+    FEMNativeBandSolve = FEMBandFastSolve(packed, rhs, x, n, bw, tol, failK)
+    If FEMNativeBandSolve = 0 Or FEMNativeBandSolve = 1 Then
+      FEMNativeSolveCalls = FEMNativeSolveCalls + 1
+      Exit Function
+    End If
   End If
-  If Not FEMNativeAvailable() Then Exit Function
+  If Not nativeReady Then Exit Function
 #If Win64 Then
   On Error GoTo Failed
   If LBound(packed) <> 0 Or UBound(packed) < CDbl(n) * CDbl(bw + 1) - 1 Then Exit Function

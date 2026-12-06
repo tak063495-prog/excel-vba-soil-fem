@@ -28,3 +28,43 @@ double sfv_dot(int64_t n, const double *a, int64_t as, const double *b, int64_t 
     for (; i < n; i++) sum += a[i * as] * b[i * bs];
     return sum;
 }
+/* Register-blocked AVX2/FMA trailing-row update:
+ *   row[t] -= sum_{p=0..kb-1} lvals[p] * urows[p][t]  for t = 0..len-1.
+ * Keeps 12 doubles (3 YMM registers) live across all kb pivot rows, slashing
+ * memory traffic by kb x while preserving exact IEEE-754 double + FMA. */
+void sfv_panel_update_row(int64_t len, double *row, int32_t kb,
+                          const double *lvals, const double *const *urows) {
+    int64_t t = 0;
+    int32_t p;
+    for (; t + 12 <= len; t += 12) {
+        __m256d a0 = _mm256_loadu_pd(row + t);
+        __m256d a1 = _mm256_loadu_pd(row + t + 4);
+        __m256d a2 = _mm256_loadu_pd(row + t + 8);
+        for (p = 0; p < kb; ++p) {
+            __m256d lv = _mm256_set1_pd(lvals[p]);
+            const double *u = urows[p] + t;
+            a0 = _mm256_fnmadd_pd(lv, _mm256_loadu_pd(u), a0);
+            a1 = _mm256_fnmadd_pd(lv, _mm256_loadu_pd(u + 4), a1);
+            a2 = _mm256_fnmadd_pd(lv, _mm256_loadu_pd(u + 8), a2);
+        }
+        _mm256_storeu_pd(row + t, a0);
+        _mm256_storeu_pd(row + t + 4, a1);
+        _mm256_storeu_pd(row + t + 8, a2);
+    }
+    for (; t + 4 <= len; t += 4) {
+        __m256d a0 = _mm256_loadu_pd(row + t);
+        for (p = 0; p < kb; ++p) {
+            __m256d lv = _mm256_set1_pd(lvals[p]);
+            a0 = _mm256_fnmadd_pd(lv, _mm256_loadu_pd(urows[p] + t), a0);
+        }
+        _mm256_storeu_pd(row + t, a0);
+    }
+    for (; t < len; ++t) {
+        double a0 = row[t];
+        for (p = 0; p < kb; ++p) {
+            __m128d r = _mm_fnmadd_sd(_mm_set_sd(lvals[p]), _mm_load_sd(urows[p] + t), _mm_set_sd(a0));
+            _mm_store_sd(&a0, r);
+        }
+        row[t] = a0;
+    }
+}
