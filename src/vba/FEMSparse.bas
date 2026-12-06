@@ -38,6 +38,21 @@ Public Function FEMSparseHasFactor() As Boolean
   FEMSparseHasFactor = mUsed
 End Function
 
+' True when FEMSparseTryBandSolve is expected to handle the next symmetric band
+' solve directly from OriginalMat, so SetBoundaryCondition can skip the dense
+' OriginalMat -> P6FactoredBand copy (falling back lazily if sparse rejects).
+Public Function FEMSparseWillHandleBand() As Boolean
+#If Win64 Then
+  If P6ReadSetting("NATIVE_SPARSE_DIRECT", 0#) <> 1# Then Exit Function
+  If P6UseCSR Or P6NeedsFullNonsymmetric() Or P3HasJointElements Or FSActive Or P6MixedUP Or P6ConsolActive Then Exit Function
+  If Not mStarted Then FEMSparseReset
+  If Not SparseAvailable() Then Exit Function
+  If mRejectedGeneration = P6TangentGeneration Then Exit Function
+  If nDof < 1 Or lastDof <> nDof - 1 Or BandWidth < 0 Then Exit Function
+  FEMSparseWillHandleBand = True
+#End If
+End Function
+
 Private Function SparseAvailable() As Boolean
 #If Win64 Then
   Dim path As String, dllName As String, loaded As String, size As Long, entry As Variant

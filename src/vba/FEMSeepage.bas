@@ -98,21 +98,16 @@ NextElement:
       locked(i) = True
     End If
   Next i
+  Dim rootHasBC() As Boolean
+  ReDim rootHasBC(0 To nn - 1)
+  For i = 0 To nn - 1
+    If activeNode(i) And hasBC(i) Then
+      rootHasBC(GWFind(parent, i)) = True
+    End If
+  Next i
   For i = 0 To nn - 1
     If activeNode(i) Then
-      Root = GWFind(parent, i)
-      foundBC = False
-      For j = 0 To nn - 1
-        If activeNode(j) Then
-          If GWFind(parent, j) = Root Then
-            If hasBC(j) Then
-              foundBC = True
-              Exit For
-            End If
-          End If
-        End If
-      Next j
-      If Not foundBC Then GWFail "Flow component has no prescribed head."
+      If Not rootHasBC(GWFind(parent, i)) Then GWFail "Flow component has no prescribed head."
     End If
   Next i
   For e = 0 To ne - 1

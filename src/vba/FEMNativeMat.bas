@@ -26,6 +26,7 @@ Private Const SFM_API As Long = 4
 Private Const SFM_MAT_STRIDE As Long = 16
 Private mChecked As Boolean, mAvailable As Boolean, mReason As String
 Private mMat() As Double
+Private mMatCap As Long, mMatTableFresh As Boolean
 Private mDone() As Integer
 Private mTangentOK As Boolean, mDoneReady As Boolean
 Public FEMMatEvalCalls As Long, FEMMatEvalElements As Long, FEMMatDeclines As Long
@@ -44,7 +45,12 @@ End Sub
 
 Public Sub FEMMatRefresh()
   mChecked = False: mAvailable = False: mTangentOK = False
+  mMatCap = 0: mMatTableFresh = False
   FEMMatResetCounts
+End Sub
+
+Public Sub FEMMatBeginEvalPass()
+  mMatTableFresh = False
 End Sub
 
 Public Function FEMMatStatusText() As String
@@ -169,12 +175,21 @@ Private Function FEMMatBuildOffsets() As Boolean
   FEMMatBuildOffsets = True
 End Function
 
-Private Sub FEMMatBuildMaterialTable()
+Private Sub FEMMatBuildMaterialTable(Optional ByVal reuseIfFresh As Boolean = False)
   Dim i As Long, n As Long, o As Long
   n = UBound(Material) + 1
-  ReDim mMat(0 To n * SFM_MAT_STRIDE - 1)
+  If reuseIfFresh And mMatTableFresh And mMatCap = n Then
+    mPar(9) = VarPtr(mMat(0))
+    mPar(10) = n
+    Exit Sub
+  End If
+  If mMatCap <> n Then
+    ReDim mMat(0 To n * SFM_MAT_STRIDE - 1)
+    mMatCap = n
+  End If
   For i = 0 To n - 1
     o = i * SFM_MAT_STRIDE
+    mMat(o) = 0#
     If i < NumberOfMaterial Then
       If Material(i).MaterialCacheReady And Material(i).kind <> "STRUCT_ELASTIC" Then mMat(o) = 1#
     End If
@@ -190,11 +205,12 @@ Private Sub FEMMatBuildMaterialTable()
     mMat(o + 10) = Material(i).thickness
     mMat(o + 11) = Material(i).weight
   Next i
+  mMatTableFresh = True
   mPar(9) = VarPtr(mMat(0))
   mPar(10) = n
 End Sub
 
-Private Sub FEMMatCommonParams(ByVal flags As Long)
+Private Sub FEMMatCommonParams(ByVal flags As Long, Optional ByVal reuseMatTable As Boolean = False)
   Dim i As Long
   mPar(0) = VarPtr(Elem(0))
   mPar(1) = VarPtr(mOff(0))
@@ -204,7 +220,7 @@ Private Sub FEMMatCommonParams(ByVal flags As Long)
     mPar(6) = VarPtr(P3ElementActive(LBound(P3ElementActive)))
     mPar(7) = LBound(P3ElementActive): mPar(8) = UBound(P3ElementActive)
   End If
-  FEMMatBuildMaterialTable
+  FEMMatBuildMaterialTable reuseMatTable
   mPar(12) = flags
   mPar(13) = VarPtr(mOut(0))
   mPar(14) = VarPtr(P6GaussN(0, 0))
@@ -215,7 +231,7 @@ End Sub
 
 ' Evaluates elements kStart.. natively. Returns the first element index that
 ' VBA must evaluate (NumberOfElement when all done). Never raises.
-Public Function FEMMatEval(ByVal kStart As Long, ByRef incrementBase() As Double, ByVal flags As Long) As Long
+Public Function FEMMatEval(ByVal kStart As Long, ByRef incrementBase() As Double, ByVal flags As Long, Optional ByVal reuseMatTable As Boolean = False) As Long
   Dim r As Long, reason As Long, runEnd As Long
   FEMMatEval = kStart
   If Not FEMMatEvaluationAvailable() Then Exit Function
@@ -237,7 +253,7 @@ Public Function FEMMatEval(ByVal kStart As Long, ByRef incrementBase() As Double
   End If
   ' Wet-mode VBA reevaluates the constitutive law even at zero strain.
   If GWActive Then flags = flags And Not 1
-  FEMMatCommonParams flags
+  FEMMatCommonParams flags, reuseMatTable
   mPar(2) = runEnd
   mPar(3) = VarPtr(TDisp(0))
   mPar(4) = VarPtr(incrementBase(0))
