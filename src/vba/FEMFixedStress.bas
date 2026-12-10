@@ -681,6 +681,19 @@ Rejected:
   P6SolverEvent "FIXED_STRESS_REJECT", "reason=" & Err.description
 End Function
 
+Private Function FSNextSaveTarget(ByVal elapsed As Double, ByVal saveEvery As Double, ByVal duration As Double) As Double
+  Dim target As Double
+  If saveEvery <= 0# Then
+    FSNextSaveTarget = duration
+    Exit Function
+  End If
+  target = (Int(elapsed / saveEvery) + 1#) * saveEvery
+  ' Use the accepted-save tolerance on both fresh and resumed runs. A rounded
+  ' representation of the already-saved boundary must not become a new step.
+  If target <= elapsed + 0.000000001 Then target = (Int((elapsed + 0.000000001) / saveEvery) + 1#) * saveEvery
+  FSNextSaveTarget = target
+End Function
+
 Public Function FSRunStage(ByVal stageId As Long, ByVal kind As String) As Boolean
   Dim r As Long, ws As Worksheet, duration As Double, dt As Double, elapsed As Double, take As Double, minimum As Double
   Dim tolerance As Double, limit As Long, target() As Double, locked() As Boolean, prescribed() As Double
@@ -755,8 +768,7 @@ Public Function FSRunStage(ByVal stageId As Long, ByVal kind As String) As Boole
   ' Retain their time partition; new cutbacks stop at the configured minimum.
   instantPending = (duration = 0# Or ((kind = "APPLY" Or kind = "LOAD" Or kind = "UNLOAD" Or kind = "BIRTH" Or kind = "DEATH") And loadMode = "INSTANT"))
   If continuing Then instantPending = False
-  If saveEvery > 0# Then saveTarget = saveEvery Else saveTarget = duration
-  If continuing And saveEvery > 0# Then saveTarget = (Int(elapsed / saveEvery) + 1#) * saveEvery
+  saveTarget = FSNextSaveTarget(elapsed, saveEvery, duration)
   acceptedWater = GWTransientState()
   acceptedLedger = FSLedgerMemory()
   Do
@@ -814,7 +826,7 @@ Public Function FSRunStage(ByVal stageId As Long, ByVal kind As String) As Boole
       Next i
       FSWriteAccepted stageId, take, (isInstant Or saveEvery = 0# Or elapsed >= saveTarget - 0.000000001 Or elapsed >= duration - 0.000000001)
       acceptedLedger = FSLedgerMemory()
-      If saveEvery > 0# And elapsed >= saveTarget - 0.000000001 Then saveTarget = saveTarget + saveEvery
+      If saveEvery > 0# And elapsed >= saveTarget - 0.000000001 Then saveTarget = FSNextSaveTarget(elapsed, saveEvery, duration)
       If duration = 0# Or elapsed >= duration - 0.000000001 Then Exit Do
     Else
       If P3UserCancel Then Err.Raise 18
