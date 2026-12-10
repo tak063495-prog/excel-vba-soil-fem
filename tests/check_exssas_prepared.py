@@ -21,6 +21,13 @@ def main():
                 for col,value in enumerate(wanted):
                     assert actual[col]==value or actual[col] is None and value=='',(sheet,index,col,actual[col],value)
         assert wb['水条件']['B4'].value==f['water']['gamma']
+        for key,row,col,width in [('profiles',12,1,4),('materials',12,6,5),('boundaries',216,1,6)]:
+            expected=f['water'][key]
+            for index,wanted in enumerate(expected):
+                actual=next(wb['水条件'].iter_rows(min_row=row+index,max_row=row+index,min_col=col,max_col=col+width-1,values_only=True))
+                for j,value in enumerate(wanted):
+                    assert actual[j]==value or actual[j] is None and value=='',('water',key,index,j,actual[j],value)
+            assert wb['水条件'].cell(row+len(expected),col).value is None,('stale water rows',key)
         assert wb['結果節点']['A2'].value is None and wb['ステージ結果']['A2'].value is None
         assert '再解析' in str(wb['結果']['A5'].value)
     finally:wb.close()

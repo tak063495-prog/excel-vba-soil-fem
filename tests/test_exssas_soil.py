@@ -4,7 +4,7 @@ import pytest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from exssas_ground import mesh_ground,read_ground
-from exssas_soil import soil_fixture
+from exssas_soil import soil_fixture,exterior_water_resultant
 from check_exssas_result import qualify
 from test_exssas_ground import source
 
@@ -52,3 +52,22 @@ def test_surface_band_changes_mesh_without_adding_materials(source):
     assert {e[9] for e in f['elements']}=={1,2}
     assert mesh['area']==pytest.approx(6)
     assert all(m[5]==m[7] for m in f['materials'])
+
+
+def test_vertical_ground_pressure_is_explicit_and_has_exact_resultant(source):
+    path,_,data=source;data['POINT']['D13']=2.5
+    g=read_ground(path);mesh=mesh_ground(g,.4,split_water=False)
+    f=soil_fixture(g,mesh,young=10000,poisson=.3,dilation=0)
+    assert f['water']['boundaries']
+    for eid,side,kind,profile,*_ in f['water']['boundaries']:
+        assert side in (1,2,4) and kind=='EXPOSED' and profile=='EXSSAS'
+        e=f['elements'][eid-1];i=side-1;j=side%4
+        xy={n[0]:n[1:3] for n in f['nodes']}
+        assert xy[e[1+i]][0]==pytest.approx(2) and xy[e[1+j]][0]==pytest.approx(2)
+    water=exterior_water_resultant(g)
+    assert water==pytest.approx(dict(fx_kN=1.25,fy_kN=-2.5,moment_kNm=-175/24))
+    f['provenance']['global_free_face_bounds']=[]
+    r={'status':'PASS|','metrics':[100,-1.25,122.5,1e-8,1,1,0,0]}
+    assert qualify(f,r,'INCONSISTENT')['status']=='NUMERICAL_CHECK_ONLY'
+    r['metrics'][1]=0
+    assert qualify(f,r,'INCONSISTENT')['status']=='REJECTED_EXTERNAL_FORCE_BALANCE'

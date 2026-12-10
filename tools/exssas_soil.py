@@ -6,7 +6,42 @@ import math
 from pathlib import Path
 
 from shapely.geometry import LineString
-from exssas_ground import free_face_bounds,mesh_ground, number, read_ground, write_json
+from exssas_ground import free_face_bounds,mesh_ground, number, pore_pressure, read_ground, write_json
+
+
+def exterior_water_resultant(ground):
+    """Exact resultant on the supplied ground polyline, in its left-to-right order.
+
+    Integrate the linear pressure and its quadratic moment analytically.
+    Profile ends use the original half-open interval; vertical wet faces
+    need explicit EXPOSED rows because native AUTO selects upward faces.
+    """
+    fx=fy=moment=0.
+    water=ground['water']
+    if not water:return dict(fx_kN=0.,fy_kN=0.,moment_kNm=0.)
+    for a,b in zip(ground['ground'],ground['ground'][1:]):
+        dx=b[0]-a[0];dy=b[1]-a[1];marks=[0.,1.]
+        if dx:
+            marks+= [(x-a[0])/dx for x,y in water if 0<(x-a[0])/dx<1]
+        marks=sorted(set(marks))
+        for lo,hi in zip(marks,marks[1:]):
+            x=a[0]+(lo+hi)*dx/2
+            segment=next(((u,v) for u,v in zip(water,water[1:]) if u[0]<=x<v[0]),None)
+            if segment is None:continue
+            u,v=segment;slope=(v[1]-u[1])/(v[0]-u[0])
+            da=u[1]+slope*(a[0]-u[0])-a[1];db=slope*dx-dy
+            left=da+db*lo;right=da+db*hi
+            if max(left,right)<=0:continue
+            if min(left,right)<0:
+                root=-da/db
+                if left<0:lo=root
+                else:hi=root
+            dt=hi-lo;dt2=hi*hi-lo*lo;dt3=hi**3-lo**3
+            pressure_integral=ground['gamma_water']*(da*dt+db*dt2/2)
+            fx+=dy*pressure_integral;fy-=dx*pressure_integral
+            ca=a[0]*dx+a[1]*dy;cb=dx*dx+dy*dy
+            moment-=ground['gamma_water']*(da*ca*dt+(da*cb+db*ca)*dt2/2+db*cb*dt3/3)
+    return dict(fx_kN=fx,fy_kN=fy,moment_kNm=moment)
 
 
 def soil_fixture(ground, mesh, *, young, poisson, dilation, fixed_fs=0,associated=False,tension_apex=False,sparse_lu=False,apex_correction=False,native_water_tangent=False):
@@ -42,6 +77,7 @@ def soil_fixture(ground, mesh, *, young, poisson, dilation, fixed_fs=0,associate
         for u, v in [(a, b), (b, c), (c, a)]:
             owners[tuple(sorted((u, v)))].append(tid)
     forces = defaultdict(float)
+    water_boundaries=[]
     surface = LineString(ground['ground'])
     # Three-point quadrature integrates a clipped quadratic edge load exactly.
     gauss = [(-math.sqrt(3/5), 5/9), (0, 8/9), (math.sqrt(3/5), 5/9)]
@@ -53,6 +89,13 @@ def soil_fixture(ground, mesh, *, young, poisson, dilation, fixed_fs=0,associate
             continue
         dx = xy[b][0] - xy[a][0]
         if abs(dx) < 1e-10:
+            # Native AUTO excludes vertical exterior edges. Preserve the
+            # source profile's first-inclusive/last-exclusive wetted face.
+            if pore_pressure(ground,xy[a][0],min(xy[a][1],xy[b][1]))>0:
+                tid=adjacent[0];tri=mesh['triangles'][tid]
+                side=next(s for u,v,s in [(tri[0],tri[1],1),(tri[1],tri[2],2),(tri[2],tri[0],4)]
+                          if {u,v}=={a,b})
+                water_boundaries.append([tid+1,side,'EXPOSED','EXSSAS',None,'Bounded water on vertical ground face'])
             continue
         for load in ground['loads']:
             if not load['active']:
@@ -78,13 +121,14 @@ def soil_fixture(ground, mesh, *, young, poisson, dilation, fixed_fs=0,associate
         stages.append([2, 'LOAD', '', 1, 1, 'All imported surface loads'])
     stages.append([len(stages)+1, 'SRM', '', 1, 1, 'Global strength reduction; EXSSAS arc restrictions do not apply'])
     bounds=free_face_bounds(ground)
+    if len(water_boundaries)>200:raise ValueError('Vertical EXPOSED faces exceed the native 200-row water-boundary capacity')
     static_upper=min((b['static_fs_upper_limit'] for b in bounds),default=0)
     davis_upper=min((b['davis_zero_psi_fs_upper_limit'] for b in bounds),default=-1) if not associated and dilation==0 else -1
     return dict(name='EXSSAS_ground_SRM', nodes=nodes, elements=elements, materials=materials,
                 stages=stages, loads=loads,
                 water=dict(mode='HYDROSTATIC', gamma=ground['gamma_water'], defaultProfile='EXSSAS', auto='AUTO',
                            profiles=[['EXSSAS', x, y, 'bounded source waterline'] for x, y in ground['water']],
-                           materials=[[s['id'], 'EFFECTIVE', 0, 'EXSSAS', ''] for s in ground['layers']], boundaries=[]),
+                           materials=[[s['id'], 'EFFECTIVE', 0, 'EXSSAS', ''] for s in ground['layers']], boundaries=water_boundaries),
                 settings=dict(GW_PROFILE_OUTSIDE='DRY', DEFORMATION_MODE=0, SRM_FMAX=3, SRM_TOL=.025, SRM_FIXED_FS=fixed_fs,
                               EXPORT_MODE='OFF', NONSYM_SOLVER='GMRES', NATIVE_SPARSE_DIRECT=1,NATIVE_WATER_TANGENT=int(native_water_tangent),
                               NEWTON_PROGRESS_CONTINUE=1,NEWTON_PROGRESS_WINDOW=20,STATIC_KEEP_ACCEPTED_STEP=1,STATIC_INITIAL_STEPS=0,
@@ -99,7 +143,8 @@ def soil_fixture(ground, mesh, *, young, poisson, dilation, fixed_fs=0,associate
                                     kinematics='small strain, plane strain; DEFORMATION_MODE=0',
                                     c0_tension_apex='associated zero-tension apex flow added to zero-dilation shear' if tension_apex else 'legacy pure Mohr-Coulomb flow',
                                     supports='base XY, left/right X; introduced domain truncation assumption',
-                                    external_water='AUTO hydrostatic pressure on exposed submerged faces'),
+                                    external_water='AUTO plus explicit EXPOSED on wetted vertical ground faces; bounded source profile'),
+                                exterior_water_resultant=exterior_water_resultant(ground),
                                 active_vertical_load_kN=sum(forces.values()),
                                 active_load_moment_kNm=sum(forces[n]*xy[n][0] for n in forces),
                                 result_method='FEM Mohr-Coulomb strength reduction; independent of EXSSAS LEM search'))

@@ -5,6 +5,7 @@ numerical trials into physical collapse and cannot establish a lower bound.
 """
 import argparse
 import json
+import math
 from pathlib import Path
 from exssas_ground import write_json
 
@@ -23,6 +24,15 @@ def qualify(fixture,result,flow):
         return dict(qualified=False,status='UNRESOLVED_NATIVE_RUN',native_status=status,
                     global_surface_upper_limit=upper)
     lower=result['metrics'][5]
+    water=fixture['provenance'].get('exterior_water_resultant')
+    if water is not None:
+        m=result['metrics'];q=fixture['provenance']['active_vertical_load_kN']
+        rx=m[1]+water['fx_kN'];ry=m[2]-m[0]+q+water['fy_kN']
+        scale=max(1.,abs(m[0])+abs(q)+math.hypot(water['fx_kN'],water['fy_kN']))
+        balance=math.hypot(rx,ry)/scale
+        if not math.isfinite(balance) or balance>1e-7:
+            return dict(qualified=False,status='REJECTED_EXTERNAL_FORCE_BALANCE',relative_force_error=balance,
+                        reason='Native reactions do not balance total gravity, surcharge and the prescribed exterior water.')
     if upper is not None and lower>upper+1e-7:
         return dict(qualified=False,status='REJECTED_SURFACE_BOUND',numerically_passing_fs=lower,
                     global_surface_upper_limit=upper,
