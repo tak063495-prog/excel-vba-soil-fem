@@ -31,6 +31,8 @@ ml64 /nologo /c /Fo bin\combined\sfn_fp.obj sfn_fp.asm
 if errorlevel 1 exit /b 1
 cl /nologo /O2 /fp:precise /arch:AVX2 /MT /c /W4 /WX /std:c11 /Fo:bin\combined\sfn_simd.obj sfn_simd.c
 if errorlevel 1 exit /b 1
+cl /nologo /O2 /fp:strict /MT /c /W4 /WX /std:c11 /Fo:bin\combined\sfn_pool.obj sfn_pool.c
+if errorlevel 1 exit /b 1
 cl /nologo /O2 /fp:strict /MT /c /W4 /WX /std:c11 /Fo:bin\combined\sfn_state.obj sfn_state.c
 if errorlevel 1 exit /b 1
 cl /nologo /O2 /fp:strict /MT /c /W4 /WX /std:c11 /Fo:bin\combined\sfn_gmres.obj sfn_gmres.c
@@ -40,5 +42,5 @@ if errorlevel 1 exit /b 1
 rem link.exe accepts the MinGW COFF object. libgcc is supplied explicitly;
 rem omitting it can silently change the generated ABI or leave unresolved
 rem helper calls on a different compiler version.
-cl /nologo /O2 /fp:strict /MT /LD /W4 /WX /std:c11 /Fo:bin\combined\soilfem_native.obj soilfem_native.c bin\combined\soilfem_mat.o bin\combined\sfn_fp.obj bin\combined\sfn_simd.obj bin\combined\sfn_state.obj bin\combined\sfn_gmres.obj bin\combined\sfn_assembly.obj "%LIBGCC%" /Fe:bin\combined\soilfem_native_x64.dll /link /DEF:soilfem_combined.def /INCREMENTAL:NO
+cl /nologo /O2 /fp:strict /MT /LD /W4 /WX /std:c11 /Fo:bin\combined\soilfem_native.obj soilfem_native.c bin\combined\soilfem_mat.o bin\combined\sfn_fp.obj bin\combined\sfn_simd.obj bin\combined\sfn_pool.obj bin\combined\sfn_state.obj bin\combined\sfn_gmres.obj bin\combined\sfn_assembly.obj "%LIBGCC%" /Fe:bin\combined\soilfem_native_x64.dll /link /DEF:soilfem_combined.def /INCREMENTAL:NO
 exit /b %errorlevel%

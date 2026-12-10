@@ -2342,6 +2342,7 @@ Public Sub P3CommitMaterialState()
   Dim i As Long, j As Long, k As Long, im As Long
   Dim wasActive As Boolean, isActive As Boolean, historyYielded As Boolean
   GWCommit
+  If FEMNativeCommitState() Then GoTo CommitCopyDone
   For k = 0 To NumberOfElement - 1
     For im = 0 To 3
       For i = 0 To 16
@@ -2373,6 +2374,7 @@ Public Sub P3CommitMaterialState()
       Next i
     Next im
   Next k
+CommitCopyDone:
   If P6MixedUP And P6PressureCount > 0 Then
     For k = 0 To P6PressureCount - 1
       P6CommittedPressure(k) = P6Pressure(k)

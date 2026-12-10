@@ -83,4 +83,15 @@ sfa_mulsub PROC
     fstp qword ptr [r9]
     ret
 sfa_mulsub ENDP
+; void sfa_get_cw(uint16_t *out)
+sfa_get_cw PROC
+    fnstcw word ptr [rcx]
+    ret
+sfa_get_cw ENDP
+; void sfa_set_cw(uint16_t cw)
+sfa_set_cw PROC
+    mov word ptr [rsp+8], cx
+    fldcw word ptr [rsp+8]
+    ret
+sfa_set_cw ENDP
 END
