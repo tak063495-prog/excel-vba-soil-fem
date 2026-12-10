@@ -11,5 +11,7 @@ cd /d "%~dp0"
 if not exist bin\sparse mkdir bin\sparse
 cl /nologo /O2 /arch:AVX2 /EHsc /std:c++17 /utf-8 /fp:precise /MT /DNDEBUG /c /Fo:bin\sparse\soilfem_sparse_avx2.obj soilfem_sparse_avx2.cpp
 if errorlevel 1 exit /b 1
-cl /nologo /O2 /EHsc /std:c++17 /utf-8 /fp:precise /MT /LD /DNDEBUG /I "%EIGENROOT%" /Fo:bin\sparse\soilfem_sparse.obj soilfem_sparse.cpp bin\sparse\soilfem_sparse_avx2.obj /Fe:bin\sparse\soilfem_sparse_x64.dll /link /INCREMENTAL:NO
+cl /nologo /O2 /EHsc /std:c++17 /utf-8 /fp:precise /MT /DNDEBUG /I "%EIGENROOT%" /c /Fo:bin\sparse\soilfem_sparse_lu.obj soilfem_sparse_lu.cpp
+if errorlevel 1 exit /b 1
+cl /nologo /O2 /EHsc /std:c++17 /utf-8 /fp:precise /MT /LD /DNDEBUG /I "%EIGENROOT%" /Fo:bin\sparse\soilfem_sparse.obj soilfem_sparse.cpp bin\sparse\soilfem_sparse_avx2.obj bin\sparse\soilfem_sparse_lu.obj /Fe:bin\sparse\soilfem_sparse_x64.dll /link /INCREMENTAL:NO
 exit /b %errorlevel%

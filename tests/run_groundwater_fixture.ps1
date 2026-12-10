@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory=$true)][string]$Book,[Parameter(Mandatory=$true)][string]$Fixture,[Parameter(Mandatory=$true)][string]$Out,[switch]$Resume,[string]$Flow="INCONSISTENT",[string]$Native="AUTO",[switch]$FrontUi,[string]$ResumeState='',[switch]$ReopenResume,[ValidateSet('','FS','FS_UI','FLAG','CAPTURE','SAVE','PLASTIC','WRITE_TIME','WRITE_STAGE','PLCSV_TIME','PLCSV_STAGE','FSCSV_TIME','FSCSV_STAGE','LEDGERCSV_TIME','LEDGERCSV_STAGE','GWCSV_TIME','GWCSV_STAGE','FSCSV_TIME_UI')][string]$CancelAt='',[ValidateSet(5,18)][int]$FaultNumber=18,[ValidateRange(0,100)][int]$CancelAfterAccepted=2,[switch]$CheckLedger,[switch]$ExpectedOrdinaryFailure,[switch]$WaterObservables)
+﻿param([Parameter(Mandatory=$true)][string]$Book,[Parameter(Mandatory=$true)][string]$Fixture,[Parameter(Mandatory=$true)][string]$Out,[switch]$Resume,[string]$Flow="INCONSISTENT",[string]$Native="AUTO",[switch]$FrontUi,[string]$ResumeState='',[switch]$ReopenResume,[ValidateSet('','FS','FS_UI','FLAG','CAPTURE','SAVE','PLASTIC','WRITE_TIME','WRITE_STAGE','PLCSV_TIME','PLCSV_STAGE','FSCSV_TIME','FSCSV_STAGE','LEDGERCSV_TIME','LEDGERCSV_STAGE','GWCSV_TIME','GWCSV_STAGE','FSCSV_TIME_UI')][string]$CancelAt='',[ValidateSet(5,18)][int]$FaultNumber=18,[ValidateRange(0,100)][int]$CancelAfterAccepted=2,[switch]$CheckLedger,[switch]$ExpectedOrdinaryFailure,[switch]$WaterObservables,[switch]$PrepareOnly)
 $ErrorActionPreference='Stop'
 $preexistingExcelIds=@(Get-Process EXCEL -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
 Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public static class SoilFEMFixtureOwner {[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd,out uint processId);}'
@@ -45,11 +45,25 @@ End Function
 Public Function WFMetrics() As Variant
  WFMetrics = Array(TotalSelfWeight,P6ReactionSumX,P6ReactionSumY,RelativeResidualFree,FSS,P3FosPass,P3FosFail,P3FosWidth)
 End Function
+Public Sub WFPrepareOnly()
+ SuppressUserMessages = True
+ FEMInvalidateInputCache
+ InvalidateP1Output
+ InvalidateP2Output
+ FEM24Invalidate
+ AnalysisOK = False: ResultRevision = 0: P1ResultReady = False
+ ResultStatus = RESULT_NOT_RUN: AnalysisMessage = "Input prepared; analysis has not been run."
+ FSS = 0#: P3FosPass = 0#: P3FosFail = 0#: P3FosMid = 0#: P3FosWidth = 0#: P3FosBracket = False
+ P3FosInterpretation = "UNDETERMINED"
+End Sub
 Public Function WFConvergenceLimit() As Double
  WFConvergenceLimit=P3_ENGINEERING_RESIDUAL
 End Function
 Public Function WFNative() As String
  WFNative = FEMNativeStatusText() & "|" & FEMMatStatusText()
+End Function
+Public Function WFFs1ReuseCount() As Long
+ WFFs1ReuseCount = P6SrmFs1ReuseCount
 End Function
 Public Function WFBuild() As String
  WFBuild = FEM_BUILD_STAMP
@@ -332,6 +346,34 @@ End Sub
   return
  }
  if($preview -ne 'PASS'){throw "Preview: $preview"}
+ if($PrepareOnly){
+  $null=Call 'WFPrepareOnly'
+  foreach($name in '結果節点','結果要素','結果増分','結果塑性','ステージ結果','接合結果','時間履歴'){
+   $preparedResult=$null;try{$preparedResult=$wb.Worksheets.Item($name)}catch{}
+   if($null -ne $preparedResult){
+    $preparedResult.Unprotect()
+    $last=[Math]::Max(2,[int]$preparedResult.UsedRange.Rows.Count)
+    $preparedResult.Range("A2:AZ$last").ClearContents()
+   }
+  }
+  $wb.VBProject.VBComponents.Remove($mod)
+  $null=Call 'FEM24Install'
+  $null=Call 'FEM24Results'
+  $ctl=$xl.VBE.CommandBars.FindControl(1,578);if($ctl.Enabled){$ctl.Execute()}
+  if($xl.VBE.CommandBars.FindControl(1,578).Enabled){throw 'Prepared workbook compile failed'}
+  $wb.Save();$wb.Close($false)
+  Copy-Item -LiteralPath $Fixture -Destination (Join-Path $Out 'input_fixture.json')
+  @{status='PREPARED_NOT_CALCULATED';workbook=$copy;book_sha256=(Get-FileHash $copy).Hash;fixture_sha256=(Get-FileHash $Fixture).Hash;nodes=$data.nodes.Count;elements=$data.elements.Count}|ConvertTo-Json|Set-Content (Join-Path $Out 'prepared.json') -Encoding UTF8
+  return
+ }
+ if($data.provenance){
+  # Persist the imported inputs even if the subsequent numerical trial fails.
+  # An owned runtime copy must not fall back to the template's old input/Fs.
+  $null=Call 'WFPrepareOnly'
+  $null=Call 'FEM24Results'
+  Copy-Item -LiteralPath $Fixture -Destination (Join-Path $Out 'input_fixture.json')
+  $wb.Save()
+ }
  if($CancelAt -in @('FS_UI','FSCSV_TIME_UI')){$xl.Caption='Issue3CtrlBreakVerification';$xl.Visible=$true;$xl.EnableEvents=$true;$xl.Calculation=-4105;$xl.ScreenUpdating=$true}
  $appBefore=@($xl.ScreenUpdating,$xl.EnableEvents,$xl.Calculation,$xl.EnableCancelKey)
  $timer=[Diagnostics.Stopwatch]::StartNew();$status=Call 'WFRun';$timer.Stop()
@@ -365,6 +407,10 @@ End Sub
   if($null -ne $v){for($n=0;$n -lt $v.GetLength(0);$n++){$nodes.Add(@($v[$n,0],$v[$n,1],$v[$n,2]))}}
   $failure=@{case=$data.name;status=$status;expected=[string]$data.expectedAnalysisError;nodes=@($nodes);book_sha256=(Get-FileHash $Book).Hash;fixture_sha256=(Get-FileHash $Fixture).Hash}
   if($data.checkNoCommit){$failure.successful_increments=Call 'WFSuccessfulIncrements';if($failure.successful_increments -ne 0){throw 'Invalid geometry committed an increment'}}
+  if($data.checkNoFsResult){
+   $failure.metrics=@(Call 'WFMetrics')
+   if([Math]::Abs([double]$failure.metrics[4]) -gt 1e-12 -or [Math]::Abs([double]$failure.metrics[6]) -gt 1e-12 -or [Math]::Abs([double]$failure.metrics[7]) -gt 1e-12){throw 'Rejected input retained a safety-factor result'}
+  }
   if($data.name -eq 'reset_t6_nonaffine' -or $data.checkResetPreservation){
    $v=$xl.Run("'"+$wb.Name+"'!WFReferenceCoordinates");$coords=[Collections.Generic.List[object]]::new()
    for($n=0;$n -lt $v.GetLength(0);$n++){$coords.Add(@($v[$n,0],$v[$n,1],$v[$n,2]))}
@@ -379,7 +425,7 @@ End Sub
   @{case=$data.name;status=$status;seconds=$timer.Elapsed.TotalSeconds}|ConvertTo-Json|Set-Content (Join-Path $Out 'failure.json') -Encoding UTF8
   throw "Analysis: $status"
  }
- $record=@{case=$data.name;status=$status;seconds=$timer.Elapsed.TotalSeconds;metrics=@(Call 'WFMetrics');disp=@(Call 'WFDisplacements');stress=@(Call 'WFStress');book_sha256=(Get-FileHash $Book).Hash;fixture_sha256=(Get-FileHash $Fixture).Hash;excel_version=$xl.Version;excel_build=$xl.Build;build=(Call 'WFBuild');native=(Call 'WFNative');requested_native=$Native;flow=$Flow}
+ $record=@{case=$data.name;status=$status;seconds=$timer.Elapsed.TotalSeconds;metrics=@(Call 'WFMetrics');disp=@(Call 'WFDisplacements');stress=@(Call 'WFStress');book_sha256=(Get-FileHash $Book).Hash;fixture_sha256=(Get-FileHash $Fixture).Hash;excel_version=$xl.Version;excel_build=$xl.Build;build=(Call 'WFBuild');native=(Call 'WFNative');srm_fs1_reuse_count=(Call 'WFFs1ReuseCount');requested_native=$Native;flow=$Flow}
  $record|ConvertTo-Json -Depth 8|Set-Content (Join-Path $Out 'result.json') -Encoding UTF8
  Write-Output ($record|ConvertTo-Json -Depth 2 -Compress)
  if($status -notlike 'PASS|*'){throw "Analysis: $status"}

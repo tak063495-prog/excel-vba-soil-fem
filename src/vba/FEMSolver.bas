@@ -4178,6 +4178,7 @@ Private Function P6SolveCSR() As Boolean
     P6SolveCSR = P6SolveMixedUzawa()
     Exit Function
   End If
+  If FEMSparseTryCSRLU() Then P6SolveCSR = True: Exit Function
   If P6NeedsFullNonsymmetric() And P6SolverMode <> "CSR_GMRES" Then
     If P6SolveNonsymmetricBand() Then
       P6SolveCSR = True

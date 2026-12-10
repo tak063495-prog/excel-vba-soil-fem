@@ -1770,10 +1770,17 @@ Private Function P3RebuildTangentFromSpmat() As Boolean
   Dim t0 As Double
   Dim errNum As Long, errSrc As String, errDesc As String
   Dim nativeTangent As Boolean, hgApplied As Long, unsymFlag As Boolean, nativeTangentAllowed As Boolean
+  Dim apexDamped As Boolean, apexEnabled As Boolean, apexDamping As Double, elasticCorrectionK(0 To 15, 0 To 15) As Double, correctionWeight As Double
   P3RebuildTangentFromSpmat = False
   FEMLastProc = "P3RebuildTangentFromSpmat"
   t0 = Timer
   On Error GoTo TangentFail
+  apexEnabled = (P6ReadSetting("MC_APEX_CORRECTION", 0#) = 1# Or (P6ReadSetting("MC_ZERO_PSI_C0_TENSION_APEX", 0#) = 1# And P3FlowPolicyIsInconsistent()))
+  apexDamped = (apexEnabled And Not P3IncoElasticCorrection)
+  apexDamping = P6ReadSetting("MC_TENSION_APEX_DAMPING", 0.05)
+  If apexDamped And (Not P2IsFinite(apexDamping) Or apexDamping <= 0# Or apexDamping > 1#) Then Err.Raise vbObjectError + 3248, , "MC_TENSION_APEX_DAMPING requires 0 < ratio <= 1."
+  If apexDamped Then P6SolverEvent "TENSION_APEX_DAMPED_CORRECTION", "elastic_fraction=" & CStr(apexDamping) & ";force_law=UNCHANGED"
+TensionApexCorrectionRetry:
   P6EnsureGaussCache
   If Not (P3SrmEnabled And Not P3IncoElasticCorrection) Then wantHg = 2 Else wantHg = 1
   If mLastTangentApplyHg <> 0 And mLastTangentApplyHg <> wantHg Then P3MarkAllTangentDirty
@@ -1844,8 +1851,18 @@ Private Function P3RebuildTangentFromSpmat() As Boolean
           SetAnalysisFailure RESULT_MATERIAL_ERROR, "対称BAND用の要素接線で非対称を検出しました。材料の流れ則と構成則の接線評価を確認してください。要素=" & CStr(k + 1), vbObjectError + 3240, k + 1, -1, CurrentIncrement, CurrentIteration
           GoTo TangentDone
         End If
+        If apexDamped And Not P3IncoElasticCorrection Then
+          SetElmStiffness Material(materialIndex).thickness, Material(materialIndex).weight, Elem(k).bMat, Elem(k).Smat, elasticCorrectionK, correctionWeight, Elem(k).dj, Elem(k).n
+          For i = 0 To 15
+            For j = 0 To 15
+              Elem(k).kmat(i, j) = Elem(k).kmat(i, j) + apexDamping * elasticCorrectionK(i, j)
+            Next j
+          Next i
+        End If
         P6InvalidateElemKmatMetric k
-        If FEMGroundHasMaterial(materialIndex) Then
+        If apexDamped And Not P3IncoElasticCorrection Then
+          P3ClearElemElasticKmat k
+        ElseIf FEMGroundHasMaterial(materialIndex) Then
           P3ClearElemElasticKmat k
         ElseIf usedElasticFallback Then
           P3MarkElemElasticKmat k, True
@@ -1877,6 +1894,21 @@ NextTangentElement:
   P3TangentJustRebuilt = True
   GoTo TangentDone
 TangentFail:
+  If ResultStatus = RESULT_GLOBAL_SINGULAR And apexEnabled And Not P3IncoElasticCorrection Then
+    ' A trial apex can have zero tangent before global equilibrium. Retry
+    ' only the correction operator; keep the constitutive force, committed
+    ' state, residual acceptance and physical failure classification intact.
+    If Not apexDamped Then
+      apexDamped = True
+      P6SolverEvent "TENSION_APEX_DAMPED_CORRECTION", "reason=ZERO_TRIAL_TANGENT;elastic_fraction=" & CStr(apexDamping) & ";force_law=UNCHANGED"
+    Else
+      P3IncoElasticCorrection = True
+      P6SolverEvent "TENSION_APEX_ELASTIC_CORRECTION", "reason=DAMPED_TANGENT_REJECTED;force_law=UNCHANGED"
+    End If
+    P3ClearTransientFailure
+    P3MarkAllTangentDirty
+    Resume TensionApexCorrectionRetry
+  End If
   errNum = Err.number
   errSrc = Err.source
   errDesc = Err.description
@@ -3306,6 +3338,9 @@ P3RetrySameIncrement:
           If femIoMode = "ITER" Or P3GlobalIterationCount <= 12 Then P3TraceIteration "correction"
         End If
 P3NextGlobalIteration:
+        If (localIteration Mod 10) = 0 And P6ReadSetting("MC_ZERO_PSI_C0_TENSION_APEX", 0#) = 1# Then
+          P6SolverEvent "TENSION_APEX_ITERATION", "relative_residual=" & CStr(RelativeResidualFree) & ";correction=" & CStr(correctionRatio) & ";lambda=" & CStr(targetFactor) & ";elastic_correction=" & CStr(P3IncoElasticCorrection)
+        End If
       Loop
       IncrementLogCorrectionRatio correctionRatio, (localIteration > 0)
       If converged Then
@@ -4598,6 +4633,7 @@ Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
     coupledSuccess = P3ReplayStages(P3SrmReplayLimit)
   End If
   End If
+  If coupledSuccess Then coupledSuccess = P3SurfaceBoundAllows(strengthFactor)
   If coupledSuccess Then
     P3TryStrengthFactor = True
     P3SrmTrialClassification = "CONVERGED"
@@ -4626,6 +4662,22 @@ Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
     If V3CostSearchEnabled And Not P3IsFatalFailure() Then V3RecordTrialCost False
   End If
   P3SrmTrialRunning = False
+End Function
+
+Private Function P3SurfaceBoundAllows(ByVal factor As Double) As Boolean
+  Dim bound As Double, davisBound As Double, knownBound As Boolean
+  P3SurfaceBoundAllows = True
+  bound = P6ReadSetting("SRM_GLOBAL_FS_UPPER", 0#)
+  knownBound = (bound > 0#)
+  If Not P3FlowPolicyIsInconsistent() Then
+    davisBound = P6ReadSetting("SRM_GLOBAL_DAVIS0_FS_UPPER", -1#)
+    If davisBound >= 0# Then bound = davisBound: knownBound = True
+  End If
+  If Not knownBound Then Exit Function
+  If factor <= bound + 0.0000001 Then Exit Function
+  P3SurfaceBoundAllows = False
+  P6SolverEvent "SRM_SURFACE_BOUND_REJECT", "numerical_pass_fs=" & CStr(factor) & ";global_surface_upper=" & CStr(bound) & ";physical_failure_inferred=False"
+  SetAnalysisFailure RESULT_INPUT_ERROR, "収束Fsが指定された全体安定の表層上限を超えます。表層メッシュ・材料則・取込条件を確認してください。Fs=" & CStr(factor) & " 上限=" & CStr(bound), vbObjectError + 3249, -1, -1, CurrentIncrement, CurrentIteration
 End Function
 
 Private Function P3SrmAbortIfFatal() As Boolean
@@ -4660,6 +4712,22 @@ Private Function P3RunStrengthReduction() As Boolean
   If fTol < 0.001 Then fTol = 0.001
   fsValue = P6ReadSetting("SRM_FIXED_FS", 0#)
   If fsValue > 0# Then
+    If Abs(fsValue - 1#) <= 0.000000000001 And P3CanReuseStaticPrefixForFs1() Then
+      If Not P3SurfaceBoundAllows(1#) Then
+        P3SrmTrialClassification = "NUMERICAL_FAILURE"
+        Call P3SrmAbortIfFatal
+        Exit Function
+      End If
+      P6SrmFs1ReuseCount = P6SrmFs1ReuseCount + 1
+      P3SrmTrialCount = P3SrmTrialCount + 1
+      P3SrmTrialClassification = "CONVERGED": P3SrmTrialFailNote = vbNullString
+      P3CaptureSrmSuccessSnapshot 1#
+      P3SrmLower = 1#: FSS = 1#
+      P3PublishFos 1#, 0#, False
+      P6SolverEvent "FIXED_FS1_VERIFIED_REUSE", "source=CONVERGED_STATIC_PREFIX;acceptance=UNCHANGED"
+      P3RunStrengthReduction = True
+      Exit Function
+    End If
     FEMAppendRunLog "SRM", "FIXED", "Fs=" & Format$(fsValue, "0.000") & " 探索は行わない"
     If P3TryStrengthFactor(fsValue) Then
       FSS = fsValue
@@ -4680,6 +4748,11 @@ Private Function P3RunStrengthReduction() As Boolean
   fsValue = 1#
   reuseStaticPrefix = P3CanReuseStaticPrefixForFs1()
   If P3CanReuseGravityForFs1() Or reuseStaticPrefix Then
+    If Not P3SurfaceBoundAllows(1#) Then
+      P3SrmTrialClassification = "NUMERICAL_FAILURE"
+      Call P3SrmAbortIfFatal
+      Exit Function
+    End If
     If reuseStaticPrefix Then reuseLabel = "STATIC_PREFIX" Else reuseLabel = "GRAVITY"
     P6SrmFs1ReuseCount = P6SrmFs1ReuseCount + 1
     P3SrmTrialCount = P3SrmTrialCount + 1
@@ -5914,10 +5987,21 @@ Private Function P2TryVertexReturn(ByRef inputState As P2_MaterialPointInput, By
   plasticVol = plasticEx + plasticEy + plasticEz
   plasticNorm = Abs(plasticEx) + Abs(plasticEy) + Abs(plasticEz) + Abs(plasticGamma)
   If plasticNorm < 1# Then plasticNorm = 1#
+  If inputState.CohesionlessTensionApex And inputState.cohesion = 0# And Abs(sinPsi) <= 0.000000000001 And plasticVol < 0# Then
+    ' Composite apex flow: six zero-volume shear rays plus the three
+    ' associated zero-tension normals. Isotropic tension supplies -tr(ep);
+    ' the remaining traceless principal strain is a nonnegative sum of
+    ' (1,0,-1) permutations. No shear dilation or strength is introduced.
+    Dim epMean As Double, epCenter As Double, epRadius As Double
+    epMean = plasticVol / 3#: epCenter = 0.5 * (plasticEx + plasticEy)
+    epRadius = 0.5 * Sqr((plasticEx - plasticEy) ^ 2 + plasticGamma ^ 2)
+    multiplierSum = -plasticVol + 0.5 * (Abs(epCenter + epRadius - epMean) + Abs(epCenter - epRadius - epMean) + Abs(plasticEz - epMean))
+  Else
   If Abs(sinPsi) <= 0.000000000001 Then
     If Abs(plasticVol) > 0.000000001 * plasticNorm And Abs(plasticVol) > inputState.tolerance Then Exit Function
   End If
   If Not P2PlasticStrainInVertexCone(sinPsi, plasticEx, plasticEy, plasticGamma, plasticEz, multiplierSum) Then Exit Function
+  End If
   checkSx = inputState.PreviousStress(0) + d00 * (inputState.StrainIncrement(0) - plasticEx) + d01 * (inputState.StrainIncrement(1) - plasticEy) + d01 * (0# - plasticEz)
   checkSy = inputState.PreviousStress(1) + d01 * (inputState.StrainIncrement(0) - plasticEx) + d00 * (inputState.StrainIncrement(1) - plasticEy) + d01 * (0# - plasticEz)
   checkSz = inputState.PreviousStress(3) + d01 * (inputState.StrainIncrement(0) - plasticEx) + d01 * (inputState.StrainIncrement(1) - plasticEy) + d00 * (0# - plasticEz)
@@ -5954,6 +6038,10 @@ Private Function P2TryVertexReturn(ByRef inputState As P2_MaterialPointInput, By
     outputState.AlgorithmicTangentReady = True
   Else
     outputState.AlgorithmicTangentReady = P2StrictVertexConeInterior(sinPsi, plasticEx, plasticEy, plasticGamma, plasticEz, inputState.tolerance, scaleValue, inputState.young)
+  End If
+  If inputState.CohesionlessTensionApex And inputState.cohesion = 0# And Abs(sinPsi) <= 0.000000000001 And plasticVol < 0# Then
+    outputState.AlgorithmicTangentReady = True
+    outputState.failureMessage = "Cohesionless zero-dilation shear / zero-tension composite apex."
   End If
   outputState.iterations = 1
   P2TryVertexReturn = True
@@ -6464,6 +6552,7 @@ Public Function P2MaterialPointUpdate(ByRef inputState As P2_MaterialPointInput,
       stepInput.frictionAngle = inputState.frictionAngle
       stepInput.cohesion = inputState.cohesion
       stepInput.dilationAngle = inputState.dilationAngle
+      stepInput.CohesionlessTensionApex = inputState.CohesionlessTensionApex
       stepInput.tolerance = inputState.tolerance
       stepInput.maxIterations = inputState.maxIterations
       stepInput.maxSubsteps = 1

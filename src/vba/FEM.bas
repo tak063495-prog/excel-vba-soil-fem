@@ -2475,6 +2475,7 @@ Public Function Nrf(Smat() As Double, Spmat() As Double, UE() As Double, Stmat()
   inputState.frictionAngle = fai
   inputState.cohesion = cohesion
   inputState.dilationAngle = psai
+  inputState.CohesionlessTensionApex = (P6ReadSetting("MC_ZERO_PSI_C0_TENSION_APEX", 0#) = 1#)
   inputState.tolerance = P2_DEFAULT_TOLERANCE
   allowAssociatedElasticCorrection = P3TrialStateInitialized And Not GWActive And Not FSActive And Not P6MixedUP And Not P6NeedsFullNonsymmetric() And Abs(fai - psai) <= 0.000000000001
   inputState.maxIterations = P2_DEFAULT_MAX_ITERATIONS

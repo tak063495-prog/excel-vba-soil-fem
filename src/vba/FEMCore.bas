@@ -46,6 +46,7 @@ Public Type P2_MaterialPointInput
   frictionAngle As Double '度
   cohesion As Double
   dilationAngle As Double '度
+  CohesionlessTensionApex As Boolean 'Opt-in c=0, psi=0 shear plus zero-tension apex flow
   tolerance As Double
   maxIterations As Long
   maxSubsteps As Long
