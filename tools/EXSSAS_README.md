@@ -10,7 +10,7 @@ python tools/exssas_ground.py EXSSAS_input.xlsm --out ground.json
 python tools/exssas_soil.py EXSSAS_input.xlsm --out case.json --mesh-area 12 --young 10000 --poisson 0.3 --dilation 0
 ```
 
-E・ν・ψはEXSSASの入力には存在しない。この例の値は仮定であり、層別の実測値を意味しない。`--associated`はψ=φとする別の感度ケースで、`--dilation`と同時には指定しない。
+E・ν・ψはEXSSASの入力には存在しない。この例の値は仮定であり、層別の実測値を意味しない。微小変形・平面ひずみとし、`DEFORMATION_MODE=0`を明示してテンプレートの大変形設定を引き継がない。`--associated`はψ=φとする別の感度ケースで、`--dilation`と同時には指定しない。
 
 γtとγsatは全単位体積重量として保持し、γwは元入力から読む。水中重量に置き換えたうえで水圧を再適用することはしない。部分水位線の範囲外は水圧ゼロとし、静的HYDROSTATICの`GW_PROFILE_OUTSIDE=DRY`を明示する。元VBAの水位区間は末端半開区間であり、FEM境界節点では区分場の片側値を扱う。
 

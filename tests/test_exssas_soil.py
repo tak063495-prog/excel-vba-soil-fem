@@ -19,6 +19,7 @@ def test_consistent_t6_load_and_assumptions(source):
     assert f['materials'][0][4]==18 and f['materials'][0][13]==20
     assert f['provenance']['assumptions']['E_kPa']==10000
     assert f['settings']['MC_ZERO_PSI_C0_TENSION_APEX']==0
+    assert f['settings']['DEFORMATION_MODE']==0
     assert [s[1] for s in f['stages']]==['GRAVITY','LOAD','SRM']
     for e in f['elements']:
         assert e[3]==e[4]==e[7] and e[10]=='T6'
