@@ -17,6 +17,10 @@ Public Sub FaceSupportInstall()
   ws.columns("I").ColumnWidth = 70: ws.range("I1").WrapText = True
 End Sub
 
+Public Function FaceSupportActive() As Boolean
+  FaceSupportActive = (mCount > 0)
+End Function
+
 Public Function FaceSupportHasInput() As Boolean
   Dim ws As Worksheet, j As Long, last As Long, r As Long
   On Error Resume Next: Set ws = ThisWorkbook.Worksheets("壁面支持"): On Error GoTo 0

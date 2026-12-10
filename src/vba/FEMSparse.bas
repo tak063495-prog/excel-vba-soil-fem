@@ -7,21 +7,46 @@ Private Declare PtrSafe Function GetModuleHandleW Lib "kernel32" (ByVal name As 
 Private Declare PtrSafe Function GetModuleFileNameW Lib "kernel32" (ByVal module As LongPtr, ByVal buffer As LongPtr, ByVal size As Long) As Long
 Private Declare PtrSafe Function GetProcAddress Lib "kernel32" (ByVal module As LongPtr, ByVal name As String) As LongPtr
 Private Declare PtrSafe Function SparseAbi Lib "soilfem_sparse_x64.dll" Alias "sfs_abi" () As Long
+Private Declare PtrSafe Function SparseNextSessionKey Lib "soilfem_sparse_x64.dll" Alias "sfs_next_session_key" () As LongLong
 Private Declare PtrSafe Function SparseFactor Lib "soilfem_sparse_x64.dll" Alias "sfs_factor_band" (ByVal n As Long, ByVal bw As Long, ByVal ld As Long, ByVal band As LongPtr, ByVal locked As LongPtr, ByVal limitBytes As Double, ByRef token As LongLong, ByVal metrics As LongPtr) As Long
+Private Declare PtrSafe Function SparseFactorMapped Lib "soilfem_sparse_x64.dll" Alias "sfs_factor_band_mapped" (ByVal n As Long, ByVal bw As Long, ByVal ld As Long, ByVal band As LongPtr, ByVal locked As LongPtr, ByVal nScatter As Long, ByVal scRow As LongPtr, ByVal scCol As LongPtr, ByVal patternKey As LongLong, ByVal limitBytes As Double, ByRef token As LongLong, ByVal metrics As LongPtr) As Long
+Private Declare PtrSafe Function SparseFactorElementsSPD Lib "soilfem_sparse_x64.dll" Alias "sfs_factor_elements_spd" (ByVal n As Long, ByVal ne As Long, ByVal mLocal As Long, ByVal blocks As LongPtr, ByVal mapping As LongPtr, ByVal activeMask As LongPtr, ByVal locked As LongPtr, ByVal limitBytes As Double, ByRef token As LongLong, ByVal metrics As LongPtr) As Long
 Private Declare PtrSafe Function SparseSolve Lib "soilfem_sparse_x64.dll" Alias "sfs_solve" (ByVal token As LongLong, ByVal n As Long, ByVal rhs As LongPtr, ByVal prescribed As LongPtr, ByVal tolerance As Double, ByVal result As LongPtr, ByVal metrics As LongPtr) As Long
 Private Declare PtrSafe Function SparseRelease Lib "soilfem_sparse_x64.dll" Alias "sfs_release" (ByVal token As LongLong) As Long
 Private mHandle As LongPtr, mToken As LongLong
+Private mMappedSeq As LongLong
+Private mFlowToken As LongLong
 #End If
 Private mChecked As Boolean, mAvailable As Boolean, mUsed As Boolean, mStarted As Boolean
+Private mHasMappedApi As Boolean, mHasElementsApi As Boolean, mHasSessionKeyApi As Boolean
+Private mMappedLastValid As Boolean, mMappedLastGen As Long, mMappedLastDof As Long, mMappedLastBand As Long, mMappedLastN As Long, mMappedLastRcm As Boolean
+Private mFlowCacheActive As Boolean, mFlowN As Long, mFlowNe As Long, mFlowMLocal As Long
 Private mFactorGeneration As Long, mConstraintGeneration As Long, mRejectedGeneration As Long
 Private mMetrics(0 To 7) As Double
-Public FEMSparseFactorCalls As Long, FEMSparseSolveCalls As Long
+Public FEMSparseFactorCalls As Long, FEMSparseSolveCalls As Long, FEMSparseFlowSolveCalls As Long
 Public FEMSparseReason As String
 
 Public Sub FEMSparseReset()
   FEMSparseReleaseFactor
+  FEMSparseEndFlowCache
   mChecked = False: mAvailable = False: mStarted = True: mRejectedGeneration = -1
-  FEMSparseFactorCalls = 0: FEMSparseSolveCalls = 0: FEMSparseReason = "NOT_SELECTED"
+  mHasMappedApi = False: mHasElementsApi = False: mHasSessionKeyApi = False: mMappedLastValid = False
+  FEMSparseFactorCalls = 0: FEMSparseSolveCalls = 0: FEMSparseFlowSolveCalls = 0: FEMSparseReason = "NOT_SELECTED"
+End Sub
+
+Public Sub FEMSparseBeginFlowCache()
+  FEMSparseEndFlowCache
+  mFlowCacheActive = True
+End Sub
+
+Public Sub FEMSparseEndFlowCache()
+#If Win64 Then
+  On Error Resume Next
+  If mFlowToken <> 0 Then SparseRelease mFlowToken
+  mFlowToken = 0
+  On Error GoTo 0
+#End If
+  mFlowCacheActive = False: mFlowN = 0: mFlowNe = 0: mFlowMLocal = 0
 End Sub
 
 Public Sub FEMSparseReleaseFactor()
@@ -75,6 +100,9 @@ Private Function SparseAvailable() As Boolean
     If GetProcAddress(mHandle, CStr(entry)) = 0 Then FEMSparseReason = "DLL_ENTRY_MISSING": Exit Function
   Next entry
   If SparseAbi() <> &H10000 Then FEMSparseReason = "DLL_ABI_MISMATCH": Exit Function
+  mHasMappedApi = (GetProcAddress(mHandle, "sfs_factor_band_mapped") <> 0)
+  mHasElementsApi = (GetProcAddress(mHandle, "sfs_factor_elements_spd") <> 0)
+  mHasSessionKeyApi = (GetProcAddress(mHandle, "sfs_next_session_key") <> 0)
   mAvailable = True: FEMSparseReason = "READY": SparseAvailable = True
   Exit Function
 Failed:
@@ -109,7 +137,20 @@ Public Function FEMSparseTryBandSolve(ByRef newFactor As Boolean) As Long
   If LBound(NodeCond) <> 0 Or UBound(NodeCond) < lastDof Or LBound(Disp) <> 0 Or UBound(Disp) < lastDof Then GoTo Failed
   If Not P6FactorReady Or mToken = 0 Or mFactorGeneration <> P6TangentGeneration Or mConstraintGeneration <> P3ConstraintGeneration Then
     FEMSparseReleaseFactor
-    rc = SparseFactor(nDof, BandWidth, UBound(OriginalMat, 1) + 1, VarPtr(OriginalMat(0, 0)), VarPtr(NodeCond(0)), P6ReadSetting("SOLVER_MEMORY_LIMIT_MB", 512#) * 1048576#, mToken, VarPtr(mMetrics(0)))
+    If mHasMappedApi And Not FaceSupportActive() And P6ScatterReady And P6ScatterN > 0 _
+       And P6ScatterLastDof = lastDof And P6ScatterBand = BandWidth _
+       And P6ScatterActiveGen = P3ActiveSetGen And P6ScatterRcm = P6RenumberingApplied Then
+      If Not (mMappedLastValid And mMappedLastGen = P3ActiveSetGen And mMappedLastDof = lastDof _
+              And mMappedLastBand = BandWidth And mMappedLastN = P6ScatterN And mMappedLastRcm = P6RenumberingApplied) Then
+        If mHasSessionKeyApi Then mMappedSeq = SparseNextSessionKey() Else mMappedSeq = mMappedSeq + 1
+        If mMappedSeq = 0 Then mMappedSeq = 1
+        mMappedLastGen = P3ActiveSetGen: mMappedLastDof = lastDof: mMappedLastBand = BandWidth
+        mMappedLastN = P6ScatterN: mMappedLastRcm = P6RenumberingApplied: mMappedLastValid = True
+      End If
+      rc = SparseFactorMapped(nDof, BandWidth, UBound(OriginalMat, 1) + 1, VarPtr(OriginalMat(0, 0)), VarPtr(NodeCond(0)), P6ScatterN, VarPtr(P6ScatterRow(0)), VarPtr(P6ScatterCol(0)), mMappedSeq, P6ReadSetting("SOLVER_MEMORY_LIMIT_MB", 512#) * 1048576#, mToken, VarPtr(mMetrics(0)))
+    Else
+      rc = SparseFactor(nDof, BandWidth, UBound(OriginalMat, 1) + 1, VarPtr(OriginalMat(0, 0)), VarPtr(NodeCond(0)), P6ReadSetting("SOLVER_MEMORY_LIMIT_MB", 512#) * 1048576#, mToken, VarPtr(mMetrics(0)))
+    End If
     If rc <> 0 Then FEMSparseReason = "FACTOR_RC_" & CStr(rc): GoTo Failed
     newFactor = True: mFactorGeneration = P6TangentGeneration: mConstraintGeneration = P3ConstraintGeneration
     FEMSparseFactorCalls = FEMSparseFactorCalls + 1
@@ -134,5 +175,62 @@ Failed:
   FEMSparseReleaseFactor
   mRejectedGeneration = P6TangentGeneration
   FEMSparseTryBandSolve = 2
+#End If
+End Function
+
+' Direct sparse LDLT for element-assembled SPD flow systems (GWSeepSolve, FSFlowSolve).
+' Falls back cleanly to False whenever DLL is disabled/absent or rejects the system.
+Public Function FEMSparseSolveElementsSPD(ByVal n As Long, ByVal ne As Long, ByVal mLocal As Long, _
+    ByRef blocks() As Double, ByRef mapping() As Long, ByVal useActiveMask As Boolean, ByRef activeMask() As Double, _
+    ByRef locked() As Boolean, ByRef rhs() As Double, ByRef prescribed() As Double, ByVal tol As Double, _
+    ByRef solution() As Double) As Boolean
+#If Win64 Then
+  Dim lockedInt() As Long, flowMetrics(0 To 7) As Double, tok As LongLong
+  Dim maskPtr As LongPtr, i As Long, rc As Long, ownToken As Boolean, solveTol As Double
+  On Error GoTo FailedFlow
+  If n < 1 Or ne < 1 Or mLocal < 1 Or mLocal > 16 Then Exit Function
+  If Not mStarted Then FEMSparseReset
+  If Not SparseAvailable() Then Exit Function
+  If Not mHasElementsApi Then Exit Function
+  solveTol = tol
+  If solveTol > 0.000000000001 Then solveTol = 0.000000000001
+  If solveTol < 0.00000000000001 Then solveTol = 0.00000000000001
+  If mFlowCacheActive And mFlowToken <> 0 And mFlowN = n And mFlowNe = ne And mFlowMLocal = mLocal Then
+    tok = mFlowToken
+    ownToken = False
+  Else
+    ReDim lockedInt(0 To n - 1)
+    For i = 0 To n - 1
+      If locked(i) Then lockedInt(i) = 1
+    Next i
+    If useActiveMask Then
+      maskPtr = VarPtr(activeMask(0))
+    Else
+      maskPtr = 0
+    End If
+    rc = SparseFactorElementsSPD(n, ne, mLocal, VarPtr(blocks(0, 0, 0)), VarPtr(mapping(0, 0)), maskPtr, VarPtr(lockedInt(0)), P6ReadSetting("SOLVER_MEMORY_LIMIT_MB", 512#) * 1048576#, tok, VarPtr(flowMetrics(0)))
+    If rc <> 0 Or tok = 0 Then Exit Function
+    If mFlowCacheActive Then
+      If mFlowToken <> 0 Then SparseRelease mFlowToken
+      mFlowToken = tok: mFlowN = n: mFlowNe = ne: mFlowMLocal = mLocal
+      ownToken = False
+    Else
+      ownToken = True
+    End If
+  End If
+  rc = SparseSolve(tok, n, VarPtr(rhs(0)), VarPtr(prescribed(0)), solveTol, VarPtr(solution(0)), VarPtr(flowMetrics(0)))
+  If ownToken And tok <> 0 Then SparseRelease tok
+  If rc <> 0 Then
+    If mFlowCacheActive And tok = mFlowToken Then FEMSparseEndFlowCache: mFlowCacheActive = True
+    Exit Function
+  End If
+  FEMSparseFlowSolveCalls = FEMSparseFlowSolveCalls + 1
+  FEMSparseSolveElementsSPD = True
+  Exit Function
+FailedFlow:
+  If Err.number = 18 Then Err.Raise 18
+  On Error Resume Next
+  If ownToken And tok <> 0 Then SparseRelease tok
+  Err.Clear
 #End If
 End Function

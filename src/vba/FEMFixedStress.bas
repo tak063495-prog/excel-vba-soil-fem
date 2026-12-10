@@ -555,17 +555,19 @@ Private Function FSTryStep(ByVal dt As Double, ByRef target() As Double, ByRef l
       For b = 0 To 3: blocks(a, b, e) = mMass(a, b, e) + dt * mFlow(a, b, e) + mStab(a, b, e): Next b
     Next a
   Next e
+  FEMSparseBeginFlowCache
   GWTransientForce waterBase
   ReDim workingTarget(lastDof)
   previousU = P3CommittedDisp: trialU = previousU: guessP = mOldP
   For FSOuterIteration = 1 To limit
     FSFluidRhs dt, previousU, trialU, guessP, rhs
-    If Not FSFlowSolve(blocks, mMap, NumberOfElement, rhs, locked, prescribed, guessP, 0.0000000001, NumberOfFreeNode * 4 + 100, nextP, residual, reactionFlow) Then Exit Function
+    If Not FSFlowSolve(blocks, mMap, NumberOfElement, rhs, locked, prescribed, guessP, 0.0000000001, NumberOfFreeNode * 4 + 100, nextP, residual, reactionFlow) Then FEMSparseEndFlowCache: Exit Function
     priorU = trialU
     mP = nextP: FSUpdateField mP, False
     GWTransientForce waterTrial
     For i = 0 To lastDof: workingTarget(i) = target(i) + waterTrial(i) - waterBase(i): Next i
     If Not P3FixedStressTrial(workingTarget, previousU, trialU, internal, tolerance * 0.01) Then
+      FEMSparseEndFlowCache
       If P3UserCancel Then Err.Raise 18
       P6SolverEvent "FIXED_STRESS_REJECT", "reason=MECHANICS;outer=" & CStr(FSOuterIteration) & ";message=" & AnalysisMessage
       Exit Function
@@ -667,13 +669,16 @@ Private Function FSTryStep(ByVal dt As Double, ByRef target() As Double, ByRef l
       mOldP = mP: mOldGp = mGp
       FSTime = FSTime + dt: FSAccepted = FSAccepted + 1
       FSUpdateField mP, True
+      FEMSparseEndFlowCache
       FSTryStep = True: Exit Function
     End If
     guessP = mP
     If FSOuterIteration Mod 10 = 0 Then DoEvents
   Next FSOuterIteration
+  FEMSparseEndFlowCache
   Exit Function
 Rejected:
+  FEMSparseEndFlowCache
   If Err.number = 18 Then
     P3UserCancel = True: P3SearchFatal = True
     Err.Raise 18

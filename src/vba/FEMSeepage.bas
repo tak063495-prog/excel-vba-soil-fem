@@ -140,6 +140,31 @@ NextElement:
   If normB < 1E-30 Then normB = 1#
   normR = Sqr(GWDot(rr, rr, locked, nn)) / normB
   If normR > 0.0000000001 Then
+    Dim seepMap() As Long, rhsZero() As Double
+    ReDim seepMap(0 To 7, 0 To ne - 1)
+    ReDim rhsZero(0 To nn - 1)
+    For e = 0 To ne - 1
+      If conductivity(e) > 0# Then
+        For i = 0 To 7: seepMap(i, e) = GWFlowNode(e, i): Next i
+      Else
+        For i = 0 To 7: seepMap(i, e) = -1: Next i
+      End If
+    Next e
+    If FEMSparseSolveElementsSPD(nn, ne, 8, lm, seepMap, True, conductivity, locked, rhsZero, prescribedHead, 0.000000000001, heads) Then
+      GWComputeResidual lm, heads, rr, locked, conductivity, ne, nn
+      normR = Sqr(GWDot(rr, rr, locked, nn)) / normB
+    End If
+  End If
+  If normR > 0.0000000001 Then
+    For i = 0 To nn - 1
+      If locked(i) Then heads(i) = prescribedHead(i) Else heads(i) = 0#
+      rr(i) = rhs(i)
+      If Not locked(i) Then
+        zz(i) = rr(i) / diag(i)
+        pp(i) = zz(i)
+      End If
+    Next i
+    rho = GWDot(rr, zz, locked, nn)
     For it = 1 To nn * 4 + 20
       GWMatVec lm, pp, aa, locked, conductivity, ne, nn
       denom = GWDot(pp, aa, locked, nn)
