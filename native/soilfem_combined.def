@@ -12,4 +12,12 @@ EXPORTS
     sfm_residual
     sfm_rcm
     sfm_hg_apply
+    sfm_increment_potential
+    sfm_capture_tangent
+    sfm_small_tangent_change
+    sfm_band_scatter_zero
+    sfm_increment_capture
+    sfm_plastic_log_accept
+    sfm_mark_restored_dirty
+    sfm_zero_elem_state
     sfn_regularized

@@ -76,6 +76,7 @@ End Sub
 Public Sub AccelCaptureFactorTangent()
   Dim k As Long, gp As Long, i As Long, j As Long
   mFactorReady = False
+  If P3SuppressFactorCapture Then Exit Sub
   On Error GoTo CaptureSkip
   If Not AccelV2a And Not AccelV2b And Not AccelV4 Then Exit Sub
   If NumberOfElement < 1 Or P3HasJointElements Or P6MixedUP Then Exit Sub
@@ -84,6 +85,7 @@ Public Sub AccelCaptureFactorTangent()
     ReDim mFactorBranch(0 To 3, 0 To NumberOfElement - 1)
   End If
   mFactorElem = NumberOfElement
+  If FEMMatCaptureTangent(mFactorSp, mFactorBranch) Then mFactorReady = True: Exit Sub
   For k = 0 To NumberOfElement - 1
     For gp = 0 To 3
       mFactorBranch(gp, k) = AccelMaterialBranch(k, gp)
@@ -114,6 +116,13 @@ Public Function AccelSmallTangentChange(Optional ByRef gateReason As String = ""
   If P3HasJointElements Or P6MixedUP Then Exit Function
   If Not P6CanReuseAssembledFactor() Then gateReason = "SIGNATURE": Exit Function
   If P3FactorPlasticXorCount() <> 0 Then gateReason = "PLASTIC_XOR": Exit Function
+  Dim natSmallRc As Long
+  natSmallRc = FEMMatSmallTangentChange(mFactorSp, mFactorBranch, AccelTangentLimit, gateReason)
+  If natSmallRc = 1 Then AccelSmallTangentChange = True: Exit Function
+  If natSmallRc = 0 Then
+    If gateReason = "MATERIAL_BRANCH" Then AccelBranchGateReject = AccelBranchGateReject + 1
+    Exit Function
+  End If
   For k = 0 To NumberOfElement - 1
     If P3IsElementActive(k) Then
       num = 0#: den = 0#

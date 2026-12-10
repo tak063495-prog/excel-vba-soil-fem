@@ -653,6 +653,7 @@ Private Sub P6EnsureBandScatter()
      And P6ScatterActiveGen = P3ActiveSetGen And P6ScatterRcm = P6RenumberingApplied Then
     Exit Sub
   End If
+  P6OriginalMatScatterClean = False
   n = 0
   For k = 0 To NumberOfElement - 1
     If P3IsElementActive(k) Then
@@ -780,9 +781,22 @@ If P6UseCSR Then
   Erase TotalMat
   Erase TotalMat2
   Erase OriginalMat
+  P6OriginalMatScatterClean = False
 Else
-  P6ZeroBand OriginalMat
   P6EnsureBandScatter
+  Dim sparseZeroDone As Boolean
+  sparseZeroDone = False
+  If P6OriginalMatScatterClean And P6ScatterReady And P6ScatterN > 0 And Not FaceSupportActive() And Not P6MixedUP Then
+    On Error Resume Next
+    If LBound(OriginalMat, 1) = 0 And UBound(OriginalMat, 1) = lastDof And LBound(OriginalMat, 2) = 0 And UBound(OriginalMat, 2) = BandWidth And Err.number = 0 Then
+      On Error GoTo AssembleFail
+      sparseZeroDone = FEMKernBandScatterZero(OriginalMat, lastDof + 1, P6ScatterN, P6ScatterRow, P6ScatterCol, lastDof + 1)
+    Else
+      Err.Clear
+      On Error GoTo AssembleFail
+    End If
+  End If
+  If Not sparseZeroDone Then P6ZeroBand OriginalMat
   s = 0
   If FEMKernBandScatter(OriginalMat, lastDof + 1, P6ScatterN, P6ScatterRow, P6ScatterCol, P6ScatterElem, P6ScatterI, P6ScatterJ) Then s = P6ScatterN
   For s = s To P6ScatterN - 1
@@ -796,6 +810,7 @@ Else
       P6MatrixStoragePolicy = "帯域格納＋混合Schur; mode=BAND_LU; Biot u-p; p=" & CStr(P6PressureCount) & "; drain=" & CStr(P6DrainCount)
     End If
   End If
+  P6OriginalMatScatterClean = (Not FaceSupportActive() And Not P6MixedUP And P6ScatterReady)
   Erase TotalMat2
 End If
 P6FactorReady = False
@@ -4211,6 +4226,7 @@ Private Function P6RebuildBandFromElements() As Boolean
   P6RebuildBandFromElements = False
   If lastDof < 0 Or BandWidth < 0 Then Exit Function
   BandWidth = FaceSupportBandWidth(BandWidth)
+  P6OriginalMatScatterClean = False
   ReDim OriginalMat(lastDof, BandWidth)
   For k = 0 To NumberOfElement - 1
     If Not P3IsElementActive(k) Then GoTo NextRebuildElement

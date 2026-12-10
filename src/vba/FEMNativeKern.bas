@@ -5,6 +5,7 @@ Option Explicit
 ' caller then runs the unchanged VBA code, so logs/failures stay identical.
 #If Win64 Then
 Private Declare PtrSafe Function SfmBandScatter Lib "soilfem_native_x64.dll" Alias "sfm_band_scatter" (ByVal n As Long, ByVal r As LongPtr, ByVal c As LongPtr, ByVal e As LongPtr, ByVal li As LongPtr, ByVal lj As LongPtr, ByVal band As LongPtr, ByVal ld As LongLong, ByVal elemBase As LongPtr, ByVal stride As LongLong, ByVal kmatOff As LongLong) As Long
+Private Declare PtrSafe Function SfmBandScatterZero Lib "soilfem_native_x64.dll" Alias "sfm_band_scatter_zero" (ByVal n As Long, ByVal r As LongPtr, ByVal c As LongPtr, ByVal band As LongPtr, ByVal ld As LongLong, ByVal nDof As Long) As Long
 Private Declare PtrSafe Function SfmCsrScatter Lib "soilfem_native_x64.dll" Alias "sfm_csr_scatter" (ByVal params As LongPtr, ByVal nnz As Long, ByVal st As LongPtr, ByVal pos As LongPtr, ByVal lr As LongPtr, ByVal lc As LongPtr, ByVal vals As LongPtr, ByVal kmatOff As LongLong) As Long
 Private Declare PtrSafe Function SfmCsrResNorm Lib "soilfem_native_x64.dll" Alias "sfm_csr_resnorm" (ByVal n As Long, ByVal rp As LongPtr, ByVal ci As LongPtr, ByVal v As LongPtr, ByVal x As LongPtr, ByVal b As LongPtr, ByVal r As LongPtr, ByRef norm As Double) As Long
 Private Declare PtrSafe Function SfmIlu0 Lib "soilfem_native_x64.dll" Alias "sfm_ilu0" (ByVal n As Long, ByVal nnz As Long, ByVal rp As LongPtr, ByVal ci As LongPtr, ByVal dp As LongPtr, ByVal vals As LongPtr, ByVal ilu As LongPtr, ByVal fail As LongPtr, ByRef minAbs As Double) As Long
@@ -61,6 +62,22 @@ Public Function FEMKernBandScatter(ByRef band() As Double, ByVal ld As Long, ByV
 Failed:
   If Err.number = 18 Then Err.Raise 18 ' ユーザー中断はDLL無効化・VBA代替へ進めず呼出側へ送る
   Err.Clear: FEMKernDeclines = FEMKernDeclines + 1
+#End If
+End Function
+
+Public Function FEMKernBandScatterZero(ByRef band() As Double, ByVal ld As Long, ByVal n As Long, ByRef sr() As Long, ByRef sc() As Long, ByVal nDofVal As Long) As Boolean
+  FEMKernBandScatterZero = False
+  If Not FEMKernOn(True) Then Exit Function
+#If Win64 Then
+  If Not FEMMatHasExport("sfm_band_scatter_zero") Then Exit Function
+  On Error GoTo FailedZero
+  If n < 1 Or nDofVal < 1 Or ld < nDofVal Then Exit Function
+  If SfmBandScatterZero(n, VarPtr(sr(0)), VarPtr(sc(0)), VarPtr(band(0, 0)), ld, nDofVal) <> 0 Then Exit Function
+  FEMKernBandScatterZero = True
+  Exit Function
+FailedZero:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
 #End If
 End Function
 
