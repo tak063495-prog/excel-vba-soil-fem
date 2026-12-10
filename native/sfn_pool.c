@@ -41,6 +41,14 @@ static volatile LONG g_sleeping = 0;
 static volatile LONG g_shutdown = 0;
 static sfn_worker_slot_t g_slots[SFN_MAX_THREADS];
 
+#ifdef SFN_POOL_TEST
+/* Regression-build instrumentation; absent from production DLLs. */
+static volatile LONG g_test_sync_runs = 0;
+__declspec(dllexport) int32_t __stdcall sfn_test_sync_runs(void) {
+    return (int32_t)_InterlockedCompareExchange(&g_test_sync_runs, 0, 0);
+}
+#endif
+
 static DWORD WINAPI worker_main(LPVOID arg) {
     int32_t tid = (int32_t)(intptr_t)arg;
     sfn_worker_slot_t *slot = &g_slots[tid];
@@ -155,6 +163,9 @@ void sfn_pool_run(int32_t max_threads, int32_t sync_x87, sfn_task_fn fn, void *c
     }
     AcquireSRWLockExclusive(&g_api_lock);
     if (sync_x87) sfa_get_cw(&caller_cw);
+#ifdef SFN_POOL_TEST
+    if (sync_x87) _InterlockedIncrement(&g_test_sync_runs);
+#endif
     for (i = 1; i < n; ++i) {
         sfn_worker_slot_t *slot = &g_slots[i];
         slot->fn = fn;

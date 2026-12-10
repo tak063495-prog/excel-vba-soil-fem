@@ -31,6 +31,7 @@ def make_spd_band(n: int, bw: int, seed: int):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dll', required=True)
+    ap.add_argument('--require-pool-probe', action='store_true', help='Require SFN_POOL_TEST instrumentation and observe STRICT parallel dispatch')
     args = ap.parse_args()
     dll = ctypes.CDLL(str(Path(args.dll).resolve()))
 
@@ -61,7 +62,8 @@ def main():
     ]
     band_solve.restype = ctypes.c_int32
 
-    n, bw = 640, 80
+    # bw >= 96 is essential: STRICT row updates below that width are serial.
+    n, bw = 640, 128
     band, rhs = make_spd_band(n, bw, 20261206)
     packed_ref = np.zeros(n * (bw + 1), dtype=np.float64)
     akj = np.zeros(bw + 1, dtype=np.float64)
@@ -92,6 +94,13 @@ def main():
 
     # Rapid thread count transitions including 2->3 increase across 40 rounds (STRICT & AUTO)
     seq = [2, 3, 2, 3, 1, 3, 2, 4, 2, 3, 8, 2, 3, 5, 1, 3]
+    assert set_threads(3) == 0
+    assert get_threads() >= 3, 'At least three effective threads are required for the 2->3 regression'
+    probe = getattr(dll, 'sfn_test_sync_runs', None)
+    if args.require_pool_probe:
+        assert probe is not None, 'Build the DLL with SFN_POOL_TEST to observe STRICT dispatch'
+    if probe is not None:
+        probe.restype = ctypes.c_int32
     max_strict_delta = 0.0
     max_auto_delta = 0.0
     for prec_mode in (0, 2):  # 0=STRICT, 2=AUTO
@@ -99,6 +108,8 @@ def main():
         for rep in range(3):
             for nt in seq:
                 assert set_threads(nt) == 0
+                effective_threads = get_threads()
+                before_sync = probe() if probe is not None else None
                 packed = np.zeros(n * (bw + 1), dtype=np.float64)
                 x = np.zeros(n, dtype=np.float64)
                 rc = band_factor(
@@ -120,6 +131,8 @@ def main():
                 assert rc == 0, (prec_mode, rep, nt, rc)
                 delta = float(np.max(np.abs(x - x_ref)))
                 if prec_mode == 0:
+                    if probe is not None and effective_threads > 1:
+                        assert probe() > before_sync, 'STRICT parallel row-update branch was not exercised'
                     assert np.array_equal(packed.view(np.uint8), packed_ref.view(np.uint8)), (
                         f'STRICT packed bytes differed at nt={nt}, rep={rep}'
                     )
@@ -137,6 +150,8 @@ def main():
         'max_strict_delta': max_strict_delta,
         'max_auto_delta': max_auto_delta,
         'restored_threads': int(get_threads()),
+        'n': n, 'bandwidth': bw,
+        'strict_parallel_dispatches': int(probe()) if probe is not None else None,
     }, indent=2))
 
 

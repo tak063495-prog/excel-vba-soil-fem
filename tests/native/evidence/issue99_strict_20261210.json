@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "date": "2026-12-10",
+  "build": "native/build_combined.cmd with _CL_=/DSFN_POOL_TEST; MSVC and GCC 14.2.0/x87",
+  "command": "python tests/native/test_pool_threads.py --dll native/bin/combined/soilfem_native_x64.dll --require-pool-probe",
+  "n": 640,
+  "bandwidth": 128,
+  "transitions_tested": 96,
+  "strict_parallel_dispatches": 22848,
+  "max_strict_delta": 0.0,
+  "max_auto_delta": 2.7755575615628914e-17,
+  "restored_threads": 8,
+  "scope": "STRICT parallel dispatch observed on every multi-thread STRICT factorization; packed bytes and solutions equal single-thread reference; AUTO solution comparison passes. Existing worker-slot fix retained."
+}
