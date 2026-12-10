@@ -3913,18 +3913,34 @@ Private Function P3LoadingSheetHasAction() As Boolean
   Next rowNo
 End Function
 
+Private Function P3ParsePositiveNodeId(ByVal selectorText As String, ByRef nodeId As Long) As Boolean
+  Dim token As String, i As Long, ch As String, d As Double
+  nodeId = 0
+  token = Trim$(selectorText)
+  If Len(token) = 0 Then Exit Function
+  For i = 1 To Len(token)
+    ch = mid$(token, i, 1)
+    If ch < "0" Or ch > "9" Then Exit Function
+  Next i
+  d = CDbl(token)
+  If d < 1# Or d > 2147483647# Or d <> Fix(d) Then Exit Function
+  nodeId = CLng(d)
+  P3ParsePositiveNodeId = True
+End Function
+
 Private Function P3NodeMatchesSelector(ByVal originalNode As Long, ByVal selectorText As String, ByVal xmin As Double, ByVal xmax As Double, ByVal ymin As Double, ByVal ymax As Double) As Boolean
   Dim token As String, boxParts() As String, bx1 As Double, by1 As Double, bx2 As Double, by2 As Double
-  Dim nodeX As Double, nodeY As Double, tol As Double
+  Dim nodeX As Double, nodeY As Double, tol As Double, explicitNodeId As Long
   P3NodeMatchesSelector = False
   token = UCase$(Trim$(selectorText))
   If originalNode < LBound(x) Or originalNode > UBound(x) Then Exit Function
   nodeX = x(originalNode): nodeY = y(originalNode)
   tol = 0.000000001 * (Abs(xmax - xmin) + Abs(ymax - ymin) + 1#)
-  If IsNumeric(token) Then
-    If CLng(val(token)) = originalNode + 1 Then P3NodeMatchesSelector = True
+  If P3ParsePositiveNodeId(token, explicitNodeId) Then
+    If explicitNodeId = originalNode + 1 Then P3NodeMatchesSelector = True
     Exit Function
   End If
+  If IsNumeric(token) Then Exit Function
   If token = "TOP" Then
     P3NodeMatchesSelector = (Abs(nodeY - ymax) <= tol)
   ElseIf token = "BOTTOM" Then
@@ -4088,6 +4104,31 @@ Private Sub P3OverlayLoadingSheet(Optional ByVal loadingSet As String = "")
   If Not P3LoadingSheetHasAction() Then GoTo LoadDone
   If Not P3LoadIndexReady Or P3LoadIndexActiveGen <> P3ActiveSetGen Then P3BuildLoadIndex
   lastRow = ws.cells(ws.rows.count, 1).End(xlUp).row
+  Dim selToken As String, explicitNodeId As Long
+  For rowNo = 2 To lastRow
+    If Trim$(CStr(ws.cells(rowNo, 11).value2)) <> loadingSet Then GoTo NextValidateRow
+    groupText = Trim$(CStr(ws.cells(rowNo, 1).value2))
+    If left$(groupText, 1) = "(" Then GoTo NextValidateRow
+    kindText = UCase$(Trim$(CStr(ws.cells(rowNo, 4).value2)))
+    If kindText <> "DISP" And kindText <> "FORCE" And kindText <> "FIX" Then GoTo NextValidateRow
+    If Len(loadingSet) = 0 Then
+      materialId = 0
+      If IsNumeric(groupText) Then materialId = CLng(val(groupText))
+      If Not P3MaterialNetLoaded(materialId) Then GoTo NextValidateRow
+    End If
+    selectorText = CStr(ws.cells(rowNo, 2).value2)
+    selToken = UCase$(Trim$(selectorText))
+    If selToken <> "TOP" And selToken <> "BOTTOM" And selToken <> "LEFT" And selToken <> "RIGHT" _
+       And selToken <> "BOX" And left$(selToken, 4) <> "BOX:" Then
+      If IsNumeric(selToken) Then
+        If Not P3ParsePositiveNodeId(selectorText, explicitNodeId) Then
+          SetAnalysisFailure RESULT_INPUT_ERROR, "載荷シートの節点指定は正の整数で指定してください。行=" & CStr(rowNo) & " 指定=" & selectorText, vbObjectError + 3233, -1, -1, CurrentIncrement, CurrentIteration
+          Err.Raise vbObjectError + 3233, "FEM.P3OverlayLoadingSheet", AnalysisMessage
+        End If
+      End If
+    End If
+NextValidateRow:
+  Next rowNo
   For rowNo = 2 To lastRow
     If Trim$(CStr(ws.cells(rowNo, 11).value2)) <> loadingSet Then GoTo NextLoadRow
     groupText = Trim$(CStr(ws.cells(rowNo, 1).value2))
