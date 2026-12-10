@@ -1928,6 +1928,15 @@ Function SetElmMat() As Boolean
     End With
     End If
   Next i
+  P3InvalidateElasticKmatCache
+  For i = 0 To NumberOfElement - 1
+    If Not Elem(i).IsJoint Then
+      materialIndex = Elem(i).MatNo
+      If materialIndex >= 0 And materialIndex <= UBound(Material) Then
+        If Not FEMGroundHasMaterial(materialIndex) Then P3MarkElemElasticKmat i, True
+      End If
+    End If
+  Next i
   If Not reuseElasticK Then
     ReDim P6ElasticKCache(0 To NumberOfElement * 256 - 1)
     ReDim P6ElasticElementWeightCache(0 To NumberOfElement - 1)

@@ -17,6 +17,9 @@ Private V3CostSearchEnabled As Boolean, V3BracketStep As Long
 Private V3LastPassCostSec As Double, V3LastFailCostSec As Double
 Private V3PassCostSamples As Long, V3FailCostSamples As Long
 Private V3TrialStartedAt As Double
+Private mElasticKmatGen As Long, mElasticKmatHgGen As Long, mElasticKmatReady As Boolean
+Private mElemKmatElasticGen() As Long, mElemKmatElasticHg() As Integer
+Private mLastTangentApplyHg As Integer, mRestoredDirtyFlag As Boolean
 ' This release uses total stress; transient pore-water-pressure/consolidation
 ' is deliberately unsupported. Reject its hidden switch before building state.
 Public Sub FEMValidateAnalysisScope()
@@ -606,6 +609,7 @@ Public Sub P3JointEval(ByVal elementId As Long, ByVal addForce As Boolean)
     End If
 NextJointGp:
   Next gp
+  P3ClearElemElasticKmat elementId
 End Sub
 
 Private Sub P3ClearTransientFailure()
@@ -839,7 +843,10 @@ Public Function P3SetMaterialForStrengthFactor(ByVal strengthFactor As Double) A
       End If
     End If
    Next i
-   If Abs(strengthFactor - P3CurrentStrengthFactor) > 0.000000000001 Then P6InvalidateStrengthGeneration
+   If Abs(strengthFactor - P3CurrentStrengthFactor) > 0.000000000001 Then
+     P6InvalidateStrengthGeneration
+     P3InvalidateElasticKmatCache
+   End If
    P3CurrentStrengthFactor = strengthFactor
    P3SetMaterialForStrengthFactor = True
 End Function
@@ -1078,6 +1085,8 @@ Private Sub P3ResetElementElasticTangent(ByVal elementId As Long)
   SetElmStiffness Material(materialIndex).thickness, Material(materialIndex).weight, Elem(elementId).bMat, Elem(elementId).Smat, Elem(elementId).kmat, Elem(elementId).ElmWeight, Elem(elementId).dj, Elem(elementId).n
   P6AddQ8HourglassStabilization Elem(elementId), Material(materialIndex).thickness, True
   Elem(elementId).TangentDirty = False
+  P3ClearElemElasticKmat elementId
+  If Not FEMGroundHasMaterial(materialIndex) Then P3MarkElemElasticKmat elementId, True
 End Sub
 
 Private Sub P3ApplyBirthDeathUpTo(ByVal lastIndex As Long)
@@ -1300,6 +1309,10 @@ End Function
 Private Function P3AnyTangentDirty() As Boolean
   Dim k As Long
   P3AnyTangentDirty = False
+  If mRestoredDirtyFlag Then
+    P3AnyTangentDirty = True
+    Exit Function
+  End If
   If NumberOfElement < 1 Then Exit Function
   On Error GoTo DirtySkip
   For k = 0 To NumberOfElement - 1
@@ -1736,7 +1749,7 @@ End Sub
 
 Private Function P3RebuildTangentFromSpmat() As Boolean
   Dim k As Long, materialIndex As Long, im As Long, i As Long, j As Long
-  Dim hasSpmat As Boolean
+  Dim hasSpmat As Boolean, wantHg As Integer, usedElasticFallback As Boolean, anyYielded As Boolean
   Dim t0 As Double
   Dim errNum As Long, errSrc As String, errDesc As String
   Dim nativeTangent As Boolean, hgApplied As Long, unsymFlag As Boolean, nativeTangentAllowed As Boolean
@@ -1745,6 +1758,10 @@ Private Function P3RebuildTangentFromSpmat() As Boolean
   t0 = Timer
   On Error GoTo TangentFail
   P6EnsureGaussCache
+  If Not (P3SrmEnabled And Not P3IncoElasticCorrection) Then wantHg = 2 Else wantHg = 1
+  If mLastTangentApplyHg <> 0 And mLastTangentApplyHg <> wantHg Then P3MarkAllTangentDirty
+  mLastTangentApplyHg = wantHg
+  P3EnsureElasticKmatCache
   ' Native element tangents (Spmat repair + SetElmStiffness) for all eligible
   ' elements in one call; hourglass, checks and flags stay below in VBA.
   nativeTangent = False
@@ -1753,7 +1770,7 @@ Private Function P3RebuildTangentFromSpmat() As Boolean
   If nativeTangentAllowed Then nativeTangent = FEMMatTangent(P3IncoElasticCorrection, P3FlowPolicyIsInconsistent())
   hgApplied = -1
   If nativeTangent Then
-    hgApplied = FEMKernHgApply(Not (P3SrmEnabled And Not P3IncoElasticCorrection))
+    hgApplied = FEMKernHgApply(wantHg = 2)
     If hgApplied > 0 Then P6HourglassReuseCount = P6HourglassReuseCount + hgApplied
   End If
   For k = 0 To NumberOfElement - 1
@@ -1795,19 +1812,38 @@ Private Function P3RebuildTangentFromSpmat() As Boolean
         If hgApplied >= 0 And FEMKernHgDone(k) Then
           unsymFlag = FEMKernUnsym(k)
         Else
-          If Not (P3SrmEnabled And Not P3IncoElasticCorrection) Then P6AddQ8HourglassStabilization Elem(k), Material(materialIndex).thickness, True
+          If wantHg = 2 Then P6AddQ8HourglassStabilization Elem(k), Material(materialIndex).thickness, True
           unsymFlag = False
           If Not P6NeedsFullNonsymmetric() Then unsymFlag = P3KmatIsUnsymmetric(Elem(k).kmat)
         End If
+        usedElasticFallback = False
         If Not P6NeedsFullNonsymmetric() And unsymFlag Then
           ' A composed associated substep map can have a genuinely nonsymmetric
           ' derivative. Preserve that material derivative and use a compatible
           ' elastic correction operator; never discard its antisymmetric part.
-          If P3TryAssociatedElasticCorrection(k) Then unsymFlag = False
+          If P3TryAssociatedElasticCorrection(k) Then unsymFlag = False: usedElasticFallback = True
         End If
         If Not P6NeedsFullNonsymmetric() And unsymFlag Then
           SetAnalysisFailure RESULT_MATERIAL_ERROR, "対称BAND用の要素接線で非対称を検出しました。材料の流れ則と構成則の接線評価を確認してください。要素=" & CStr(k + 1), vbObjectError + 3240, k + 1, -1, CurrentIncrement, CurrentIteration
           GoTo TangentDone
+        End If
+        P6InvalidateElemKmatMetric k
+        If FEMGroundHasMaterial(materialIndex) Then
+          P3ClearElemElasticKmat k
+        ElseIf usedElasticFallback Then
+          P3MarkElemElasticKmat k, True
+        ElseIf P3IncoElasticCorrection Then
+          P3MarkElemElasticKmat k, (wantHg = 2)
+        Else
+          anyYielded = False
+          For im = 0 To 3
+            If Elem(k).P2Yielded(im) Then anyYielded = True: Exit For
+          Next im
+          If Not anyYielded Then
+            P3MarkElemElasticKmat k, (wantHg = 2)
+          Else
+            P3ClearElemElasticKmat k
+          End If
         End If
         Elem(k).TangentDirty = False
         P3TangentDirtyRebuildCount = P3TangentDirtyRebuildCount + 1
@@ -1815,6 +1851,7 @@ Private Function P3RebuildTangentFromSpmat() As Boolean
     End If
 NextTangentElement:
   Next k
+  mRestoredDirtyFlag = False
   P6InvalidateNumericTangent
   SetTotalMat
   P3LastTangentPlasticCount = P3ActivePlasticPointCount
@@ -2133,11 +2170,12 @@ Private Sub P3RestoreCommittedMaterialState(Optional ByVal invalidateFactor As B
   Next k
 StateCopyDone:
   FEMGroundRestore
-  ' Restoring Spmat does not restore kmat. Even an elastic probe after a
-  ' rejected plastic trial must rebuild the element operator when requested.
+  ' Restoring Spmat does not restore kmat. Mark every element whose kmat is not
+  ' guaranteed to already match the restored purely elastic state.
   ' Keep factor reuse independent: invalidateFactor=False still permits the
   ' deliberately reused modified-Newton factor until its normal rebuild.
-  P3MarkAllTangentDirty
+  P3MarkRestoredTangentDirty
+  mRestoredDirtyFlag = True
   If P6MixedUP And P6PressureCount > 0 Then
     For k = 0 To P6PressureCount - 1
       P6Pressure(k) = P6CommittedPressure(k)
@@ -2151,6 +2189,69 @@ StateCopyDone:
   End If
 End Sub
 
+Public Sub P3InvalidateElasticKmatCache()
+  mElasticKmatGen = mElasticKmatGen + 1
+  If mElasticKmatGen <= 0 Then mElasticKmatGen = 1
+  mElasticKmatReady = False
+  mLastTangentApplyHg = 0
+  P6InvalidateAllKmatMetrics
+End Sub
+
+Private Sub P3EnsureElasticKmatCache()
+  If NumberOfElement < 1 Then Exit Sub
+  If mElasticKmatGen <= 0 Then mElasticKmatGen = 1
+  If mElasticKmatReady Then
+    If mElasticKmatHgGen = P6HgShapeGeneration Then
+      If UBound(mElemKmatElasticGen) >= NumberOfElement - 1 Then Exit Sub
+    End If
+  End If
+  ReDim mElemKmatElasticGen(0 To NumberOfElement - 1)
+  ReDim mElemKmatElasticHg(0 To NumberOfElement - 1)
+  mElasticKmatHgGen = P6HgShapeGeneration
+  mElasticKmatReady = True
+End Sub
+
+Public Sub P3MarkElemElasticKmat(ByVal elementId As Long, ByVal withHg As Boolean)
+  If elementId < 0 Or elementId >= NumberOfElement Then Exit Sub
+  P3EnsureElasticKmatCache
+  mElemKmatElasticGen(elementId) = mElasticKmatGen
+  If withHg Then mElemKmatElasticHg(elementId) = 2 Else mElemKmatElasticHg(elementId) = 1
+End Sub
+
+Public Sub P3ClearElemElasticKmat(ByVal elementId As Long)
+  P6InvalidateElemKmatMetric elementId
+  If Not mElasticKmatReady Then Exit Sub
+  If elementId < 0 Or elementId > UBound(mElemKmatElasticHg) Then Exit Sub
+  mElemKmatElasticHg(elementId) = 0
+End Sub
+
+Private Sub P3MarkRestoredTangentDirty()
+  Dim k As Long, im As Long, wantHg As Integer, anyYielded As Boolean
+  If NumberOfElement < 1 Then Exit Sub
+  If Not mElasticKmatReady Or mElasticKmatHgGen <> P6HgShapeGeneration Or FEMGroundActive Then
+    P3MarkAllTangentDirty
+    Exit Sub
+  End If
+  If UBound(mElemKmatElasticGen) < NumberOfElement - 1 Then
+    P3MarkAllTangentDirty
+    Exit Sub
+  End If
+  If Not (P3SrmEnabled And Not P3IncoElasticCorrection) Then wantHg = 2 Else wantHg = 1
+  For k = 0 To NumberOfElement - 1
+    If Elem(k).IsJoint Then
+      Elem(k).TangentDirty = True
+    ElseIf mElemKmatElasticGen(k) <> mElasticKmatGen Or mElemKmatElasticHg(k) <> wantHg Then
+      Elem(k).TangentDirty = True
+    Else
+      anyYielded = False
+      For im = 0 To 3
+        If Elem(k).P2Yielded(im) Then anyYielded = True: Exit For
+      Next im
+      If anyYielded Then Elem(k).TangentDirty = True
+    End If
+  Next k
+End Sub
+
 Public Sub P3MarkAllTangentDirty()
   Dim k As Long
   If NumberOfElement < 1 Then Exit Sub
@@ -2158,6 +2259,7 @@ Public Sub P3MarkAllTangentDirty()
   For k = 0 To NumberOfElement - 1
     Elem(k).TangentDirty = True
   Next k
+  mRestoredDirtyFlag = False
   Exit Sub
 MarkSkip:
   Err.Clear
@@ -2282,7 +2384,7 @@ End Sub
 Private Function P3EvaluateTrialState(ByRef incrementBase() As Double, ByRef internalForce() As Double) As Boolean
   Dim i As Long, j As Long, k As Long, materialIndex As Long
   Dim t0 As Double
-  Dim nativeOn As Boolean, nativeNext As Long, nativeFlags As Long
+  Dim nativeOn As Boolean, nativeNext As Long, nativeFlags As Long, matPassStarted As Boolean
   t0 = Timer
   P3EvaluateTrialState = False
   P3TrialStateValid = False
@@ -2295,6 +2397,7 @@ Private Function P3EvaluateTrialState(ByRef incrementBase() As Double, ByRef int
   ' unchanged VBA code below evaluates. Force sums keep the element order.
   nativeOn = FEMMatEvaluationAvailable()
   If nativeOn Then
+    FEMMatBeginEvalPass
     If CurrentIncrement >= 0 Then nativeFlags = 1
     If P3TrialStateInitialized Then nativeFlags = nativeFlags Or 2
     If P3SrmEnabled Then nativeFlags = nativeFlags Or 4
@@ -2303,7 +2406,8 @@ Private Function P3EvaluateTrialState(ByRef incrementBase() As Double, ByRef int
   For k = 0 To NumberOfElement - 1
     If nativeOn Then
       If k >= nativeNext Then
-        nativeNext = FEMMatEval(k, incrementBase, nativeFlags)
+        nativeNext = FEMMatEval(k, incrementBase, nativeFlags, matPassStarted)
+        matPassStarted = True
         If nativeNext > k Then
           k = nativeNext - 1
           GoTo NextEvalElement
@@ -4209,6 +4313,7 @@ Private Function P3RestoreSrmSuccessSnapshot() As Boolean
   Next k
   GWRestoreSrmState mSrmWaterState
   P3RestoreCommittedMaterialState False
+  P3InvalidateElasticKmatCache
   P3MarkAllTangentDirty
   P3TrialStateValid = False
   If Not P3RebuildTangentFromSpmat() Then Exit Function
@@ -7169,24 +7274,33 @@ Private Function P3TrySymmetricCorrection(ByRef incrementBase() As Double, ByRef
   If Not P3CanRegularizeCorrection() Then Exit Function
   On Error GoTo Failed
   ReDim diagSaved(0 To lastDof)
+  If localIteration >= P3GlobalIterationLimit(localIteration) Then
+    P3SetGlobalBudgetFailure
+    Exit Function
+  End If
+  ' Build the unregularized trial state and tangent once at the current iterate.
+  ' Rejected attempts restore TDisp, internalForce and OriginalMat identically,
+  ' so subsequent damping attempts only adjust the diagonal of OriginalMat.
+  If Not P3EvaluateTrialState(incrementBase, internalForce) Then Exit Function
+  P3UpdateResidualMetrics targetForce, internalForce
+  beforeNorm = ResidualNormFree
+  P3MarkRestoredTangentDirty
+  If Not P3RebuildTangentFromSpmat() Then Exit Function
+  diagMagnitude = 0#
+  For i = 0 To lastDof
+    diagSaved(i) = OriginalMat(i, 0)
+    If NodeCond(i) = 0 And Abs(diagSaved(i)) > diagMagnitude Then diagMagnitude = Abs(diagSaved(i))
+  Next i
+  If diagMagnitude <= 0# Or Not P2IsFinite(diagMagnitude) Then Exit Function
   For attempt = 0 To 5
     If localIteration >= P3GlobalIterationLimit(localIteration) Then
       P3SetGlobalBudgetFailure
       Exit Function
     End If
-    If Not P3EvaluateTrialState(incrementBase, internalForce) Then Exit Function
-    P3UpdateResidualMetrics targetForce, internalForce
-    beforeNorm = ResidualNormFree
-    P3MarkAllTangentDirty
-    If Not P3RebuildTangentFromSpmat() Then Exit Function
-    diagMagnitude = 0#
     For i = 0 To lastDof
-      diagSaved(i) = OriginalMat(i, 0)
-      If NodeCond(i) = 0 And Abs(diagSaved(i)) > diagMagnitude Then diagMagnitude = Abs(diagSaved(i))
       Disp(i) = 0#: force(i) = 0#
       If NodeCond(i) = 0 Then force(i) = targetForce(i) - internalForce(i)
     Next i
-    If diagMagnitude <= 0# Or Not P2IsFinite(diagMagnitude) Then Exit Function
     trialDamping = diagMagnitude * 0.0001 * (10# ^ attempt)
     For i = 0 To lastDof
       If NodeCond(i) = 0 Then OriginalMat(i, 0) = diagSaved(i) + trialDamping
@@ -7204,11 +7318,12 @@ Private Function P3TrySymmetricCorrection(ByRef incrementBase() As Double, ByRef
     If solved Then
       If P3ApplyLineSearch(incrementBase, targetForce, internalForce, correctionRatio, beforeNorm) Then
         P3RequestTangentRebuild "CORRECTION_ONLY_REGULARIZATION"
-        P3MarkAllTangentDirty
+        P3MarkRestoredTangentDirty
         P6SolverEvent "SYMMETRIC_CORRECTION_ACCEPT", "damping=" & Format$(trialDamping, "0.000E+00") & ";relres=" & Format$(RelativeResidualFree, "0.000E+00") & ";correction=" & Format$(correctionRatio, "0.000E+00") & ";shared_iteration=" & CStr(localIteration)
         P3TrySymmetricCorrection = True
         Exit Function
       End If
+      If Not P3TrialStateValid Then Exit Function
     End If
     If P3IsFatalFailure() Then Exit Function
     P3ClearTransientFailure

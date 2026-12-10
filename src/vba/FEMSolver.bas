@@ -1,5 +1,12 @@
 ﻿Option Explicit
+#If Win64 Then
+Private Declare PtrSafe Sub P6ZeroMemory Lib "kernel32" Alias "RtlZeroMemory" (ByVal dest As LongPtr, ByVal length As LongPtr)
+#End If
 Public P6RCMNativeUsed As Boolean
+Private P6KmatMetricN As Long
+Private P6KmatMetricValid() As Boolean
+Private P6KmatMetricMax() As Double
+Private P6KmatMetricSym() As Double
 Private mAdaptiveGMRESBudgetStop As Boolean
 ' Global matrix assembly, RCM, BAND_LU / CSR iterative solve.
 Private P6LdltDim As Long
@@ -79,6 +86,68 @@ End Sub
 Private Sub P6CopyBand(ByRef src() As Double, ByRef dst() As Double)
   P6EnsureBandArray dst
   dst = src
+End Sub
+
+Private Sub P6ZeroBand(ByRef mat() As Double)
+#If Win64 Then
+  Dim byteCount As LongPtr
+  If P6BandArrayReady(mat) Then
+    If LBound(mat, 1) = 0 And LBound(mat, 2) = 0 Then
+      byteCount = CLngPtr(lastDof + 1) * CLngPtr(BandWidth + 1) * CLngPtr(8)
+      If byteCount > 0 Then
+        P6ZeroMemory VarPtr(mat(0, 0)), byteCount
+        Exit Sub
+      End If
+    End If
+  End If
+#End If
+  ReDim mat(lastDof, BandWidth)
+End Sub
+
+Public Sub P6InvalidateAllKmatMetrics()
+  P6KmatMetricN = 0
+End Sub
+
+Public Sub P6InvalidateElemKmatMetric(ByVal elementId As Long)
+  If elementId >= 0 And elementId < P6KmatMetricN Then P6KmatMetricValid(elementId) = False
+End Sub
+
+Private Sub P6ComputeMatrixSymmetryError(ByRef matrixMax As Double, ByRef symmetryMax As Double)
+  Dim k As Long, i As Long, j As Long
+  Dim eMax As Double, eSym As Double, aVal As Double, bVal As Double, dVal As Double
+  matrixMax = 0#
+  symmetryMax = 0#
+  If NumberOfElement < 1 Then Exit Sub
+  If P6KmatMetricN <> NumberOfElement Then
+    ReDim P6KmatMetricValid(0 To NumberOfElement - 1)
+    ReDim P6KmatMetricMax(0 To NumberOfElement - 1)
+    ReDim P6KmatMetricSym(0 To NumberOfElement - 1)
+    P6KmatMetricN = NumberOfElement
+  End If
+  For k = 0 To NumberOfElement - 1
+    If P3IsElementActive(k) Then
+      If Not P6KmatMetricValid(k) Then
+        eMax = 0#: eSym = 0#
+        For i = 0 To 15
+          aVal = Abs(Elem(k).kmat(i, i))
+          If aVal > eMax Then eMax = aVal
+          For j = i + 1 To 15
+            aVal = Elem(k).kmat(i, j)
+            bVal = Elem(k).kmat(j, i)
+            If Abs(aVal) > eMax Then eMax = Abs(aVal)
+            If Abs(bVal) > eMax Then eMax = Abs(bVal)
+            dVal = Abs(aVal - bVal)
+            If dVal > eSym Then eSym = dVal
+          Next j
+        Next i
+        P6KmatMetricMax(k) = eMax
+        P6KmatMetricSym(k) = eSym
+        P6KmatMetricValid(k) = True
+      End If
+      If P6KmatMetricMax(k) > matrixMax Then matrixMax = P6KmatMetricMax(k)
+      If P6KmatMetricSym(k) > symmetryMax Then symmetryMax = P6KmatMetricSym(k)
+    End If
+  Next k
 End Sub
 
 Function SetBandWidth()
@@ -693,23 +762,12 @@ Dim errNum As Long, errSrc As String, errDesc As String
  End If
 
  BandWidth = FaceSupportBandWidth(BandWidth)
-   matrixMax = 0#
-   symmetryMax = 0#
-   For k = 0 To NumberOfElement - 1
-     If P3IsElementActive(k) Then
-     For i = 0 To 15
-       For j = 0 To 15
-         If Abs(Elem(k).kmat(i, j)) > matrixMax Then matrixMax = Abs(Elem(k).kmat(i, j))
-         If Abs(Elem(k).kmat(i, j) - Elem(k).kmat(j, i)) > symmetryMax Then symmetryMax = Abs(Elem(k).kmat(i, j) - Elem(k).kmat(j, i))
-       Next j
-     Next i
-     End If
-   Next k
-   If matrixMax <= 1E-30 Then
-     MatrixSymmetryError = 0#
-   Else
-     MatrixSymmetryError = symmetryMax / matrixMax
-   End If
+ P6ComputeMatrixSymmetryError matrixMax, symmetryMax
+ If matrixMax <= 1E-30 Then
+   MatrixSymmetryError = 0#
+ Else
+   MatrixSymmetryError = symmetryMax / matrixMax
+ End If
 
  P6SelectSolverMode
  If Not P6UseCSR Then
@@ -723,7 +781,7 @@ If P6UseCSR Then
   Erase TotalMat2
   Erase OriginalMat
 Else
-  ReDim OriginalMat(lastDof, BandWidth)
+  P6ZeroBand OriginalMat
   P6EnsureBandScatter
   s = 0
   If FEMKernBandScatter(OriginalMat, lastDof + 1, P6ScatterN, P6ScatterRow, P6ScatterCol, P6ScatterElem, P6ScatterI, P6ScatterJ) Then s = P6ScatterN
@@ -791,6 +849,10 @@ Dim i As Long
          If NodeCond(i) <> 0 Then TotalMat(i, 0) = 1E+30
        Next i
        P6CopyBand TotalMat, P6FactoredBand
+     ElseIf FEMSparseWillHandleBand() Then
+       ' Sparse direct reads OriginalMat directly; skip the dense band copy.
+       ' If sparse rejects, P6BuildBandFactorization copies lazily on fallback.
+       Erase P6FactoredBand
      Else
        P6CopyBand OriginalMat, P6FactoredBand
        For i = 0 To lastDof
