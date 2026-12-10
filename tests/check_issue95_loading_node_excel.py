@@ -68,11 +68,11 @@ def main():
     ap.add_argument('--book', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
     a = ap.parse_args()
+    book = a.book.resolve(strict=True)
+    if not book.is_file() or book.suffix.lower() != '.xlsm':
+        raise ValueError(f'Expected an existing .xlsm workbook: {book}')
     out = a.out.resolve()
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
-    book = a.book.resolve()
+    out.mkdir(parents=True, exist_ok=False)
 
     # 1. Valid integer node 2 with X FORCE=10 -> PASS, ux(node 2) > 0
     m_ok = make_q8_model('force_node_2_ok', [[1, 2, 'X', 'FORCE', 10.0, None, None, None, None, 'ok', '']])
