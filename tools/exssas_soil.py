@@ -121,6 +121,8 @@ def main():
     p.add_argument('--surface-layer',nargs='+',type=int,help='Physical material IDs receiving a conforming surface band')
     p.add_argument('--surface-depth',type=float,default=.1)
     p.add_argument('--surface-area',type=float,default=.005)
+    p.add_argument('--mesh-min-angle',type=float,default=15,
+                   help='Requested minimum angle; 0 explicitly disables angle refinement for thin bands')
     a = p.parse_args()
     if a.associated==(a.dilation is not None):p.error('Choose exactly one of --dilation and --associated')
     ground = read_ground(a.workbook)
@@ -128,9 +130,11 @@ def main():
     # Do not force sub-mm water/material slivers into mechanical elements.
     band=dict(layers=a.surface_layer,depth=a.surface_depth,area=a.surface_area) if a.surface_layer else None
     if band and any(i<1 or i>len(ground['layers']) for i in a.surface_layer):p.error('Unknown surface layer ID')
-    mesh = mesh_ground(ground, a.mesh_area, split_water=False,surface_band=band)
+    mesh = mesh_ground(ground, a.mesh_area, split_water=False,surface_band=band,quality_angle=a.mesh_min_angle)
     fixture = soil_fixture(ground, mesh, young=a.young, poisson=a.poisson, dilation=a.dilation, fixed_fs=a.fixed_fs,associated=a.associated,tension_apex=a.cohesionless_tension_apex,sparse_lu=a.sparse_lu,apex_correction=a.apex_correction,native_water_tangent=a.native_water_tangent)
     fixture['provenance']['surface_band']=band
+    fixture['provenance']['mesh_refinement']=dict(requested_minimum_angle=mesh['requested_minimum_angle'],
+                                              added_vertices=mesh['added_vertices'], max_steiner=mesh['max_steiner'])
     write_json(a.out, fixture)
     print(json.dumps(dict(nodes=len(fixture['nodes']), elements=len(fixture['elements']),
                           load_kN=fixture['provenance']['active_vertical_load_kN'])))
