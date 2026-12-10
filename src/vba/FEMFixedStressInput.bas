@@ -124,8 +124,8 @@ Public Sub FSDrainApply(ByVal setId As String, ByRef locked() As Boolean, ByRef 
       If kind <> "HEAD" And kind <> "PRESSURE" And kind <> "NOFLOW" And kind <> "FLUX" Then FSCoupledInputError "排水境界はHEAD/PRESSURE/NOFLOW/FLUXです。"
       If Not P3IsElementActive(e) Then GoTo NextDrain
       If Not GWMaterialEffective(Elem(e).MatNo) Then FSCoupledInputError "時間排水条件は連成するEFFECTIVE地盤へ指定してください。"
-      If kind = "NOFLOW" Then
-        If FSInternalPermeableFace(e, side) Then FSCoupledInputError "共有する内部透水面へNOFLOWを指定できません。外周面、または遮水JOINT面を指定してください。要素=" & CStr(e + 1) & "、辺=" & CStr(side + 1)
+      If kind = "NOFLOW" Or kind = "FLUX" Then
+        If FSInternalPermeableFace(e, side) Then FSCoupledInputError "共有する内部透水面へ" & kind & "を指定できません。外周面、または遮水JOINT面を指定してください。要素=" & CStr(e + 1) & "、辺=" & CStr(side + 1)
       End If
       a = side: b = (side + 1) Mod 4
       na = GWFlowNode(e, a): nb = GWFlowNode(e, b)
@@ -165,7 +165,7 @@ End Sub
 ' A physical neighbour is not necessarily a hydraulic neighbour: PRESCRIBED/SOIL
 ' JOINT faces keep separate hydraulic aliases.  Conversely, a shared SOIL face
 ' with the same GWFlowNode aliases is an internal permeable face and cannot be
-' made NOFLOW in a stage drain set.  The check is deliberately local and also
+' made NOFLOW or FLUX in a stage drain set.  The check is deliberately local and also
 ' respects the collapsed side convention used by T6.
 Private Function FSInternalPermeableFace(ByVal e As Long, ByVal side As Long) As Boolean
   Dim q As Long, qs As Long, key As String, qkey As String
