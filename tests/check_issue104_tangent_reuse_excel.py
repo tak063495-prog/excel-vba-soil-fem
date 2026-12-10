@@ -92,20 +92,26 @@ End Function
 '''
 
 
+def prepare_workspace(source: Path, output: Path):
+    """Validate the input before creating a fresh directory; never replace existing output."""
+    src = source.resolve(strict=True)
+    if not src.is_file() or src.suffix.lower() != '.xlsm':
+        raise ValueError(f'Expected an existing .xlsm workbook: {src}')
+    out = output.resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    book = out / 'test_issue104.xlsm'
+    shutil.copy2(src, book)
+    for dll in src.parent.glob('*.dll'):
+        shutil.copy2(dll, out / dll.name)
+    return book
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
     a = ap.parse_args()
-    out = a.out.resolve()
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
-    src = a.book.resolve()
-    book = out / 'test_issue104.xlsm'
-    shutil.copy2(src, book)
-    for dll in src.parent.glob('*.dll'):
-        shutil.copy2(dll, out / dll.name)
+    book = prepare_workspace(a.book, a.out)
 
     app = win32com.client.gencache.EnsureDispatch(win32com.client.DispatchEx('Excel.Application'))
     app.Visible = False

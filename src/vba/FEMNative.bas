@@ -532,6 +532,7 @@ End Function
 ' Phase 4B: fast buffered native CSV checkpoint writers (IO_FAST_PATH, default ON).
 Private Function FEMNativeIoReady(ByVal exportName As String) As Boolean
 #If Win64 Then
+  If FEMNativeModeText() <> "AUTO" Then Exit Function
   If P6ReadSetting("IO_FAST_PATH", 1#) = 0# Then Exit Function
   If Not FEMNativeAvailable() Then Exit Function
   If mHandle = 0 Then Exit Function

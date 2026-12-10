@@ -103,22 +103,92 @@ def run_one(source: Path, dest_dir: Path, use_sparse: int, prec_mode: str, io_fa
 
 
 def load_numeric_csv(path: Path):
-    return np.loadtxt(str(path), delimiter=',', skiprows=1, ndmin=2)
+    data = np.loadtxt(str(path), delimiter=',', skiprows=1, ndmin=2)
+    if not np.isfinite(data).all():
+        raise ValueError(f'Nonfinite checkpoint value: {path}')
+    return data
+
+
+def numeric_pair(base, candidate, name, header, keys, exact, atol, rtol):
+    """Check the complete checkpoint schema, key sequence and every numeric column."""
+    arrays = []
+    for folder in (base, candidate):
+        path = folder / name
+        with path.open(encoding='utf-8-sig', newline='') as f:
+            actual = next(csv.reader(f), None)
+        if actual != header.split(','):
+            raise ValueError(f'{path}: unexpected header {actual}')
+        data = load_numeric_csv(path)
+        if data.shape != (len(keys), len(header.split(','))):
+            raise ValueError(f'{path}: unexpected shape {data.shape}')
+        if not np.array_equal(data[:, :keys.shape[1]], keys):
+            raise ValueError(f'{path}: missing, duplicate or reordered keys')
+        arrays.append(data)
+    a, b = arrays
+    if not np.array_equal(a[:, exact], b[:, exact]):
+        raise ValueError(f'{name}: discrete values differ')
+    if not np.all(np.abs(a - b) <= np.asarray(atol) + np.asarray(rtol) * np.abs(a)):
+        raise ValueError(f'{name}: checkpoint values differ beyond tolerance')
+    return a, b
 
 
 def verify_plastic_csv(p_base: Path, p_cand: Path):
-    r1 = list(csv.reader(p_base.open(encoding='utf-8-sig')))
-    r2 = list(csv.reader(p_cand.open(encoding='utf-8-sig')))
-    assert r1[0] == r2[0], (r1[0], r2[0])
-    assert len(r1) == len(r2), (len(r1), len(r2))
+    tables = []
+    header = 'elem,gp,ex_pl_cumulative,ey_pl_cumulative,gxy_pl_cumulative,ez_pl_cumulative,mult_cumulative,coverage,successful_increments'.split(',')
+    for path in (p_base, p_cand):
+        with path.open(encoding='utf-8-sig', newline='') as f:
+            rows = list(csv.reader(f))
+        if not rows or rows[0] != header or len(rows) < 2 or (len(rows) - 1) % 4:
+            raise ValueError(f'{path}: unexpected plastic checkpoint schema or row count')
+        for idx, row in enumerate(rows[1:]):
+            if len(row) != 9 or row[:2] != [str(idx // 4 + 1), str(idx % 4)]:
+                raise ValueError(f'{path}: missing, duplicate or reordered plastic keys')
+            values = np.array([float(x) for x in row[2:7]])
+            steps = float(row[8])
+            if not np.isfinite(values).all() or not np.isfinite(steps):
+                raise ValueError(f'{path}: nonfinite plastic checkpoint value')
+            if row[7] not in ('FROM_ZERO_STATE', 'PARTIAL_FROM_RESUME') or steps < 0 or steps != int(steps):
+                raise ValueError(f'{path}: invalid plastic coverage or increments')
+        tables.append(rows)
+    r1, r2 = tables
+    if len(r1) != len(r2):
+        raise ValueError('Plastic checkpoint row counts differ')
     max_diff = 0.0
     for a, b in zip(r1[1:], r2[1:]):
-        assert a[0] == b[0] and a[1] == b[1] and a[7] == b[7] and a[8] == b[8], (a, b)
+        if a[:2] != b[:2] or a[7:] != b[7:]:
+            raise ValueError('Plastic checkpoint keys, coverage or increments differ')
         for i in range(2, 7):
             d = abs(float(a[i]) - float(b[i]))
             if d > max_diff:
                 max_diff = d
     return max_diff
+
+
+def verify_checkpoints(base, candidate, nodes=DEFAULT_EXPECTED_NODES, gauss=DEFAULT_EXPECTED_GAUSS):
+    if nodes < 1 or gauss < 4 or gauss % 4:
+        raise ValueError('Expected positive node count and complete four-point elements')
+    node_keys = np.arange(1, nodes + 1)[:, None]
+    gauss_keys = np.column_stack((np.repeat(np.arange(1, gauss // 4 + 1), 4), np.tile(np.arange(4), gauss // 4)))
+    bn, cn = numeric_pair(base, candidate, 'node.csv', 'node,x,y,ux,uy,condx,condy', node_keys,
+                          [0, 5, 6], [0, 1e-12, 1e-12, 1e-12, 1e-12, 0, 0], [0, 1e-9, 1e-9, 1e-9, 1e-9, 0, 0])
+    bg, cg = numeric_pair(base, candidate, 'gauss.csv', 'elem,gp,sx,sy,txy,sz,ex_pl,ey_pl,gxy_pl,ez_pl,mult,f,yielded',
+                          gauss_keys, [0, 1, 12], [0, 0] + [1e-8] * 4 + [1e-12] * 5 + [1e-8, 0],
+                          [0, 0] + [1e-8] * 4 + [1e-9] * 5 + [1e-8, 0])
+    bf, cf = numeric_pair(base, candidate, 'dof.csv', 'dof,locked_sw,locked_ap,bound_disp,cond',
+                          np.arange(2 * nodes)[:, None], [0, 4], [0, 1e-10, 1e-10, 1e-10, 0], [0] * 5)
+    for data in (bn, cn, bf, cf):
+        flags = data[:, -2:] if data.shape[1] == 7 else data[:, -1:]
+        if not np.equal(flags, np.trunc(flags)).all():
+            raise ValueError('Invalid checkpoint constraint flag')
+    if not np.isin(bg[:, 12], [0, 1]).all() or not np.isin(cg[:, 12], [0, 1]).all():
+        raise ValueError('Invalid checkpoint yielded flag')
+    plas_diff = verify_plastic_csv(base / 'plastic_cumulative.csv', candidate / 'plastic_cumulative.csv')
+    with (base / 'plastic_cumulative.csv').open(encoding='utf-8-sig') as f:
+        if sum(1 for _ in csv.reader(f)) != gauss + 1:
+            raise ValueError('Plastic checkpoint row count does not match gauss.csv')
+    if plas_diff > 1e-9:
+        raise ValueError(f'plastic_cumulative.csv diff: {plas_diff}')
+    return bn, cn, bg, cg, bf, cf, plas_diff
 
 
 def main():
@@ -149,18 +219,12 @@ def main():
     assert base['factorizations'] == cand['factorizations']
 
     bd, cd = Path(base['out_dir']), Path(cand['out_dir'])
-    bn, cn = load_numeric_csv(bd / 'node.csv'), load_numeric_csv(cd / 'node.csv')
-    bg, cg = load_numeric_csv(bd / 'gauss.csv'), load_numeric_csv(cd / 'gauss.csv')
-    bf, cf = load_numeric_csv(bd / 'dof.csv'), load_numeric_csv(cd / 'dof.csv')
-    assert bn.shape == cn.shape and bn.shape[0] == DEFAULT_EXPECTED_NODES, (bn.shape, cn.shape)
-    assert bg.shape == cg.shape and bg.shape[0] == DEFAULT_EXPECTED_GAUSS, (bg.shape, cg.shape)
-    assert bf.shape == cf.shape, (bf.shape, cf.shape)
+    bn, cn, bg, cg, bf, cf, plas_diff = verify_checkpoints(bd, cd)
 
     max_u = float(np.max(np.abs(bn[:, 3:5])))
     du = float(np.max(np.abs(bn[:, 3:5] - cn[:, 3:5])))
     ds_rel = float(np.max(np.abs(bg[:, 2:6] - cg[:, 2:6]) / (1.0 + np.abs(bg[:, 2:6]))))
     dof_diff = float(np.max(np.abs(bf - cf)))
-    plas_diff = verify_plastic_csv(bd / 'plastic_cumulative.csv', cd / 'plastic_cumulative.csv')
 
     assert du <= 1e-12 + 1e-9 * max_u, f'disp diff exceeds gate: {du} (max_u={max_u})'
     assert ds_rel <= 1e-8, f'stress rel diff: {ds_rel}'
