@@ -190,6 +190,7 @@ End Function
 
 Private Sub FEMMatBuildMaterialTable(Optional ByVal reuseIfFresh As Boolean = False)
   Dim i As Long, n As Long, o As Long
+  Dim homogeneousC0Native As Boolean
   n = UBound(Material) + 1
   If reuseIfFresh And mMatTableFresh And mMatCap = n Then
     mPar(9) = VarPtr(mMat(0))
@@ -200,11 +201,15 @@ Private Sub FEMMatBuildMaterialTable(Optional ByVal reuseIfFresh As Boolean = Fa
     ReDim mMat(0 To n * SFM_MAT_STRIDE - 1)
     mMatCap = n
   End If
+  homogeneousC0Native = FEMMatHasExport("sfm_c0_normalization")
   For i = 0 To n - 1
     o = i * SFM_MAT_STRIDE
     mMat(o) = 0#
     If i < NumberOfMaterial Then
       If Material(i).MaterialCacheReady And Material(i).kind <> "STRUCT_ELASTIC" Then mMat(o) = 1#
+      ' API 4 DLLs predating stress normalization must use the corrected VBA
+      ' update for c=0, psi=0. Their tangent/assembly kernels remain eligible.
+      If Not homogeneousC0Native And Material(i).cohesion = 0# And Material(i).fai > 0# And Material(i).psai = 0# Then mMat(o) = 0#
     End If
     mMat(o + 1) = Material(i).ElasticD00
     mMat(o + 2) = Material(i).ElasticD01

@@ -1,0 +1,160 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "phi": 28.0,
+      "strain": [
+        0.00014,
+        -0.0001789999997746066,
+        -0.0002
+      ],
+      "old_substeps": 4,
+      "accepted_substeps": 8,
+      "budget_exhaustion_rejected": true,
+      "finer_reference_equal": true,
+      "reconstruction_max_error": 3.9760006503395176e-16,
+      "yield_excess_kPa": -5.1723984206022595e-18,
+      "legacy_retry_counters": [
+        1,
+        2,
+        -1
+      ],
+      "accepted_retry_counters": [
+        1,
+        1,
+        0
+      ],
+      "accepted_buckets": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rejected_counters": [
+        1,
+        0,
+        1
+      ],
+      "rejected_buckets": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phi": 28.0,
+      "strain": [
+        0.00014,
+        -0.00017899999968377223,
+        -0.0002
+      ],
+      "old_substeps": 2,
+      "accepted_substeps": 4,
+      "budget_exhaustion_rejected": true,
+      "finer_reference_equal": true,
+      "reconstruction_max_error": 5.124037388807408e-17,
+      "yield_excess_kPa": -8.932597372634793e-17,
+      "legacy_retry_counters": [
+        1,
+        2,
+        -1
+      ],
+      "accepted_retry_counters": [
+        1,
+        1,
+        0
+      ],
+      "accepted_buckets": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rejected_counters": [
+        1,
+        0,
+        1
+      ],
+      "rejected_buckets": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phi": 28.4,
+      "strain": [
+        0.00014,
+        -0.00017899999968377223,
+        -0.000225
+      ],
+      "old_substeps": 2,
+      "accepted_substeps": 4,
+      "budget_exhaustion_rejected": true,
+      "finer_reference_equal": true,
+      "reconstruction_max_error": 1.1671399267076467e-16,
+      "yield_excess_kPa": -5.9605828439473935e-18,
+      "legacy_retry_counters": [
+        1,
+        2,
+        -1
+      ],
+      "accepted_retry_counters": [
+        1,
+        1,
+        0
+      ],
+      "accepted_buckets": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rejected_counters": [
+        1,
+        0,
+        1
+      ],
+      "rejected_buckets": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "regular_returns_unchanged": true,
+  "existing_self_tests": true
+}
