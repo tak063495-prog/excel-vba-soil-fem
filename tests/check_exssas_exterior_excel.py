@@ -16,6 +16,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--book', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--delta',type=float,default=0,help='Positive horizontal offset of the nearly vertical top vertex')
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=False)
     g = dict(kh=0, gamma_water=10, ground=[[0, 1], [2, 1], [2, 2], [4, 2]],
@@ -25,6 +26,8 @@ def main():
                           cohesion=100, phi=30, gamma_t=18, gamma_sat=20),
                      dict(id=2, polygon=[[2, 1], [4, 1], [4, 2], [2, 2], [2, 1]],
                           cohesion=20, phi=0, gamma_t=19, gamma_sat=21)])
+    g['ground'][2][0]+=a.delta
+    g['layers'][1]['polygon'][3][0]+=a.delta
     g['audit'] = audit_geometry(g)
     f = soil_fixture(g, mesh_ground(g, .4, split_water=False), young=10000, poisson=.3,
                      dilation=0, fixed_fs=1, tension_apex=False, sparse_lu=True,
@@ -47,7 +50,8 @@ def main():
     # This elastic fixture isolates the hydraulic boundary and reactions.
     # Triangle on vertical x=2: Fx=1.25 at y=7/6. Triangle on upper
     # horizontal face [2.5,3]: Fy=-1.25 at x=17/6. Moment = -5.
-    expected = [1.25, -1.25, -5.]
+    d=a.delta;rise=1.25/(1-d)
+    expected = [rise, -1.25-d*rise, -rise*(1+2*d+(1+d*d)/(6*(1-d)))-85/24]
     assert all(abs(x-y) < 1e-9 for x, y in zip(measured, expected)), measured
     water = f['provenance']['exterior_water_resultant']
     assert all(abs(x-y) < 1e-9 for x, y in zip(water.values(), expected)), water

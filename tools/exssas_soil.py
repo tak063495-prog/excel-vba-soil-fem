@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 from shapely.geometry import LineString
-from exssas_ground import free_face_bounds,mesh_ground, number, pore_pressure, read_ground, write_json
+from exssas_ground import free_face_bounds,mesh_ground, number, read_ground, write_json
 
 
 def exterior_water_resultant(ground):
@@ -89,14 +89,16 @@ def soil_fixture(ground, mesh, *, young, poisson, dilation, fixed_fs=0,associate
         if edge.difference(surface.buffer(1e-7)).length > 1e-6:
             continue
         dx = xy[b][0] - xy[a][0]
-        if abs(dx) < 1e-10:
-            # Native AUTO excludes vertical exterior edges. Preserve the
-            # source profile's first-inclusive/last-exclusive wetted face.
-            if pore_pressure(ground,xy[a][0],min(xy[a][1],xy[b][1]))>0:
-                tid=adjacent[0];tri=mesh['triangles'][tid]
-                side=next(s for u,v,s in [(tri[0],tri[1],1),(tri[1],tri[2],2),(tri[2],tri[0],4)]
-                          if {u,v}=={a,b})
-                water_boundaries.append([tid+1,side,'EXPOSED','EXSSAS',None,'Bounded water on vertical ground face'])
+        tid=adjacent[0];tri=mesh['triangles'][tid]
+        u,v,side=next((u,v,s) for u,v,s in [(tri[0],tri[1],1),(tri[1],tri[2],2),(tri[2],tri[0],4)]
+                      if {u,v}=={a,b})
+        # Match GWIsAutoExposedEdge's oriented x(b)<x(a)-1e-9 exactly.
+        # The analytic resultant also clips the half-open water interval.
+        if not xy[v][0] < xy[u][0] - 1e-9:
+            edge_water=exterior_water_resultant(dict(ground,ground=[xy[a],xy[b]]))
+            if abs(edge_water['fx_kN'])+abs(edge_water['fy_kN'])>0:
+                water_boundaries.append([tid+1,side,'EXPOSED','EXSSAS',None,'Bounded water on ground face excluded by AUTO'])
+        if dx == 0:
             continue
         for load in ground['loads']:
             if not load['active']:
@@ -141,6 +143,9 @@ def soil_fixture(ground, mesh, *, young, poisson, dilation, fixed_fs=0,associate
                               MC_ZERO_PSI_C0_TENSION_APEX=int(tension_apex),NATIVE_SPARSE_LU=int(sparse_lu),
                               SRM_GLOBAL_FS_UPPER=static_upper,SRM_GLOBAL_DAVIS0_FS_UPPER=davis_upper),
                 provenance=dict(source=ground['source'], search=ground['search'], mesh_area=mesh['max_area'],
+                                mesh_quality=dict(requested_minimum_angle=mesh['requested_minimum_angle'],
+                                                  measured_minimum_angle=mesh['measured_minimum_angle'],
+                                                  below_minimum_angle_count=mesh['below_minimum_angle_count']),
                                 global_free_face_bounds=bounds,
                                 assumptions=dict(E_kPa=young, nu=poisson, psi_deg='phi (associated)' if associated else dilation, thickness_m=1,
                                     kinematics='small strain, plane strain; DEFORMATION_MODE=0',

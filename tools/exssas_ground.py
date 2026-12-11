@@ -41,13 +41,25 @@ def read_ground(path):
             raise ValueError(f'{sheet}: blank rows inside the input table')
         return count
 
+    def positive_load_rows():
+        rows = []
+        for row in range(5, 15):
+            address = f'E{row}'
+            value = cell('LOAD', address)
+            if value in (None, ''):
+                continue
+            q = number(value, f'LOAD!{address}', minimum=0)
+            if q > 0:
+                rows.append(row)
+        return rows
+
     # Only these built-in count formulas are accepted, recomputed from literal
     # input tables. Cached formula values (including counts) are never trusted.
     counts = {
         ('POINT', 'E3'): ('=COUNTIF(B5:B124,">=0")', lambda: table_count('POINT', 'B', 5, 124)),
         ('SOIL', 'L2'): ('=MAX(COUNTIF(E6:E25,">=0"),COUNTA(C6:C25))', lambda: table_count('SOIL', 'C', 6, 25)),
         ('LAYOR', 'F2'): ('=COUNTA(D10:D29)', lambda: table_count('LAYOR', 'D', 10, 29)),
-        ('LOAD', 'G3'): ('=COUNTIF(E5:E14,">0")', lambda: table_count('LOAD', 'E', 5, 14)),
+        ('LOAD', 'G3'): ('=COUNTIF(E5:E14,">0")', lambda: len(positive_load_rows())),
     }
 
     def cell(sheet, address):
@@ -121,8 +133,13 @@ def read_ground(path):
         load_count = num('LOAD', 'G3', integer=True, minimum=0)
         if load_count > 10:
             raise ValueError('LOAD: unsupported load count')
+        load_rows = positive_load_rows()
+        if load_count != len(load_rows):
+            raise ValueError('LOAD!G3: count differs from positive load rows')
+        if source_cells.get('LOAD!G3:formula') is None and load_rows != list(range(5, 5 + load_count)):
+            raise ValueError('LOAD!G3: a fixed count requires contiguous positive load rows')
         loads = []
-        for row in range(5, 5 + load_count):
+        for row in load_rows:
             flag = num('LOAD', f'F{row}', integer=True)
             if flag not in (1, 2, 3):
                 raise ValueError(f'LOAD!F{row}: unknown case selector')
@@ -335,7 +352,9 @@ def mesh_ground(ground, max_area, *, split_water=True, layer_area=None, surface_
     attrs = [int(round(float(a[0]))) for a in mesh['triangle_attributes']]
     partmap = {p['id']: p for p in parts}
     area = 0.0
-    for tri, attr in zip(tris, attrs):
+    minimum_angle = 180.0
+    angle_failures = []
+    for element_id, (tri, attr) in enumerate(zip(tris, attrs), 1):
         poly = Polygon([xy[k] for k in tri])
         if not 0 < attr <= len(parts) or poly.difference(Polygon(partmap[attr]['polygon']).buffer(1e-8)).area > 1e-6:
             raise ValueError('Mesh crossed a material/water interface')
@@ -343,11 +362,28 @@ def mesh_ground(ground, max_area, *, split_water=True, layer_area=None, surface_
         if poly.area > requested_area * (1 + 1e-8):
             raise ValueError('Triangulation did not meet the requested local maximum area')
         area += poly.area
+        angles = []
+        for i in range(3):
+            origin = xy[tri[i]]
+            u = [xy[tri[(i+1)%3]][j] - origin[j] for j in range(2)]
+            v = [xy[tri[(i+2)%3]][j] - origin[j] for j in range(2)]
+            angles.append(math.degrees(math.atan2(abs(u[0]*v[1]-u[1]*v[0]), u[0]*v[0]+u[1]*v[1])))
+        measured = min(angles)
+        minimum_angle = min(minimum_angle, measured)
+        if quality_angle and measured < quality_angle - 1e-7:
+            angle_failures.append(dict(element=element_id, minimum_angle_deg=measured,
+                                       vertices=[xy[k] for k in tri]))
     if abs(area - ground['audit']['area']) > 1e-5:
         raise ValueError('Mesh does not conserve area')
+    if angle_failures:
+        first = angle_failures[0]
+        raise ValueError(f"Requested minimum angle {quality_angle:g} deg not met: measured {minimum_angle:.12g} deg; "
+                         f"{len(angle_failures)} elements below target; first element {first['element']}, "
+                         f"vertices={first['vertices']}. Review the geometry or explicitly set quality_angle=0.")
     return dict(vertices=xy, triangles=tris, attributes=attrs, parts=parts, area=area, max_area=max_area,
                 water_conforming=split_water, layer_area=layer_area or {},surface_band=surface_band,
-                added_vertices=added_vertices, max_steiner=max_steiner, requested_minimum_angle=quality_angle)
+                added_vertices=added_vertices, max_steiner=max_steiner, requested_minimum_angle=quality_angle,
+                measured_minimum_angle=minimum_angle, below_minimum_angle_count=len(angle_failures))
 
 
 def write_json(path, value):
