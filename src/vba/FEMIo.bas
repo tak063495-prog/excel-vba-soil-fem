@@ -2121,9 +2121,9 @@ Private Sub P6PerfWriteSummary()
     lineText = lineText & "FOS_FAIL=NA" & vbCrLf
     lineText = lineText & "FOS_UPPER=" & Format$(P3FosFail, "0.000000000000") & vbCrLf
     lineText = lineText & "FOS_UPPER_ROLE=ANALYTIC_SURFACE_BOUND" & vbCrLf
-    lineText = lineText & "FOS_MID=" & Format$(P3FosMid, "0.000") & vbCrLf
-    lineText = lineText & "FOS_WIDTH=" & Format$(P3FosWidth, "0.000") & vbCrLf
-    lineText = lineText & "FOS=" & Format$(P3FosMid, "0.000") & " ± " & Format$(P3FosWidth * 0.5, "0.000") & vbCrLf
+    lineText = lineText & "FOS_MID=" & Format$(P3FosMid, "0.000000") & vbCrLf
+    lineText = lineText & "FOS_WIDTH=" & Format$(P3FosWidth, "0.000000") & vbCrLf
+    lineText = lineText & "FOS=" & Format$(P3FosMid, "0.000000") & " ± " & Format$(P3FosWidth * 0.5, "0.000000") & vbCrLf
   ElseIf P3FosBracket Then
     lineText = lineText & "FOS_FAIL=" & Format$(P3FosFail, "0.000") & vbCrLf
     lineText = lineText & "FOS_MID=" & Format$(P3FosMid, "0.000") & vbCrLf
