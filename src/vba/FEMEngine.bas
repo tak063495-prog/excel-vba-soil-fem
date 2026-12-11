@@ -6318,6 +6318,7 @@ Private Function P2TrySpectralReturn(ByRef inputState As P2_MaterialPointInput, 
   Dim radiusValue As Double, centerValue As Double, determinant As Double, stressTolerance As Double, lambdaTolerance As Double
   Dim stressScale As Double, cAngle As Double, sAngle As Double, finalYield As Double
   Dim maximumValue As Double, middleValue As Double, minimumValue As Double, finalAngle As Double, finalRadius As Double
+  Dim edgeRoundoff As Double, returnedEdgeTolerance As Double
   Dim maximumMode As Long, minimumMode As Long, plasticEx As Double, plasticEy As Double, plasticEz As Double, plasticGamma As Double
   Dim stressX As Double, stressY As Double, stressZ As Double, shearXY As Double
   P2TrySpectralReturn = False
@@ -6408,7 +6409,22 @@ Private Function P2TrySpectralReturn(ByRef inputState As P2_MaterialPointInput, 
       End If
       ' A tolerance-close edge is not necessarily in the apex flow cone.
       ' Its independently validated associated spectral candidate remains valid.
-      If Abs(inputState.frictionAngle - inputState.dilationAngle) > 0.000000000001 Then GoTo NextCandidate
+      If Abs(inputState.frictionAngle - inputState.dilationAngle) > 0.000000000001 Then
+        ' A valid c=0, psi=0 face/edge can carry a small positive mean stress.
+        ' Verify it at returned-stress scale instead of forcing the zero vertex.
+        If inputState.cohesion <> 0# Or Abs(sinPsi) > 0.000000000001 Then GoTo NextCandidate
+        edgeRoundoff = 0.000000000000014210854715202 * stressScale
+        If corrected(0) < corrected(1) - edgeRoundoff Or corrected(1) < corrected(2) - edgeRoundoff Then GoTo NextCandidate
+        If minimumValue < -edgeRoundoff Then GoTo NextCandidate
+        returnedEdgeTolerance = inputState.tolerance * (Abs(maximumValue) + Abs(minimumValue) + 1#) * 10#
+        If Abs(finalYield) > returnedEdgeTolerance Then GoTo NextCandidate
+        For f = 0 To count - 1
+          finalYield = 0#
+          For i = 0 To 2: finalYield = finalYield + nFace(i, f) * corrected(i): Next i
+          If Abs(finalYield) > returnedEdgeTolerance Then GoTo NextCandidate
+        Next f
+        If Not P2EvaluateYield(stressX, stressY, stressZ, shearXY, sinPhi, inputState.cohesion, cosPhi, finalYield, maximumValue, middleValue, minimumValue, finalAngle, finalRadius, maximumMode, minimumMode) Then GoTo NextCandidate
+      End If
     End If
     P2ComplianceFromStressDelta inputState.young, inputState.Poisson, d22, trialSx - stressX, trialSy - stressY, trialSz - stressZ, trialTxy - shearXY, plasticEx, plasticEy, plasticEz, plasticGamma
     If Abs(sinPsi) <= 0.000000000001 Then

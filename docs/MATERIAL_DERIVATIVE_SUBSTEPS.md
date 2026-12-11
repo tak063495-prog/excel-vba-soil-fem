@@ -17,6 +17,8 @@
 
 実行例:
 
+後続の[頂点近傍の稜線戻し修正](NONASSOCIATED_NEAR_APEX_EDGE.md)により、以下の合成ケースは製品ソースでは1分割で成功します。接線失敗時の再試行を引き続き検証するため、このテストの独立コピーだけでは旧頂点近傍ゲートを復元しています。製品の材料更新・再試行処理そのものは現行ソースを使用します。
+
 ```powershell
 python -B tests/check_material_derivative_substeps_excel.py --book C:/path/to/model.xlsm --out C:/path/to/new-evidence
 ```
