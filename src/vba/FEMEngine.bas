@@ -4876,6 +4876,26 @@ Private Function P3ClampTrialToKnownUpper(ByVal proposed As Double, ByVal passin
   P3ClampTrialToKnownUpper = bound - margin
 End Function
 
+Private Function P3FindDescendingPass(ByRef passingFs As Double, ByRef failingFs As Double, ByVal tolerance As Double) As Boolean
+  Dim fsValue As Double
+  fsValue = P3ClampTrialToKnownUpper(0.9, 0#, tolerance)
+  If fsValue < 0.2 Then fsValue = 0.2
+  Do
+    If P3TryStrengthFactor(fsValue) Then
+      passingFs = fsValue
+      P3FindDescendingPass = True
+      Exit Function
+    End If
+    If P3SrmAbortIfFatal() Then Exit Function
+    failingFs = fsValue
+    If fsValue <= 0.2 + 0.000000001 Then Exit Do
+    fsValue = fsValue - 0.1
+    If fsValue < 0.2 Then fsValue = 0.2
+  Loop
+  SetAnalysisFailure RESULT_NONCONVERGED, "SRM: Fs=0.2でも自重／載荷が収束しません。メッシュ・拘束・強度を確認してください。", vbObjectError + 3220, FailureElement, FailureGaussPoint, CurrentIncrement, CurrentIteration
+  P3SrmNote = "SRM失敗: 下限でも非収束"
+End Function
+
 Private Function P3SrmAbortIfFatal() As Boolean
   P3SrmAbortIfFatal = False
   If Not P3IsFatalFailure() And P3SrmTrialClassification <> "NUMERICAL_FAILURE" Then Exit Function
@@ -4942,6 +4962,11 @@ Private Function P3RunStrengthReduction() As Boolean
     End If
     Exit Function
   End If
+  If P3IntervalKnownUpper() > 0# And P3IntervalKnownUpper() < 0.2 Then
+    SetAnalysisFailure RESULT_INPUT_ERROR, "SRM: 指定された解析上限が探索下限Fs=0.2未満です。探索範囲と上限を確認してください。", vbObjectError + 3251, -1, -1, 0, 0
+    P3FosInterpretation = "UNDETERMINED": FSS = 0#
+    Exit Function
+  End If
   If Not P3ReadSrmScanStep(scanStep) Then
     FSS = 0#: P3FosInterpretation = "UNDETERMINED"
     Exit Function
@@ -5002,21 +5027,7 @@ Private Function P3RunStrengthReduction() As Boolean
       FEMAppendRunLog "SRM試行", "FAIL", "Fs=1.000 FAIL_REUSED_FROM_GRAVITY class=" & P3SrmTrialClassification
       P6PerfEmitReuse "FAIL_REUSED"
       fHigh = 1#
-      fsValue = P3ClampTrialToKnownUpper(0.9, 0#, fTol)
-      Do While fsValue >= 0.2 - 0.000000001
-        If P3TryStrengthFactor(fsValue) Then
-          flow = fsValue
-          Exit Do
-        End If
-        If P3SrmAbortIfFatal() Then Exit Function
-        fHigh = fsValue
-        fsValue = fsValue - 0.1
-      Loop
-      If flow <= 0# Then
-        SetAnalysisFailure RESULT_NONCONVERGED, "SRM: Fs=0.2でも自重／載荷が収束しません。メッシュ・拘束・強度を確認してください。", vbObjectError + 3220, FailureElement, FailureGaussPoint, CurrentIncrement, CurrentIteration
-        P3SrmNote = "SRM失敗: 下限でも非収束"
-        Exit Function
-      End If
+      If Not P3FindDescendingPass(flow, fHigh, fTol) Then Exit Function
     End If
   ElseIf P3TryStrengthFactor(fsValue) Then
     flow = fsValue
@@ -5047,21 +5058,7 @@ Private Function P3RunStrengthReduction() As Boolean
   Else
     If P3SrmAbortIfFatal() Then Exit Function
     fHigh = 1#
-    fsValue = P3ClampTrialToKnownUpper(0.9, 0#, fTol)
-    Do While fsValue >= 0.2 - 0.000000001
-      If P3TryStrengthFactor(fsValue) Then
-        flow = fsValue
-        Exit Do
-      End If
-      If P3SrmAbortIfFatal() Then Exit Function
-      fHigh = fsValue
-      fsValue = fsValue - 0.1
-    Loop
-    If flow <= 0# Then
-      SetAnalysisFailure RESULT_NONCONVERGED, "SRM: Fs=0.2でも自重／載荷が収束しません。メッシュ・拘束・強度を確認してください。", vbObjectError + 3220, FailureElement, FailureGaussPoint, CurrentIncrement, CurrentIteration
-      P3SrmNote = "SRM失敗: 下限でも非収束"
-      Exit Function
-    End If
+    If Not P3FindDescendingPass(flow, fHigh, fTol) Then Exit Function
   End If
   P3SrmUpper = fHigh
   If P3PublishKnownUpperInterval(flow, fTol, fHigh) Then P3RunStrengthReduction = True: Exit Function

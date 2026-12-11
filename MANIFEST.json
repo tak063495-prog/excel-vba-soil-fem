@@ -11511,8 +11511,8 @@
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 371942,
-    "sha256": "8ff1c18827795575a83269b3dfaa0e3c3d4e135deeed726c1204db8192db5c24"
+    "bytes": 371968,
+    "sha256": "9e3b3b7c70bf96cbfa8eb4f4a5aea9912bc825fb8ae9850125ff0dfd24a47233"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -11561,8 +11561,8 @@
   },
   {
     "path": "src/vba/FEMIo.bas",
-    "bytes": 203426,
-    "sha256": "ef5549af6db00a5ef3ab2be9f0650e00154222ac18e9bc21b3d7a763ab6b979b"
+    "bytes": 204602,
+    "sha256": "f8803c314b81038661a246740631bd913f6660c1a79078eef00075c6dd24d133"
   },
   {
     "path": "src/vba/FEMJointWater.bas",
@@ -16916,8 +16916,8 @@
   },
   {
     "path": "tests/check_srm_upper_boundary_excel.py",
-    "bytes": 8493,
-    "sha256": "bf5ce5134e9c2a3344e97d8447a65197ef4ffe79909e6e2e384f0469f7bb0118"
+    "bytes": 9742,
+    "sha256": "a5f818ab4eb06a00c5fb9b95c6670ea44770e7a60ffbf5143102d99ea467ea9b"
   },
   {
     "path": "docs/SRM_ANALYTIC_UPPER_BOUNDARY.md",
@@ -16953,5 +16953,25 @@
     "path": "docs/verification/sparse_lm_budget_20261212.json",
     "bytes": 29611,
     "sha256": "dfe1ad29a4350def4cb3993e15263521d2dca3a89b9aa20676c7ffd19d30b460"
+  },
+  {
+    "path": "tests/check_checkpoint_srm_request_excel.py",
+    "bytes": 5295,
+    "sha256": "ada24ea51f8e575747349dcc75dc0c24b7fb5680d307d25f43b8b6bb078d2e23"
+  },
+  {
+    "path": "docs/SRM_REQUEST_AND_DESCENT_FLOOR.md",
+    "bytes": 2513,
+    "sha256": "51688f7e8ef9671b86c465f4ec563fbec0f935e526af27619e4a3f886cabff55"
+  },
+  {
+    "path": "docs/verification/srm_descent_floor_20261212.json",
+    "bytes": 15431,
+    "sha256": "c01e330d153c26294bf1b89f72239e4d1eefce681663866e87370e01889497d4"
+  },
+  {
+    "path": "docs/verification/checkpoint_srm_request_20261212.json",
+    "bytes": 2605,
+    "sha256": "2af5558bfc47d2bb355223277e11826e712e2edca66ee761f3ac5ddca73b5a81"
   }
 ]
