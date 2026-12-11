@@ -11511,8 +11511,8 @@
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 366068,
-    "sha256": "62005ed53acc5fb0b9250754f56329e456b5fd212e216750552a2e42d892747e"
+    "bytes": 366662,
+    "sha256": "6392a400188f1dcb5c56436a54e11c12861d6002dfa99e20c892f0ac261fe914"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -16728,5 +16728,20 @@
     "path": "tests/check_static_resume_history_excel.py",
     "bytes": 3850,
     "sha256": "332812598586065808844f394d7ad8559332ea9403e8d023ae1071e830c0703b"
+  },
+  {
+    "path": "tests/check_material_derivative_substeps_excel.py",
+    "bytes": 6571,
+    "sha256": "cf10ad1fddaf4fe4ac3aa45df2f68e345a583ea65f55cb6c196b2fd59ac071f8"
+  },
+  {
+    "path": "docs/MATERIAL_DERIVATIVE_SUBSTEPS.md",
+    "bytes": 2369,
+    "sha256": "e17f213952a490826d65750818b95f1c010863e011bbf87e853d0b918efd5806"
+  },
+  {
+    "path": "docs/verification/material_derivative_substeps_20261212.json",
+    "bytes": 1253,
+    "sha256": "656b7dffd87f498fd858ef7485751e5c8a92a43ceee9f0e75872b204975c7bd2"
   }
 ]

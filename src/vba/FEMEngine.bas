@@ -6731,6 +6731,7 @@ Public Function P2MaterialPointUpdate(ByRef inputState As P2_MaterialPointInput,
     stepCount = inputState.PreferredSubsteps
     If stepCount > maxSubsteps Then stepCount = maxSubsteps
   End If
+RetryMaterialDerivative:
   Do
     currentSx = inputState.PreviousStress(0)
     currentSy = inputState.PreviousStress(1)
@@ -6838,6 +6839,16 @@ Public Function P2MaterialPointUpdate(ByRef inputState As P2_MaterialPointInput,
   ' principal-direction change. A failed column never leaves a mixed matrix.
   If yieldedAny And Not (stepCount = 1 And stepOutput.AlgorithmicTangentReady) Then
     If Not P2FillFiniteDifferenceTangent(inputState, outputState, stepCount) Then
+      ' A successful stress return can lie too close to a return-region
+      ' transition for its derivative probes. Refine the COMPLETE integration
+      ' before rejecting it; every retry restarts from PreviousStress and
+      ' clears accumulated plastic strain/multiplier in the loop above.
+      ' The same substep budget and original force/flow checks still apply.
+      If stepCount < maxSubsteps Then
+        stepCount = stepCount * 2
+        If stepCount > maxSubsteps Then stepCount = maxSubsteps
+        GoTo RetryMaterialDerivative
+      End If
       ' All stress substeps have already passed the ORIGINAL constitutive
       ' checks. Failure to differentiate that map is not failure of its stress.
       ' Only an explicitly opted-in associated solver may use an elastic
