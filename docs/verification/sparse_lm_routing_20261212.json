@@ -1,0 +1,91 @@
+{
+  "current": {
+    "passed": true,
+    "source_unchanged": true,
+    "records": [
+      {
+        "case": "band_over_budget",
+        "accepted": true,
+        "sparse_calls": 1,
+        "seconds": 0.169921875,
+        "band_total_bytes": 69522948.0,
+        "reserved_csr_bytes": 1758724.0,
+        "limit_mb": 64,
+        "independent_normal_residual": 8.787944679236027e-15
+      },
+      {
+        "case": "both_fit",
+        "accepted": true,
+        "sparse_calls": 1,
+        "seconds": 0.07421875,
+        "band_total_bytes": 69522948.0,
+        "reserved_csr_bytes": 1758724.0,
+        "limit_mb": 128,
+        "independent_normal_residual": 8.787944679236027e-15
+      },
+      {
+        "case": "sparse_over_budget",
+        "accepted": false,
+        "sparse_calls": 0,
+        "seconds": 0.0,
+        "band_total_bytes": 69522948.0,
+        "reserved_csr_bytes": 1758724.0,
+        "limit_mb": 1
+      },
+      {
+        "case": "off_band_over_budget",
+        "accepted": false,
+        "sparse_calls": 0,
+        "seconds": 0.001953125,
+        "band_total_bytes": 69522948.0,
+        "reserved_csr_bytes": 1758724.0,
+        "limit_mb": 64
+      },
+      {
+        "case": "off_both_fit",
+        "accepted": true,
+        "sparse_calls": 0,
+        "seconds": 10.955078125,
+        "band_total_bytes": 69522948.0,
+        "reserved_csr_bytes": 1758724.0,
+        "limit_mb": 128,
+        "independent_normal_residual": 8.87537014730332e-15
+      },
+      {
+        "case": "packed_index_overflow",
+        "accepted": true,
+        "sparse_calls": 1,
+        "seconds": 0.064453125,
+        "band_total_bytes": 34367604660.0,
+        "reserved_csr_bytes": 5769140.0,
+        "limit_mb": 256,
+        "independent_normal_residual": 1.0526858099670695e-15
+      }
+    ]
+  },
+  "legacy": {
+    "passed": true,
+    "source_unchanged": true,
+    "records": [
+      {
+        "case": "missing_export_over_budget",
+        "accepted": false,
+        "sparse_calls": 0,
+        "seconds": 0.068359375,
+        "band_total_bytes": 69522948.0,
+        "reserved_csr_bytes": 1758724.0,
+        "limit_mb": 64
+      },
+      {
+        "case": "missing_export_band_fallback",
+        "accepted": true,
+        "sparse_calls": 0,
+        "seconds": 2.67578125,
+        "band_total_bytes": 35971076.0,
+        "reserved_csr_bytes": 1761284.0,
+        "limit_mb": 64,
+        "independent_normal_residual": 1.0310975962791063e-14
+      }
+    ]
+  }
+}
