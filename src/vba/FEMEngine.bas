@@ -4634,6 +4634,9 @@ Private Function P3CanReuseStaticPrefixForFs1() As Boolean
   ' Do not use the reset/stale residual of a just-loaded run. Rebuild the
   ' target from accepted locked loads and measure the restored internal force.
   If mAcceptedStaticResume Then P3PrepareOutputResidual
+  ' The checkpoint restores nodal displacement and its target separately.
+  ' Recompute this guard instead of using the reset/stale boundary metrics.
+  Call P3UpdateBoundaryDispError(1#)
   If Not P2IsFinite(RelativeResidualFree) Or RelativeResidualFree < 0# Then Exit Function
   If RelativeResidualFree > P3_ENGINEERING_RESIDUAL Or Not P3BoundaryDispSatisfied() Then Exit Function
   For i = 1 To P3SrmReplayLimit

@@ -11511,8 +11511,8 @@
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 370340,
-    "sha256": "bf5400594e81863a424a6469cb64b91054fbdfc898d5014a9cb4f54d8022eb02"
+    "bytes": 370530,
+    "sha256": "7f0bc0c1b8eab433c6dfeaaed5438fd1f4b15fc696eaa5e0c3ee3cbedc3d24bf"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -11671,8 +11671,8 @@
   },
   {
     "path": "src/vba/FEMUiInputs.bas",
-    "bytes": 26990,
-    "sha256": "a5df4fe91012b57a73b822eb84c95819721e39cf25aca6cbc4c03a1f4716c150"
+    "bytes": 27093,
+    "sha256": "e54dc33526d7e0b6ec802f47be6495712eff1cb984ff41e098ea52d3b5e75f19"
   },
   {
     "path": "src/vba/FEMUiLayout.bas",
@@ -16778,5 +16778,25 @@
     "path": "tests/check_cohesionless_scaling_excel.py",
     "bytes": 6193,
     "sha256": "511f24aa6ae8d098c97a22e6c73a03c9552e4b0b19e34e50522239322624753c"
+  },
+  {
+    "path": "tests/check_static_resume_boundary_excel.py",
+    "bytes": 3949,
+    "sha256": "47bc37e5ef21e30307f74a356de2c7ba02be20e404fba7f29bd787345c6d0c40"
+  },
+  {
+    "path": "tests/check_static_max_step_ui_excel.py",
+    "bytes": 5904,
+    "sha256": "0b5ae40af000bcdd1650c12f16aad1dbbf19b4a842bebd1d12d63ba436b54af7"
+  },
+  {
+    "path": "docs/STATIC_RESUME_BOUNDARY_AND_UI.md",
+    "bytes": 2401,
+    "sha256": "77c4841e6d5a9685a51b3fc85cd39ff83351e40a9f435c73fba132908b28a91e"
+  },
+  {
+    "path": "docs/verification/static_safeguards_20261212.json",
+    "bytes": 1531,
+    "sha256": "aa076e5a05892e595666d258bff898dc68c0dc72ae75f9fb7d2db5941524d786"
   }
 ]

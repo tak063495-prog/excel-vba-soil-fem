@@ -108,7 +108,7 @@ Private Sub FEMUiEnsureSolverOptions()
   Dim r As Long, sourceRow As Long, targetRow As Long, keyName As String
   options = Array(Array("JOINT_PLASTIC_HISTORY", "解析設定"), Array("DEFORMATION_MODE", "解析設定"), Array("VIEW_DEFORMATION_REFERENCE", "出力・表示"), Array("NONSYM_SOLVER", "解析設定"), Array("NONSYM_ELASTIC_START_DOF", "解析設定"), _
     Array("ASSOCIATED_ENERGY_RECOVERY", "解析設定"), Array("ASSOCIATED_ENERGY_FIRST", "解析設定"), _
-    Array("STATIC_KEEP_ACCEPTED_STEP", "解析設定"), Array("STATIC_INITIAL_STEPS", "解析設定"), _
+    Array("STATIC_KEEP_ACCEPTED_STEP", "解析設定"), Array("STATIC_INITIAL_STEPS", "解析設定"), Array("STATIC_MAX_STEP", "解析設定"), _
     Array("SRM_ANALYTIC_UPPER_INTERVAL", "解析設定"), _
     Array("NATIVE_SPARSE_DIRECT", "高速化設定"), Array("NATIVE_WATER_TANGENT", "高速化設定"))
   Set legacy = ThisWorkbook.Worksheets("設定")
