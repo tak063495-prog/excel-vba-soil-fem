@@ -1,0 +1,385 @@
+{
+  "batches": {
+    "passed": true,
+    "source_unchanged": true,
+    "records": [
+      {
+        "elements": 128,
+        "kind": "accept",
+        "baseline_seconds": 0.029296875,
+        "cases": {
+          "legacy": {
+            "seconds": 0.0,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1;eval_elements=128;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=128);serial_after_decline=0;attempted_elements=128",
+            "attempted": 128.0,
+            "adopted": 128,
+            "declines": 0,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.001953125,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1;eval_elements=128;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=128);serial_after_decline=0;attempted_elements=128",
+            "attempted": 128.0,
+            "adopted": 128,
+            "declines": 0,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      },
+      {
+        "elements": 128,
+        "kind": "alternating",
+        "baseline_seconds": 0.013671875,
+        "cases": {
+          "legacy": {
+            "seconds": 0.015625,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=128;eval_elements=64;declined=127[joint=0,material=0,substep=0,point=127,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=64);serial_after_decline=0;attempted_elements=318",
+            "attempted": 318.0,
+            "adopted": 64,
+            "declines": 127,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.025390625,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=128;eval_elements=64;declined=65[joint=0,material=0,substep=0,point=65,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=64);serial_after_decline=126;attempted_elements=256",
+            "attempted": 256.0,
+            "adopted": 64,
+            "declines": 65,
+            "serial_after_decline": 126,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      },
+      {
+        "elements": 128,
+        "kind": "decline",
+        "baseline_seconds": 0.033203125,
+        "cases": {
+          "legacy": {
+            "seconds": 0.03515625,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=128;eval_elements=0;declined=128[joint=0,material=0,substep=0,point=128,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=0);serial_after_decline=0;attempted_elements=255",
+            "attempted": 255.0,
+            "adopted": 0,
+            "declines": 128,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.0390625,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=128;eval_elements=0;declined=128[joint=0,material=0,substep=0,point=128,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=0);serial_after_decline=126;attempted_elements=255",
+            "attempted": 255.0,
+            "adopted": 0,
+            "declines": 128,
+            "serial_after_decline": 126,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      },
+      {
+        "elements": 256,
+        "kind": "accept",
+        "baseline_seconds": 0.04296875,
+        "cases": {
+          "legacy": {
+            "seconds": 0.0,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1;eval_elements=256;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=256);serial_after_decline=0;attempted_elements=256",
+            "attempted": 256.0,
+            "adopted": 256,
+            "declines": 0,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.0,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1;eval_elements=256;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=256);serial_after_decline=0;attempted_elements=256",
+            "attempted": 256.0,
+            "adopted": 256,
+            "declines": 0,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      },
+      {
+        "elements": 256,
+        "kind": "alternating",
+        "baseline_seconds": 0.044921875,
+        "cases": {
+          "legacy": {
+            "seconds": 0.0703125,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=256;eval_elements=128;declined=255[joint=0,material=0,substep=0,point=255,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=128);serial_after_decline=0;attempted_elements=24958",
+            "attempted": 24958.0,
+            "adopted": 128,
+            "declines": 255,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.03515625,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=256;eval_elements=128;declined=129[joint=0,material=0,substep=0,point=129,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=128);serial_after_decline=254;attempted_elements=765",
+            "attempted": 765.0,
+            "adopted": 128,
+            "declines": 129,
+            "serial_after_decline": 254,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      },
+      {
+        "elements": 256,
+        "kind": "decline",
+        "baseline_seconds": 0.05078125,
+        "cases": {
+          "legacy": {
+            "seconds": 0.083984375,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=256;eval_elements=0;declined=256[joint=0,material=0,substep=0,point=256,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=0);serial_after_decline=0;attempted_elements=24895",
+            "attempted": 24895.0,
+            "adopted": 0,
+            "declines": 256,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.060546875,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=256;eval_elements=0;declined=256[joint=0,material=0,substep=0,point=256,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=0);serial_after_decline=254;attempted_elements=765",
+            "attempted": 765.0,
+            "adopted": 0,
+            "declines": 256,
+            "serial_after_decline": 254,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      },
+      {
+        "elements": 1024,
+        "kind": "accept",
+        "baseline_seconds": 0.12890625,
+        "cases": {
+          "legacy": {
+            "seconds": 0.001953125,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1;eval_elements=1024;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=1024);serial_after_decline=0;attempted_elements=1024",
+            "attempted": 1024.0,
+            "adopted": 1024,
+            "declines": 0,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.015625,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1;eval_elements=1024;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=1024);serial_after_decline=0;attempted_elements=1024",
+            "attempted": 1024.0,
+            "adopted": 1024,
+            "declines": 0,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      },
+      {
+        "elements": 1024,
+        "kind": "alternating",
+        "baseline_seconds": 0.18359375,
+        "cases": {
+          "legacy": {
+            "seconds": 0.474609375,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1024;eval_elements=512;declined=1023[joint=0,material=0,substep=0,point=1023,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=512);serial_after_decline=0;attempted_elements=221566",
+            "attempted": 221566.0,
+            "adopted": 512,
+            "declines": 1023,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.140625,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1024;eval_elements=512;declined=513[joint=0,material=0,substep=0,point=513,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=512);serial_after_decline=1022;attempted_elements=1534",
+            "attempted": 1534.0,
+            "adopted": 512,
+            "declines": 513,
+            "serial_after_decline": 1022,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      },
+      {
+        "elements": 1024,
+        "kind": "decline",
+        "baseline_seconds": 0.216796875,
+        "cases": {
+          "legacy": {
+            "seconds": 0.46875,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1024;eval_elements=0;declined=1024[joint=0,material=0,substep=0,point=1024,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=0);serial_after_decline=0;attempted_elements=221503",
+            "attempted": 221503.0,
+            "adopted": 0,
+            "declines": 1024,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.23828125,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1024;eval_elements=0;declined=1024[joint=0,material=0,substep=0,point=1024,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=0);serial_after_decline=1022;attempted_elements=1534",
+            "attempted": 1534.0,
+            "adopted": 0,
+            "declines": 1024,
+            "serial_after_decline": 1022,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      }
+    ]
+  },
+  "next_pass_reset": {
+    "passed": true,
+    "source_unchanged": true,
+    "records": [
+      {
+        "elements": 128,
+        "kind": "accept",
+        "baseline_seconds": 0.017578125,
+        "cases": {
+          "legacy": {
+            "seconds": 0.00390625,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1;eval_elements=128;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=128);serial_after_decline=0;attempted_elements=128",
+            "attempted": 128.0,
+            "adopted": 128,
+            "declines": 0,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.0,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1;eval_elements=128;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=128);serial_after_decline=0;attempted_elements=128",
+            "attempted": 128.0,
+            "adopted": 128,
+            "declines": 0,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      },
+      {
+        "elements": 128,
+        "kind": "alternating",
+        "baseline_seconds": 0.03125,
+        "cases": {
+          "legacy": {
+            "seconds": 0.01953125,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=128;eval_elements=64;declined=127[joint=0,material=0,substep=0,point=127,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=64);serial_after_decline=0;attempted_elements=318",
+            "attempted": 318.0,
+            "adopted": 64,
+            "declines": 127,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.005859375,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=128;eval_elements=64;declined=65[joint=0,material=0,substep=0,point=65,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=64);serial_after_decline=126;attempted_elements=256",
+            "attempted": 256.0,
+            "adopted": 64,
+            "declines": 65,
+            "serial_after_decline": 126,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      },
+      {
+        "elements": 128,
+        "kind": "decline",
+        "baseline_seconds": 0.033203125,
+        "cases": {
+          "legacy": {
+            "seconds": 0.033203125,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=128;eval_elements=0;declined=128[joint=0,material=0,substep=0,point=128,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=0);serial_after_decline=0;attempted_elements=255",
+            "attempted": 255.0,
+            "adopted": 0,
+            "declines": 128,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.03515625,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=128;eval_elements=0;declined=128[joint=0,material=0,substep=0,point=128,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=0);serial_after_decline=126;attempted_elements=255",
+            "attempted": 255.0,
+            "adopted": 0,
+            "declines": 128,
+            "serial_after_decline": 126,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      },
+      {
+        "elements": 128,
+        "kind": "accept_after_decline",
+        "baseline_seconds": 0.033203125,
+        "cases": {
+          "legacy": {
+            "seconds": 0.0,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1;eval_elements=128;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=128);serial_after_decline=0;attempted_elements=128",
+            "attempted": 128.0,
+            "adopted": 128,
+            "declines": 0,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          },
+          "bounded": {
+            "seconds": 0.001953125,
+            "status": "NATIVE(soilfem_native_x64.dll;eval_calls=1;eval_elements=128;declined=0[joint=0,material=0,substep=0,point=0,fp=0,dof=0];tangent_calls=0;tangent_elements=0;fallback=0;dry_water_elements=128);serial_after_decline=0;attempted_elements=128",
+            "attempted": 128.0,
+            "adopted": 128,
+            "declines": 0,
+            "serial_after_decline": 0,
+            "maximum_force_error": 0.0,
+            "maximum_full_field_error": 0.0
+          }
+        }
+      }
+    ]
+  },
+  "t6_cumulative_history": {
+    "passed": true,
+    "max_displacement_difference": 0.0,
+    "max_stress_difference": 0.0,
+    "max_plastic_history_difference": 0.0,
+    "native_dry_elements": 150,
+    "vertex_declines": 20,
+    "baseline_native": "NATIVE(soilfem_native_x64.dll;precision=AVX2_FMA;factor=0;solve=0;nonsym=0;statecopy=20;gmres_simd=0;fallback=0);band_fast=VBA(DLL_NOT_FOUND)|VBA(TENSION_APEX_VBA_MATERIAL)",
+    "hybrid_native": "NATIVE(soilfem_native_x64.dll;precision=AVX2_FMA;factor=0;solve=0;nonsym=0;statecopy=20;gmres_simd=0;fallback=0);band_fast=VBA(DLL_NOT_FOUND)|NATIVE(soilfem_native_x64.dll;eval_calls=60;eval_elements=150;declined=20[joint=0,material=0,substep=0,point=20,fp=0,dof=0];tangent_calls=1;tangent_elements=10;fallback=0;dry_water_elements=150);serial_after_decline=20;attempted_elements=170"
+  },
+  "legacy_dll": {
+    "passed": true,
+    "max_displacement_difference": 0.0,
+    "max_stress_difference": 0.0,
+    "max_plastic_history_difference": 0.0,
+    "native_dry_elements": 0,
+    "vertex_declines": 0,
+    "baseline_native": "NATIVE(soilfem_native_x64.dll;precision=AVX2_FMA;factor=0;solve=0;nonsym=0;statecopy=20;gmres_simd=0;fallback=0);band_fast=VBA(DLL_NOT_FOUND)|VBA(TENSION_APEX_VBA_MATERIAL)",
+    "hybrid_native": "NATIVE(soilfem_native_x64.dll;precision=AVX2_FMA;factor=0;solve=0;nonsym=0;statecopy=20;gmres_simd=0;fallback=0);band_fast=VBA(DLL_NOT_FOUND)|NATIVE(soilfem_native_x64.dll;eval_calls=170;eval_elements=0;declined=170[joint=0,material=170,substep=0,point=0,fp=0,dof=0];tangent_calls=1;tangent_elements=10;fallback=0;dry_water_elements=0);serial_after_decline=130;attempted_elements=UNAVAILABLE"
+  }
+}

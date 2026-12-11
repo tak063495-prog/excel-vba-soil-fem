@@ -11471,8 +11471,8 @@
   },
   {
     "path": "native/soilfem_mat.c",
-    "bytes": 66656,
-    "sha256": "906b51d5cc4b8eec64c9133783ad4be88b3ead5a9cf5641012614985f359a65d"
+    "bytes": 66756,
+    "sha256": "ef17aad95d3e65f974cc849008e46536a3cf6f5b78ed3247a27d45f232efbf68"
   },
   {
     "path": "native/soilfem_mat_x64.dll",
@@ -11591,8 +11591,8 @@
   },
   {
     "path": "src/vba/FEMNativeMat.bas",
-    "bytes": 24158,
-    "sha256": "41e175e57ab4ebfe948f0349fa1910543be809868850bbb804959901bcba7a81"
+    "bytes": 25526,
+    "sha256": "1a621a7793aed6b2927902badde1c4c1fe21683bd279f355d0b4e48d58b30f42"
   },
   {
     "path": "src/vba/FEMPlasticLog.bas",
@@ -16833,5 +16833,20 @@
     "path": "docs/verification/exssas_input_validation_20261212.json",
     "bytes": 1602,
     "sha256": "3825dedf0999a9bc45cb866648de9a9c5650805cda8af235e03f6049f9ba1326"
+  },
+  {
+    "path": "tests/check_native_decline_batches_excel.py",
+    "bytes": 7177,
+    "sha256": "9ce243fd8c8d019f1691dc25800c3e028542882aa5d4bec60584a47f09b74735"
+  },
+  {
+    "path": "docs/NATIVE_DECLINE_BATCHES.md",
+    "bytes": 2550,
+    "sha256": "7f456580614d16b598297ebb8a461b2c12dfefa33eb8d1be739fc327b414c53d"
+  },
+  {
+    "path": "docs/verification/native_decline_batches_20261212.json",
+    "bytes": 17888,
+    "sha256": "d08029c531a31389a8fcf384cb86dbe3f7f218506b0892919cf1265c67e36342"
   }
 ]
