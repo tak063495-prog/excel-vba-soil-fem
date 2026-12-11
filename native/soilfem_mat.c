@@ -559,6 +559,7 @@ __declspec(dllexport) int32_t __stdcall sfm_eval(const int64_t *P, int32_t kStar
       } else {
         for (idx = 0; idx < cnt; idx++) eval_one_compute(P, k + idx, &g_eval_slots[idx]);
       }
+      out[10] += cnt; /* Actual attempted elements, including discarded slots. */
       for (idx = 0; idx < cnt; idx++) {
         if (g_eval_slots[idx].skipped) continue;
         if (g_eval_slots[idx].decline) {
@@ -574,6 +575,7 @@ __declspec(dllexport) int32_t __stdcall sfm_eval(const int64_t *P, int32_t kStar
     return nElem;
   }
   for (k = kStart; k < nElem; k++) {
+    out[10] += 1;
     eval_one_compute(P, k, &g_eval_slots[0]);
     if (g_eval_slots[0].skipped) continue;
     if (g_eval_slots[0].decline) { out[9] = g_eval_slots[0].decline; fp_clear(); return k; }

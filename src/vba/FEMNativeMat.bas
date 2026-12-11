@@ -34,10 +34,12 @@ Private Const SFM_MAT_STRIDE As Long = 16
 Private mChecked As Boolean, mAvailable As Boolean, mReason As String
 Private mMat() As Double
 Private mMatCap As Long, mMatTableFresh As Boolean
+Private mEvalDeclineCount As Long, mEvalSerialAfterDecline As Boolean, mEvalAttemptsAvailable As Boolean
 Private mDone() As Integer
 Private mTangentOK As Boolean, mDoneReady As Boolean
 Public FEMMatEvalCalls As Long, FEMMatEvalElements As Long, FEMMatDeclines As Long
 Public FEMMatDryWaterElements As Long
+Public FEMMatSerialAfterDeclineCalls As Long, FEMMatEvalAttemptedElements As Double
 Public FEMMatTangentCalls As Long, FEMMatTangentElements As Long, FEMMatFallbacks As Long
 Public FEMMatDeclineReason(0 To 7) As Long
 
@@ -45,6 +47,7 @@ Public Sub FEMMatResetCounts()
   Dim i As Long
   FEMMatEvalCalls = 0: FEMMatEvalElements = 0: FEMMatDeclines = 0
   FEMMatDryWaterElements = 0
+  FEMMatSerialAfterDeclineCalls = 0: FEMMatEvalAttemptedElements = 0#: mEvalAttemptsAvailable = False
   FEMMatTangentCalls = 0: FEMMatTangentElements = 0: FEMMatFallbacks = 0
   FEMKernResetCounts
   For i = 0 To 7: FEMMatDeclineReason(i) = 0: Next i
@@ -58,6 +61,7 @@ End Sub
 
 Public Sub FEMMatBeginEvalPass()
   mMatTableFresh = False
+  mEvalDeclineCount = 0: mEvalSerialAfterDecline = False
 End Sub
 
 Public Function FEMMatStatusText() As String
@@ -67,6 +71,12 @@ Public Function FEMMatStatusText() As String
       ",substep=" & CStr(FEMMatDeclineReason(4)) & ",point=" & CStr(FEMMatDeclineReason(5)) & ",fp=" & CStr(FEMMatDeclineReason(6)) & _
       ",dof=" & CStr(FEMMatDeclineReason(7)) & "];tangent_calls=" & CStr(FEMMatTangentCalls) & ";tangent_elements=" & CStr(FEMMatTangentElements) & _
       ";fallback=" & CStr(FEMMatFallbacks) & ";dry_water_elements=" & CStr(FEMMatDryWaterElements) & ")"
+    FEMMatStatusText = FEMMatStatusText & ";serial_after_decline=" & CStr(FEMMatSerialAfterDeclineCalls)
+    If mEvalAttemptsAvailable Then
+      FEMMatStatusText = FEMMatStatusText & ";attempted_elements=" & CStr(FEMMatEvalAttemptedElements)
+    Else
+      FEMMatStatusText = FEMMatStatusText & ";attempted_elements=UNAVAILABLE"
+    End If
   Else
     FEMMatStatusText = "VBA(" & mReason & ")"
   End If
@@ -255,10 +265,13 @@ Public Function FEMMatEval(ByVal kStart As Long, ByRef incrementBase() As Double
   If Not FEMMatEvaluationAvailable() Then Exit Function
   If kStart < 0 Or kStart >= NumberOfElement Then Exit Function
   runEnd = NumberOfElement
+  ' After two declines in this force evaluation, use one-element DLL calls.
+  ' This bounds discarded parallel work without changing commit/force order.
+  If mEvalSerialAfterDecline Then runEnd = kStart + 1
   If GWActive Then
     If Not GWNativeDryElement(kStart) Then Exit Function
     runEnd = kStart + 1
-    Do While runEnd < NumberOfElement
+    Do While Not mEvalSerialAfterDecline And runEnd < NumberOfElement
       If Not GWNativeDryElement(runEnd) Then Exit Do
       runEnd = runEnd + 1
     Loop
@@ -284,6 +297,12 @@ Public Function FEMMatEval(ByVal kStart As Long, ByRef incrementBase() As Double
   r = SfmEval(VarPtr(mPar(0)), kStart)
   If r < kStart Or r > runEnd Then FEMMatDisable "EVAL_RC_" & CStr(r): Exit Function
   FEMMatEvalCalls = FEMMatEvalCalls + 1
+  If mEvalSerialAfterDecline Then FEMMatSerialAfterDeclineCalls = FEMMatSerialAfterDeclineCalls + 1
+  ' Optional API-4 diagnostic slot; older DLLs leave it zero.
+  If mOut(10) > 0 Then
+    mEvalAttemptsAvailable = True
+    FEMMatEvalAttemptedElements = FEMMatEvalAttemptedElements + CDbl(mOut(10))
+  End If
   If mOut(7) > 0 Then
     FEMMatEvalElements = FEMMatEvalElements + CLng(mOut(7))
     If GWActive Then FEMMatDryWaterElements = FEMMatDryWaterElements + CLng(mOut(7))
@@ -297,6 +316,8 @@ Public Function FEMMatEval(ByVal kStart As Long, ByRef incrementBase() As Double
   End If
   If mOut(8) >= 0 Then FailureElement = CLng(mOut(8))
   If r < runEnd Then
+    mEvalDeclineCount = mEvalDeclineCount + 1
+    If mEvalDeclineCount >= 2 Then mEvalSerialAfterDecline = True
     FEMMatDeclines = FEMMatDeclines + 1
     reason = CLng(mOut(9))
     If reason >= 0 And reason <= 7 Then FEMMatDeclineReason(reason) = FEMMatDeclineReason(reason) + 1
