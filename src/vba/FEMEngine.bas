@@ -1458,6 +1458,9 @@ Private Function NextFsByBracket(ByVal fsLower As Double, ByVal fsUpper As Doubl
 End Function
 
 Private Sub P3PublishFos(ByVal fsPass As Double, ByVal fsFail As Double, ByVal haveFail As Boolean, Optional ByVal analyticUpper As Boolean = False)
+  Dim displayFormat As String
+  displayFormat = "0.000"
+  If analyticUpper Then displayFormat = "0.000000"
   P3FosPass = fsPass
   If haveFail And analyticUpper Then
     P3FosInterpretation = "FEM_ANALYTIC_UPPER_INTERVAL"
@@ -1473,15 +1476,15 @@ Private Sub P3PublishFos(ByVal fsPass As Double, ByVal fsFail As Double, ByVal h
     P3FosFail = fsFail
     P3FosWidth = fsFail - fsPass
     P3FosMid = 0.5 * (fsPass + fsFail)
-    P3SrmNote = "FOS_PASS=" & Format$(fsPass, "0.000")
+    P3SrmNote = "FOS_PASS=" & Format$(fsPass, displayFormat)
     If analyticUpper Then
-      P3SrmNote = P3SrmNote & " FOS_UPPER=" & Format$(fsFail, "0.000") & " UPPER_ROLE=ANALYTIC_SURFACE_BOUND"
+      P3SrmNote = P3SrmNote & " FOS_UPPER=" & Format$(fsFail, displayFormat) & " UPPER_ROLE=ANALYTIC_SURFACE_BOUND"
     Else
       P3SrmNote = P3SrmNote & " FOS_FAIL=" & Format$(fsFail, "0.000")
     End If
-    P3SrmNote = P3SrmNote & " FOS_MID=" & Format$(P3FosMid, "0.000")
-    P3SrmNote = P3SrmNote & " FOS_WIDTH=" & Format$(P3FosWidth, "0.000")
-    P3SrmNote = P3SrmNote & " FOS=" & Format$(P3FosMid, "0.000") & " ± " & Format$(P3FosWidth * 0.5, "0.000")
+    P3SrmNote = P3SrmNote & " FOS_MID=" & Format$(P3FosMid, displayFormat)
+    P3SrmNote = P3SrmNote & " FOS_WIDTH=" & Format$(P3FosWidth, displayFormat)
+    P3SrmNote = P3SrmNote & " FOS=" & Format$(P3FosMid, displayFormat) & " ± " & Format$(P3FosWidth * 0.5, displayFormat)
   Else
     P3FosFail = 0#
     P3FosMid = fsPass
