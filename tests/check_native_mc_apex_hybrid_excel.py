@@ -68,6 +68,8 @@ def main():
     parser.add_argument('--book', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--element-type', choices=['Q8', 'T6'], default='T6')
+    parser.add_argument('--allow-legacy-c0-fallback', action='store_true',
+                        help='Expect older DLLs to decline c=0, psi=0 material updates')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     book, out = args.book.resolve(), args.out.resolve()
@@ -100,7 +102,11 @@ def main():
     assert 'TENSION_APEX_VBA_MATERIAL' in baseline['native']
     native_count = int(re.search(r'dry_water_elements=(\d+)', hybrid['native'])[1])
     apex_declines = int(re.search(r'point=(\d+)', hybrid['native'])[1])
-    assert native_count > 0 and apex_declines > 0, hybrid['native']
+    if args.allow_legacy_c0_fallback:
+        material_declines = int(re.search(r'material=(\d+)', hybrid['native'])[1])
+        assert native_count == 0 and material_declines > 0, hybrid['native']
+    else:
+        assert native_count > 0 and apex_declines > 0, hybrid['native']
     du = float(np.max(abs(np.array(baseline['disp']) - hybrid['disp'])))
     a = np.array(baseline['stress']).reshape(-1, 17)
     b = np.array(hybrid['stress']).reshape(-1, 17)

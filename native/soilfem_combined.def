@@ -1,6 +1,7 @@
 LIBRARY soilfem_native_x64
 EXPORTS
     sfm_init
+    sfm_c0_normalization
     sfm_eval
     sfm_tangent
     sfm_band_scatter

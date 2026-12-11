@@ -257,7 +257,7 @@ static int spectral(double tSx, double tSy, double tSz, double tTxy, const mp_ma
 
 /* P2MaterialPointUpdate with PreferredSubsteps = 1 (cached constants).
  * return 1 handled (elastic or regular spectral), 0 decline */
-static int mp_update(const double prev[4], const double de[3], const mp_mat *m, mp_out *o, int *elasticFast) {
+static int mp_update_raw(const double prev[4], const double de[3], const mp_mat *m, mp_out *o, int *elasticFast) {
   double tS[4], yv, smax, smid, smin, ang, ys; int i;
   for (i = 0; i < 4; i++) if (!is_finite(prev[i])) return 0;
   for (i = 0; i < 3; i++) if (!is_finite(de[i])) return 0;
@@ -298,6 +298,36 @@ static int mp_update(const double prev[4], const double de[3], const mp_mat *m, 
     *elasticFast = 0;
     return 1;
   }
+}
+
+/* Match the VBA stress-amplitude normalization before any absolute tolerances.
+ * Only homogeneous c=0, psi=0 returns change; a declined return still runs in VBA. */
+__declspec(dllexport) int32_t __stdcall sfm_c0_normalization(void) { return 1; }
+
+static int mp_update(const double prev[4], const double de[3], const mp_mat *m, mp_out *o, int *elasticFast) {
+  double norm = 0.0, v, p[4], e[3]; int i, rc;
+  if (m->coh != 0.0 || m->sinPsi != 0.0 || m->sinPhi <= 0.0)
+    return mp_update_raw(prev, de, m, o, elasticFast);
+  for (i = 0; i < 4; i++) {
+    if (!is_finite(prev[i])) return 0;
+    v = ABS(prev[i]); if (v > norm) norm = v;
+  }
+  for (i = 0; i < 3; i++) {
+    if (!is_finite(de[i])) return 0;
+    v = (xd)m->young * ABS(de[i]); if (v > norm) norm = v;
+  }
+  if (!is_finite(norm) || norm == 0.0) return mp_update_raw(prev, de, m, o, elasticFast);
+  for (i = 0; i < 4; i++) p[i] = (xd)prev[i] / norm;
+  for (i = 0; i < 3; i++) e[i] = (xd)de[i] / norm;
+  rc = mp_update_raw(p, e, m, o, elasticFast);
+  if (!rc) return 0;
+  for (i = 0; i < 4; i++) {
+    o->stress[i] = (xd)o->stress[i] * norm;
+    o->plastic[i] = (xd)o->plastic[i] * norm;
+  }
+  for (i = 0; i < 3; i++) o->pr[i] = (xd)o->pr[i] * norm;
+  o->mult = (xd)o->mult * norm; o->yieldf = (xd)o->yieldf * norm;
+  return rc;
 }
 
 /* ---------- element memory access (VBA Element_Data, column-major) ---------- */

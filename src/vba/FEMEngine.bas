@@ -6671,7 +6671,7 @@ Private Function P2FillFiniteDifferenceTangent(ByRef inputState As P2_MaterialPo
   P2FillFiniteDifferenceTangent = True
 End Function
 
-Public Function P2MaterialPointUpdate(ByRef inputState As P2_MaterialPointInput, ByRef outputState As P2_MaterialPointOutput, Optional ByVal allowAssociatedElasticCorrection As Boolean = False, Optional ByVal linearElastic As Boolean = False)
+Private Function P2MaterialPointUpdateUnscaled(ByRef inputState As P2_MaterialPointInput, ByRef outputState As P2_MaterialPointOutput, Optional ByVal allowAssociatedElasticCorrection As Boolean = False, Optional ByVal linearElastic As Boolean = False)
   Dim stepInput As P2_MaterialPointInput, stepOutput As P2_MaterialPointOutput, failureOutput As P2_MaterialPointOutput
   Dim currentSx As Double, currentSy As Double, currentSz As Double, currentTxy As Double
   Dim totalPlastic(0 To 3) As Double, totalLambda As Double
@@ -6684,7 +6684,7 @@ Public Function P2MaterialPointUpdate(ByRef inputState As P2_MaterialPointInput,
   Dim maximumMode As Long, minimumMode As Long, piValue As Double
   P2ResetOutput outputState
   AccelMaterialCalls = AccelMaterialCalls + 1
-  P2MaterialPointUpdate = False
+  P2MaterialPointUpdateUnscaled = False
   If Not P2ValidateInput(inputState, outputState) Then Exit Function
   maxSubsteps = inputState.maxSubsteps
   If maxSubsteps <= 0 Then maxSubsteps = 1
@@ -6739,7 +6739,7 @@ Public Function P2MaterialPointUpdate(ByRef inputState As P2_MaterialPointInput,
     outputState.UsedSubsteps = 1
     AccelNoteSubsteps 1
     P3ElasticFastCount = P3ElasticFastCount + 1
-    P2MaterialPointUpdate = True
+    P2MaterialPointUpdateUnscaled = True
     Exit Function
   End If
   stepCount = 1
@@ -6812,7 +6812,7 @@ RetryMaterialDerivative:
     If stepCount >= maxSubsteps Then
       P2CopyOutput failureOutput, outputState
       outputState.converged = False
-      P2MaterialPointUpdate = False
+      P2MaterialPointUpdateUnscaled = False
       Exit Function
     End If
     stepCount = stepCount * 2
@@ -6836,7 +6836,6 @@ RetryMaterialDerivative:
   outputState.iterations = totalIterations
   outputState.UsedSubsteps = stepCount
   outputState.AlgorithmicTangentReady = (stepCount = 1 And stepOutput.AlgorithmicTangentReady)
-  AccelNoteSubsteps stepCount
   outputState.tangent(0, 0) = stepOutput.tangent(0, 0)
   outputState.tangent(0, 1) = stepOutput.tangent(0, 1)
   outputState.tangent(0, 2) = stepOutput.tangent(0, 2)
@@ -6891,7 +6890,9 @@ RetryMaterialDerivative:
     outputState.principalAngle = angle * 180# / piValue
     outputState.YieldFunction = yieldValue
   End If
-  P2MaterialPointUpdate = True
+  ' Count the accepted integration once, after derivative retries/rejection.
+  AccelNoteSubsteps stepCount
+  P2MaterialPointUpdateUnscaled = True
 End Function
 
 Public Function P2IsPlasticState(ByRef outputState As P2_MaterialPointOutput) As Boolean
@@ -7763,4 +7764,44 @@ Private Function P3InitializeK0(ByVal parameter As String) As Boolean
   P3FinalInternalForce = internal
   P3GravityCommitted = True: P3PlanHasGravity = True: P3PlanHasApply = False
   P3InitializeK0 = True
+End Function
+
+' c=0, psi=0 is homogeneous in stress and strain amplitude. Evaluate
+' at unit stress scale so absolute numerical floors cannot turn a small
+' plastic/apex return into an elastic one. E, nu, phi, psi and flow are unchanged.
+Public Function P2MaterialPointUpdate(ByRef inputState As P2_MaterialPointInput, ByRef outputState As P2_MaterialPointOutput, Optional ByVal allowAssociatedElasticCorrection As Boolean = False, Optional ByVal linearElastic As Boolean = False)
+ Dim x As P2_MaterialPointInput,y As P2_MaterialPointOutput
+ Dim stressNorm As Double,v As Double,i As Long,ok As Boolean
+ On Error GoTo OriginalUpdate
+ If linearElastic Or inputState.cohesion<>0# Or inputState.dilationAngle<>0# Or inputState.frictionAngle<=0# Then GoTo OriginalUpdate
+ If Not P2IsFinite(inputState.young) Or inputState.young<=0# Then GoTo OriginalUpdate
+ For i=0 To 3
+  If Not P2IsFinite(inputState.PreviousStress(i)) Then GoTo OriginalUpdate
+  v=Abs(inputState.PreviousStress(i)):If v>stressNorm Then stressNorm=v
+ Next i
+ For i=0 To 2
+  If Not P2IsFinite(inputState.StrainIncrement(i)) Then GoTo OriginalUpdate
+  v=inputState.young*Abs(inputState.StrainIncrement(i)):If v>stressNorm Then stressNorm=v
+ Next i
+ If Not P2IsFinite(stressNorm) Or stressNorm=0# Then GoTo OriginalUpdate
+ x=inputState
+ For i=0 To 3:x.PreviousStress(i)=x.PreviousStress(i)/stressNorm:Next i
+ For i=0 To 2:x.StrainIncrement(i)=x.StrainIncrement(i)/stressNorm:Next i
+ On Error GoTo 0
+ ok=P2MaterialPointUpdateUnscaled(x,y,allowAssociatedElasticCorrection,linearElastic)
+ outputState=y
+ For i=0 To 3
+  outputState.Stress(i)=outputState.Stress(i)*stressNorm
+  outputState.TrialStress(i)=outputState.TrialStress(i)*stressNorm
+  outputState.PlasticStrain(i)=outputState.PlasticStrain(i)*stressNorm
+ Next i
+ For i=0 To 2:outputState.PrincipalStress(i)=outputState.PrincipalStress(i)*stressNorm:Next i
+ outputState.PlasticMultiplier=outputState.PlasticMultiplier*stressNorm
+ outputState.TrialYieldFunction=outputState.TrialYieldFunction*stressNorm
+ outputState.YieldFunction=outputState.YieldFunction*stressNorm
+ P2MaterialPointUpdate=ok
+ Exit Function
+OriginalUpdate:
+ Err.Clear:On Error GoTo 0
+ P2MaterialPointUpdate=P2MaterialPointUpdateUnscaled(inputState,outputState,allowAssociatedElasticCorrection,linearElastic)
 End Function

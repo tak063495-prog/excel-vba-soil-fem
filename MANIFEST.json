@@ -11466,13 +11466,13 @@
   },
   {
     "path": "native/soilfem_combined.def",
-    "bytes": 252,
-    "sha256": "51b2391315cd7b719054b024c6129201ec23e59fb34e61cbac960aea29938645"
+    "bytes": 489,
+    "sha256": "ade0e70fbb2bb447d23fd3b0225db5f41b20276d6c0ee875bbcd51590ce4781e"
   },
   {
     "path": "native/soilfem_mat.c",
-    "bytes": 48131,
-    "sha256": "9cfc9aa71303315293e76fe90bcc1bd6bffe16b04c263673175791a07cc2e0a1"
+    "bytes": 66656,
+    "sha256": "906b51d5cc4b8eec64c9133783ad4be88b3ead5a9cf5641012614985f359a65d"
   },
   {
     "path": "native/soilfem_mat_x64.dll",
@@ -11511,8 +11511,8 @@
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 367891,
-    "sha256": "9cf6124b9053842fec9d385fa925247eb866a2f83407d69f5747c13020131ab0"
+    "bytes": 370340,
+    "sha256": "bf5400594e81863a424a6469cb64b91054fbdfc898d5014a9cb4f54d8022eb02"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -11591,8 +11591,8 @@
   },
   {
     "path": "src/vba/FEMNativeMat.bas",
-    "bytes": 23764,
-    "sha256": "3c581cdedc9a79593b789996f4c8a68af245be9ee2c1c8d0647e6b32c436c517"
+    "bytes": 24158,
+    "sha256": "41e175e57ab4ebfe948f0349fa1910543be809868850bbb804959901bcba7a81"
   },
   {
     "path": "src/vba/FEMPlasticLog.bas",
@@ -16631,8 +16631,8 @@
   },
   {
     "path": "tests/check_native_mc_apex_hybrid_excel.py",
-    "bytes": 6213,
-    "sha256": "12321bd0ce6fe849e8899b10425375828ebd84851abe7f5b47071461be7ff6f6"
+    "bytes": 6589,
+    "sha256": "159913d8ae4c5889f3cda0a251831e7b0a64eebf582a4033f95a2108d3d7d60f"
   },
   {
     "path": "tests/check_native_mc_apex_state_excel.py",
@@ -16731,13 +16731,13 @@
   },
   {
     "path": "tests/check_material_derivative_substeps_excel.py",
-    "bytes": 6835,
-    "sha256": "9b6a257152de968000f9c3e981d06a95b9f3b03703d897ee6d7a4b46decb5dd7"
+    "bytes": 8451,
+    "sha256": "c56c1a9848130db96b4eb3bba95d623e983c6cb0df1eed5d9c79154bab81f76c"
   },
   {
     "path": "docs/MATERIAL_DERIVATIVE_SUBSTEPS.md",
-    "bytes": 2785,
-    "sha256": "aec2bbf32f2ddb724eaf61967bed6d58c972d5ba7429351cf8972de1381ffde0"
+    "bytes": 3771,
+    "sha256": "19bba569f8f93f8e85299df8abb25e18c3d7961db77f65065e5e939dd79191ed"
   },
   {
     "path": "docs/verification/material_derivative_substeps_20261212.json",
@@ -16758,5 +16758,25 @@
     "path": "tests/check_near_apex_edge_excel.py",
     "bytes": 7024,
     "sha256": "5ed846f332e59dc25d6ce56b9032e7b807d42ab0d1e213e41a9ea0b65acdf90d"
+  },
+  {
+    "path": "docs/COHESIONLESS_STRESS_SCALING.md",
+    "bytes": 2548,
+    "sha256": "b7e6258aa96e9c4e3bec3e0af04bedb590a225bb9fc5b4508528420ef49b8140"
+  },
+  {
+    "path": "docs/verification/cohesionless_scaling_20261212.json",
+    "bytes": 9466,
+    "sha256": "d1eb1fd9f5107a06d66b1df8c0230dd6f8e316202f3ca1f3bee293d2c44798de"
+  },
+  {
+    "path": "docs/verification/material_derivative_counters_20261212.json",
+    "bytes": 2839,
+    "sha256": "bd6eb3b0a2cc0cbb64118355f070dfee2fd054e6202c3250bd573dc45ee6279b"
+  },
+  {
+    "path": "tests/check_cohesionless_scaling_excel.py",
+    "bytes": 6193,
+    "sha256": "511f24aa6ae8d098c97a22e6c73a03c9552e4b0b19e34e50522239322624753c"
   }
 ]
