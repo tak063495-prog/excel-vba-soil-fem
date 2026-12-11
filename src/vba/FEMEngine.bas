@@ -3095,6 +3095,21 @@ Private Function P3ConfiguredInitialStep(ByVal legacyStep As Double) As Double
   If count > 0# Then P3ConfiguredInitialStep = 1# / count
 End Function
 
+Private Function P3ConfiguredMaximumStep() As Double
+  Dim raw As String, maximum As Double
+  On Error GoTo InvalidSetting
+  raw = P6ReadTextSetting("STATIC_MAX_STEP", CStr(P3_MAX_STEP_SIZE))
+  If Not IsNumeric(raw) Then GoTo InvalidSetting
+  maximum = CDbl(raw)
+  If Not P2IsFinite(maximum) Or maximum < P3_MIN_STEP_FACTOR Or maximum > 1# Then GoTo InvalidSetting
+  P3ConfiguredMaximumStep = maximum
+  Exit Function
+InvalidSetting:
+  If Err.Number <> 0 And Err.Number <> 6 And Err.Number <> 13 Then Err.Raise Err.Number, Err.Source, Err.Description
+  Err.Clear
+  Err.Raise vbObjectError + 3272, "P3ConfiguredMaximumStep", "STATIC_MAX_STEP must be between 0.000001 and 1."
+End Function
+
 Private Sub P3AcceptedNewtonStep(ByRef stepSize As Double, ByVal iterations As Long, ByVal recoveryRatio As Double, ByRef action As String)
   If iterations <= 2 Then
     stepSize = stepSize * 1.5: action = "GROW_1_5"
@@ -3123,7 +3138,7 @@ Private Function P3RunLoadStages() As Boolean
   Dim failedIncrement As Long, failedIteration As Long, failedStatus As String, failedMessage As String
   Dim hasSelfWeight As Boolean, hasAppliedLoad As Boolean, hasPrescribedDisp As Boolean
   Dim selfWeightSquare As Double, appliedSquare As Double, previousDisplacementForceSquare As Double
-  Dim lockedForceSquare As Double
+  Dim lockedForceSquare As Double, maximumStep As Double
   Dim converged As Boolean, boundaryOk As Boolean
   Dim wantGravity As Boolean, wantApply As Boolean
   Dim lineSearchRebuildUsed As Boolean
@@ -3136,6 +3151,7 @@ Private Function P3RunLoadStages() As Boolean
   Dim elWinRes As Double, elWinIter As Long, elRate As Double, elNeed As Double
   P3IncoElasticCorrection = False
   P3ApplyNewtonPolicy P3RunLogKind
+  maximumStep = P3ConfiguredMaximumStep()
   GWBeginLoad
   If P3SrmEnabled Then P6SolverEvent "SRM_MATERIAL_FORCE", "hourglass_force=False;newton_hourglass_tangent=False;elastic_hourglass_tangent=iteration_regularization"
   P3ResetFailureDiagnostics
@@ -3208,7 +3224,7 @@ Private Function P3RunLoadStages() As Boolean
     stepSize = P3ConfiguredInitialStep(stepSize)
     elasticPreference = P6PreferElasticStart()
     If elasticPreference Then P6SolverEvent "ELASTIC_CORRECTION_START", "reason=LARGE_GMRES;dof=" & CStr(nDof) & ";force_law=NONASSOCIATED_UNCHANGED"
-    If stepSize > P3_MAX_STEP_SIZE Then stepSize = P3_MAX_STEP_SIZE
+    If stepSize > maximumStep Then stepSize = maximumStep
     If stepSize < P3_MIN_STEP_FACTOR Then stepSize = P3_MIN_STEP_FACTOR
     AccelResetStage
     P3AccelResetAA
@@ -3505,8 +3521,8 @@ P3NextGlobalIteration:
           stepSize = boundedNextStep
           logStepAction = logStepAction & "|RECOVERY_RESTORE"
         End If
-        If stepSize > P3_MAX_STEP_SIZE Then
-          stepSize = P3_MAX_STEP_SIZE
+        If stepSize > maximumStep Then
+          stepSize = maximumStep
           logStepAction = logStepAction & "|MAX_CAP"
         End If
         If stepSize > 1# - stageFactor And (1# - stageFactor) > 0# Then

@@ -80,6 +80,7 @@ Private Function FEMUiValidationRule(ByVal keyName As String, ByVal rowNo As Lon
     Case "MESH_QUALITY_MAX_ANGLE_DEG": FEMUiValidationRule = "=AND(ISNUMBER(" & c & ")," & c & ">0," & c & "<180)"
     Case "MESH_REPAIR_DAMPING", "ADAPT_MARK_FRACTION": FEMUiValidationRule = "=AND(ISNUMBER(" & c & ")," & c & ">=0," & c & "<=1)"
     Case "MESH_REPAIR_IMPROVEMENT_TOLERANCE", "MESH_TERRAIN_COUNT_MIN", "MESH_TERRAIN_COUNT_MAX": FEMUiValidationRule = "=AND(ISNUMBER(" & c & ")," & c & ">=0)"
+    Case "STATIC_MAX_STEP": FEMUiValidationRule = "=AND(ISNUMBER(" & c & ")," & c & ">=0.000001," & c & "<=1)"
     Case "STATIC_INITIAL_STEPS": FEMUiValidationRule = "=AND(ISNUMBER(" & c & ")," & c & ">=0," & c & "<=100000," & c & "=INT(" & c & "))"
     Case "NONSYM_ELASTIC_START_DOF": FEMUiValidationRule = "=AND(ISNUMBER(" & c & ")," & c & ">=0," & c & "=INT(" & c & "))"
     Case "SOLVER_TOLERANCE", "SOLVER_REEVAL_DOF_THRESHOLD", "SOLVER_MEMORY_LIMIT_MB": FEMUiValidationRule = "=AND(ISNUMBER(" & c & ")," & c & ">0)"
@@ -149,6 +150,7 @@ Private Function FEMUiValidationAccepts(ByVal keyName As String, ByVal value As 
   x = CDbl(value): k = UCase$(Trim$(keyName))
   Select Case k
     Case "MESH_NX", "MESH_NY", "MESH_MATERIAL", "SOLVER_MAX_ITERATIONS", "SOLVER_GMRES_RESTART": FEMUiValidationAccepts = (x >= 1# And x <= 2147483647# And x = Fix(x))
+    Case "STATIC_MAX_STEP": FEMUiValidationAccepts = (x >= P3_MIN_STEP_FACTOR And x <= 1#)
     Case "STATIC_INITIAL_STEPS": FEMUiValidationAccepts = (x >= 0# And x <= 100000# And x = Fix(x))
     Case "MESH_REPAIR_MAX_ITERATIONS": FEMUiValidationAccepts = (x >= 1# And x <= 50# And x = Fix(x))
     Case "MESH_REPAIR_ANGLE_ITERATIONS": FEMUiValidationAccepts = (x >= 1# And x <= 5000# And x = Fix(x))

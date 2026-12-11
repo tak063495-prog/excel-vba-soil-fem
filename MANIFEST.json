@@ -11511,8 +11511,8 @@
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 364070,
-    "sha256": "e18965b48b09e2a3b30c7aea15bca6845aaaffdf6cc1e8159d804e4e6a6e6d5a"
+    "bytes": 364818,
+    "sha256": "cae05138b4404de083f33a4bc69240d8beb0637bf12199c27d5e5b98f3d99d01"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -11561,8 +11561,8 @@
   },
   {
     "path": "src/vba/FEMIo.bas",
-    "bytes": 200572,
-    "sha256": "3c755f9f6d0dcf8266df4c14fe19433b1bf38785b0ca2afe86c6d2cf19db6bc5"
+    "bytes": 200859,
+    "sha256": "ebd57ef9b3a2385d3871a3d77e225673718f70b92eeb6bce3f0ab27660fa56c4"
   },
   {
     "path": "src/vba/FEMJointWater.bas",
@@ -11686,8 +11686,8 @@
   },
   {
     "path": "src/vba/FEMUiValidation.bas",
-    "bytes": 15673,
-    "sha256": "2182839bac960fece6be6f52a19bcebd3956ea793bd1ad0d0d97a95a2932f893"
+    "bytes": 15877,
+    "sha256": "48c7700b08e219201937f270b3930d7bdb74a4785faea5c5b788067e41a15f11"
   },
   {
     "path": "src/vba/FEMViewIncrement.bas",
@@ -14906,8 +14906,8 @@
   },
   {
     "path": "docs/static_step_policy.md",
-    "bytes": 1471,
-    "sha256": "7aeffadb82169b4a927bd6743d5ff016583c5289ac28bb096773a4ad4f589a50"
+    "bytes": 2134,
+    "sha256": "b485874b596b720b9bc73b95a75b412d137406c4a0d5acdc08825851c96357c6"
   },
   {
     "path": "docs/static_water_density_and_recovery.md",
@@ -15421,8 +15421,8 @@
   },
   {
     "path": "tests/check_static_step_policy.py",
-    "bytes": 2901,
-    "sha256": "7adceed444da4ef9b5a467c65222a0f64b71af8d9c333ad68b9498f1369b61b0"
+    "bytes": 3592,
+    "sha256": "680a19e1ef499bfe1b388dfc9466dca4149f165e2cf986f8415778486c6e61d9"
   },
   {
     "path": "tests/check_t6_patch_scope.py",
@@ -16698,5 +16698,15 @@
     "path": "docs/verification/material_residual_jacobian_20261211.json",
     "bytes": 3317,
     "sha256": "d25452d342b40621a2eafccdce0ada1c1a2c2a20689d70fe5d1dfca5bebda123"
+  },
+  {
+    "path": "tests/check_static_max_step_excel.py",
+    "bytes": 2845,
+    "sha256": "bcc1bd5ba0133c7ccc36bbabb17879716a72e70c2878e585bc5fea329eb1237e"
+  },
+  {
+    "path": "docs/verification/static_max_step_20261211.json",
+    "bytes": 5933,
+    "sha256": "4614f2b1dd1915e18ba36282d5e7a3254cc5f2f37176e4500c01cb26f954c25d"
   }
 ]

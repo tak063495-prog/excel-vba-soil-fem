@@ -9,6 +9,7 @@ ap.add_argument('--out',type=Path,required=True)
 a=ap.parse_args(); root=Path(__file__).resolve().parents[1]
 a.out=a.out.resolve(); a.out.mkdir(parents=True,exist_ok=False)
 dest=a.out/'static_step_audit.xlsm'; shutil.copy2(a.book,dest)
+win32com.client.gencache.GetClassForCLSID=lambda _:None
 app=win32com.client.DispatchEx('Excel.Application')
 app.DisplayAlerts=False; app.EnableEvents=False; w=None
 try:
@@ -32,6 +33,14 @@ Public Function StaticInitialAudit(ByVal legacy As Double) As Variant
 Invalid:
  StaticInitialAudit="ERROR|" & CStr(Err.Number)
 End Function
+Public Function StaticMaximumAudit() As Variant
+ On Error GoTo Invalid
+ StaticMaximumAudit=P3ConfiguredMaximumStep()
+ Exit Function
+Invalid:
+ StaticMaximumAudit="ERROR|" & CStr(Err.Number)
+End Function
+
 ''')
  cc=app.VBE.CommandBars.FindControl(1,578)
  if cc.Enabled:cc.Execute()
@@ -52,6 +61,13 @@ End Function
   if count<0 or count>100000 or int(count)!=count:assert str(value).startswith('ERROR|'),(count,value)
   else:assert abs(value-(1./count if count else .05))<1e-14,(count,value)
   results.append({'initial_steps':count,'value':value})
+ assert abs(app.Run(prefix+'StaticMaximumAudit')-.2)<1e-14
+ for maximum in (.000001,.05,.2,1.,0.,-1.,1.01,.0000001):
+  app.Run(prefix+'FEMWriteNumericSetting','STATIC_MAX_STEP',maximum)
+  value=app.Run(prefix+'StaticMaximumAudit')
+  if maximum<.000001 or maximum>1:assert str(value).startswith('ERROR|'),(maximum,value)
+  else:assert abs(value-maximum)<1e-14,(maximum,value)
+  results.append({'maximum_step':maximum,'value':value})
  record={'status':'PASS','cases':results}
  (a.out/'results.json').write_text(json.dumps(record,indent=2),encoding='utf-8')
  print('PASS',len(results),'actual VBA step-policy cases',flush=True)
