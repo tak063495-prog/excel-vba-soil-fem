@@ -84,6 +84,65 @@ def test_counts_are_recomputed_and_source_not_saved(source):
     assert g['ground'][1][0]==g['ground'][2][0]  # vertical face retained
 
 
+@pytest.mark.parametrize('q,selector,expected_force',[(10,3,-20),(10,1,-20),(10,2,0),(0,None,0),(None,None,0)])
+def test_positive_load_selection_and_resultants(source,q,selector,expected_force):
+    from exssas_soil import soil_fixture
+    path,_,data=source
+    data['LOAD'].update(E5=q,F5=selector)
+    if not q:
+        data['LOAD']['C5']=None;data['LOAD']['D5']=None
+    g=read_ground(path)
+    f=soil_fixture(g,mesh_ground(g,.4,split_water=False),young=10000,poisson=.3,dilation=0)
+    assert f['provenance']['active_vertical_load_kN']==pytest.approx(expected_force)
+    assert f['provenance']['active_load_moment_kNm']==pytest.approx(3*expected_force)
+    assert any(s[1]=='LOAD' for s in f['stages'])==bool(expected_force)
+
+
+def test_load_formula_selects_later_positive_rows(source):
+    path,_,data=source
+    data['LOAD'].update(E5=0,C5=None,D5=None,F5=None,C7=2,D7=4,E7=10,F7=3)
+    g=read_ground(path)
+    assert len(g['loads'])==1 and g['loads'][0]['q']==10
+    assert g['source']['cells']['LOAD!G3']==1
+    data['LOAD']['G3']=1
+    with pytest.raises(ValueError,match='contiguous positive'):read_ground(path)
+
+
+@pytest.mark.parametrize('count',[None,0,1])
+def test_negative_load_is_rejected_at_source_cell(source,count):
+    path,_,data=source;data['LOAD']['E5']=-10
+    if count is not None:data['LOAD']['G3']=count
+    with pytest.raises(ValueError,match=r'LOAD!E5: value must be >= 0'):read_ground(path)
+
+
+def test_fixed_load_count_must_match_positive_rows(source):
+    path,_,data=source;data['LOAD']['G3']=0
+    with pytest.raises(ValueError,match='count differs'):read_ground(path)
+
+
+def test_positive_load_selected_in_seismic_case(source):
+    from exssas_soil import soil_fixture
+    path,_,data=source;data['INPUT'].update(F16=2,H18=0);data['LOAD']['F5']=2
+    g=read_ground(path)
+    f=soil_fixture(g,mesh_ground(g,.4,split_water=False),young=10000,poisson=.3,dilation=0)
+    assert g['case']=='SEISMIC' and f['provenance']['active_vertical_load_kN']==pytest.approx(-20)
+
+
+def test_requested_mesh_angle_is_measured_and_enforced():
+    from exssas_ground import audit_geometry
+    def ground(y):
+        g=dict(kh=0,gamma_water=10,ground=[[0,2],[4,2]],water=[[0,-1],[4,-1]],loads=[],
+               layers=[dict(id=1,polygon=[[0,0],[4,0],[4,y],[0,2],[0,0]],cohesion=100,phi=30,gamma_t=18,gamma_sat=20),
+                       dict(id=2,polygon=[[0,2],[4,y],[4,2],[0,2]],cohesion=100,phi=30,gamma_t=18,gamma_sat=20)])
+        g['audit']=audit_geometry(g);return g
+    with pytest.raises(ValueError,match=r'minimum angle 15 deg not met: measured 5\.0006'):
+        mesh_ground(ground(1.65),1,split_water=False,quality_angle=15)
+    m=mesh_ground(ground(1.65),1,split_water=False,quality_angle=0)
+    assert m['measured_minimum_angle']<6 and m['requested_minimum_angle']==0
+    m=mesh_ground(ground(0),1,split_water=False,quality_angle=15)
+    assert m['measured_minimum_angle']>=15 and m['below_minimum_angle_count']==0
+
+
 @pytest.mark.parametrize('sheet,cell,value',[
     ('SOIL','E6','=1+2'),('SOIL','G6',90),('SOIL','H6',-1),('SOIL','I6',.1),('SOIL','I6',False),('SOIL','F6',17),
     ('POINT','B6',1),('POINT','C5',float('nan')),('SETTING','F4',True),

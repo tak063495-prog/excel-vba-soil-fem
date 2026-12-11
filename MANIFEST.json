@@ -16798,5 +16798,40 @@
     "path": "docs/verification/static_safeguards_20261212.json",
     "bytes": 1531,
     "sha256": "aa076e5a05892e595666d258bff898dc68c0dc72ae75f9fb7d2db5941524d786"
+  },
+  {
+    "path": "tools/exssas_ground.py",
+    "bytes": 21985,
+    "sha256": "06bf90f9b68f4c6815f0654dd14e300da8d285f348559023eb835e08c5f31226"
+  },
+  {
+    "path": "tools/exssas_soil.py",
+    "bytes": 13277,
+    "sha256": "39f81a169c541a74a54b9df63ea92eddf59b831ac4550b4d74d9f5e712f9268c"
+  },
+  {
+    "path": "tests/test_exssas_ground.py",
+    "bytes": 9704,
+    "sha256": "2f15a80484e58202ef3b19afeade65d8a10ebe098c29f8f894c470659a70c1e1"
+  },
+  {
+    "path": "tests/test_exssas_soil.py",
+    "bytes": 5712,
+    "sha256": "a5ce34ddd3e4c48616a7e6b7029721675ff9d11703b405a456c31c3011b049b9"
+  },
+  {
+    "path": "tests/check_exssas_exterior_excel.py",
+    "bytes": 3783,
+    "sha256": "fd1c7fe9e791bb540799205b42ec9ed4fbc223f8b0540fcafb7e4b63ca15020b"
+  },
+  {
+    "path": "docs/EXSSAS_INPUT_VALIDATION.md",
+    "bytes": 1964,
+    "sha256": "7bbcc7c05b06a21f6b85be85ba6d95271f388c7f117e2fa8978a340e1f88586d"
+  },
+  {
+    "path": "docs/verification/exssas_input_validation_20261212.json",
+    "bytes": 1602,
+    "sha256": "3825dedf0999a9bc45cb866648de9a9c5650805cda8af235e03f6049f9ba1326"
   }
 ]

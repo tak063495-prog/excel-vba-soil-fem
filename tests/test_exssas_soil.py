@@ -88,3 +88,15 @@ def test_vertical_ground_pressure_is_explicit_and_has_exact_resultant(source):
     assert qualify(f,r,'INCONSISTENT')['status']=='NUMERICAL_CHECK_ONLY'
     r['metrics'][1]=0
     assert qualify(f,r,'INCONSISTENT')['status']=='REJECTED_EXTERNAL_FORCE_BALANCE'
+
+
+@pytest.mark.parametrize('delta,explicit',[(0,True),(5e-10,True),(2e-9,False)])
+def test_nearly_vertical_water_faces_match_native_auto(source,delta,explicit):
+    path,_,data=source;data['POINT']['D13']=2.5;data['POINT']['C9']+=delta
+    g=read_ground(path);f=soil_fixture(g,mesh_ground(g,.4,split_water=False),young=10000,poisson=.3,dilation=0)
+    assert bool(f['water']['boundaries'])==explicit
+    assert f['provenance']['exterior_water_resultant']['fx_kN']==pytest.approx(1.25/(1-delta),abs=1e-12)
+    # The last water x is excluded even for a vertical wetted-looking face.
+    g['water']=[[1,2.5],[2,2.5]]
+    f=soil_fixture(g,mesh_ground(g,.4,split_water=False),young=10000,poisson=.3,dilation=0)
+    assert not f['water']['boundaries']
