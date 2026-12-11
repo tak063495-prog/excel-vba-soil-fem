@@ -3616,7 +3616,85 @@ Private Sub P6AddSolveProfile(ByVal startedAt As Double, ByVal factorDone As Boo
   End If
 End Sub
 
-Public Function P6SolveResidualRecovery(ByVal damping As Double) As Boolean
+Public Function P6BuildMaterialResidualJacobian(ByRef values() As Double) As Boolean
+  ' Differentiate the material force, not the apex/elastic Newton correction.
+  ' In SRM CalcForce omits hourglass forces. Assemble B^T D_alg B directly
+  ' into a separate CSR value array; zero apex rows/columns are valid here.
+  Dim e As Long, gp As Long, i As Long, j As Long, mat As Long, position As Long
+  Dim km(0 To 15, 0 To 15) As Double, sp(0 To 2, 0 To 15, 0 To 3) As Double
+  Dim weight As Double, extraBytes As Double, errorNumber As Long, errorText As String
+  P6BuildMaterialResidualJacobian = False
+  If Not P3SrmEnabled Or Not P3FlowPolicyIsInconsistent() Then Exit Function
+  If FSActive Or P6MixedUP Or P3HasJointElements Or FaceSupportActive() Then Exit Function
+  If Not P6CSRReady Or Not P6CSRPatternReady Or P6CSRNNZ < 1 Then Exit Function
+  If Not P3IncoElasticCorrection And P6ReadSetting("MC_APEX_CORRECTION", 0#) <> 1# And _
+     P6ReadSetting("MC_ZERO_PSI_C0_TENSION_APEX", 0#) <> 1# Then Exit Function
+  For e = 0 To NumberOfElement - 1
+    If P3IsElementActive(e) Then
+      mat = Elem(e).MatNo
+      If Elem(e).IsJoint Or FEMGroundHasMaterial(mat) Then Exit Function
+    End If
+  Next e
+  extraBytes = CDbl(P6CSRNNZ) * 8#
+  If P6SolverMemoryLimitBytes > 0# Then
+    If P6CSRStorageBytes + extraBytes > P6SolverMemoryLimitBytes Then Exit Function
+  End If
+  On Error GoTo Failed
+  ReDim values(0 To P6CSRNNZ - 1)
+  For e = 0 To NumberOfElement - 1
+    If P3IsElementActive(e) Then
+      mat = Elem(e).MatNo
+      For gp = 0 To 3
+        For i = 0 To 2
+          For j = 0 To 15
+            If Elem(e).SpmatValid(gp) Then
+              sp(i, j, gp) = Elem(e).Spmat(i, j, gp)
+            Else
+              sp(i, j, gp) = Elem(e).Smat(i, j, gp)
+            End If
+          Next j
+        Next i
+      Next gp
+      SetElmStiffness Material(mat).thickness, Material(mat).weight, Elem(e).bMat, sp, km, weight, Elem(e).dj, Elem(e).n
+      For i = 0 To 15
+        For j = 0 To 15
+          position = P6CSRElementPosition(e, i, j)
+          If position >= 0 Then
+            If Not P2IsFinite(km(i, j)) Then Err.Raise vbObjectError + 3532, "FEM.P6BuildMaterialResidualJacobian", "Nonfinite material-force derivative."
+            values(position) = values(position) + km(i, j)
+          End If
+        Next j
+      Next i
+    End If
+  Next e
+  P6BuildMaterialResidualJacobian = True
+  Exit Function
+Failed:
+  errorNumber = Err.Number: errorText = Err.Description
+  Erase values
+  If errorNumber = 18 Then P6RaiseUserCancel
+  If errorNumber = 7 Then Err.Clear: Exit Function
+  Err.Raise errorNumber, "FEM.P6BuildMaterialResidualJacobian", errorText
+End Function
+
+Public Function P6SolveResidualRecovery(ByVal damping As Double, Optional ByVal useMaterialJacobian As Boolean = True) As Boolean
+  Dim materialValues() As Double
+  If damping <= 0# Or Not P2IsFinite(damping) Then Exit Function
+  If Not P6CSRReady Then
+    If Not P6BuildCSRFromElements() Then Exit Function
+  End If
+  If useMaterialJacobian Then
+    If P6BuildMaterialResidualJacobian(materialValues) Then
+      P6SolverEvent "MATERIAL_RESIDUAL_JACOBIAN", "nnz=" & CStr(P6CSRNNZ) & ";apex_elastic_correction=EXCLUDED;force_law=UNCHANGED"
+      P6SolveResidualRecovery = P6SolveResidualRecoveryUsing(damping, materialValues, CDbl(P6CSRNNZ) * 8#)
+      Exit Function
+    End If
+  End If
+  P6SolveResidualRecovery = P6SolveResidualRecoveryUsing(damping, P6CSROriginalValues, 0#)
+End Function
+
+
+Private Function P6SolveResidualRecoveryUsing(ByVal damping As Double, ByRef matrixValues() As Double, ByVal extraWorkspaceBytes As Double) As Boolean
   ' Column-scaled Levenberg-Marquardt direction for the current free residual.
   ' A = S^-1 K^T K S^-1 + damping*I, rhs = S^-1 K^T r.
   ' The plastic operator, primary linear residual and committed state are unchanged.
@@ -3627,11 +3705,9 @@ Public Function P6SolveResidualRecovery(ByVal damping As Double) As Boolean
   Dim kRr As Long, kNres As Double
   Dim stride48 As Long, lowerI48 As Long, lowerJ48 As Long, diagonalI48 As Long
   Dim positionI48 As Long, positionJ48 As Long
-  P6SolveResidualRecovery = False
+  P6SolveResidualRecoveryUsing = False
   If damping <= 0# Or Not P2IsFinite(damping) Then GoTo Rejected
-  If Not P6CSRReady Then
-    If Not P6BuildCSRFromElements() Then GoTo Rejected
-  End If
+  If Not P6CSRReady Then GoTo Rejected
   bw = 2 * BandWidth: If bw > lastDof Then bw = lastDof
   ' Flat storage has the same number of Doubles and work arrays as frozen32.
   ' Keep the original 2D implementation for dimensions beyond a Long flat index.
@@ -3642,16 +3718,16 @@ Public Function P6SolveResidualRecovery(ByVal damping As Double) As Boolean
   If Not P6RecoveryPackedIndexable48(nDof, bw) Then GoTo LegacyDimensions48
   stride48 = bw + 1
   If P6SolverMemoryLimitBytes > 0# Then
-    If P6CSRStorageBytes + CDbl(nDof) * (CDbl(bw + 1) * 8# + 32#) > P6SolverMemoryLimitBytes Then GoTo Rejected
+    If P6CSRStorageBytes + extraWorkspaceBytes + CDbl(nDof) * (CDbl(bw + 1) * 8# + 32#) > P6SolverMemoryLimitBytes Then GoTo Rejected
   End If
   On Error GoTo Failed
   startedAt = Timer
   P6FactorizationCount = P6FactorizationCount + 1
-  kRr = FEMKernRegularized(lastDof + 1, bw, P6CSRRowPtr, P6CSRColumnIndex, P6CSROriginalValues, NodeCond, force, Disp, damping, P6IterativeTolerance, kNres, factorDone)
+  kRr = FEMKernRegularized(lastDof + 1, bw, P6CSRRowPtr, P6CSRColumnIndex, matrixValues, NodeCond, force, Disp, damping, P6IterativeTolerance, kNres, factorDone)
   If kRr >= 0 Then
     If kRr = 1 Then
       P6SolverEvent "REGULARIZED_SOLVE", "damping=" & Format$(damping, "0.000E+00") & ";normal_relres=" & Format$(kNres, "0.000E+00")
-      P6SolveResidualRecovery = True
+      P6SolveResidualRecoveryUsing = True
     End If
     GoTo Rejected
   End If
@@ -3666,7 +3742,7 @@ Public Function P6SolveResidualRecovery(ByVal damping As Double) As Boolean
       For p = P6CSRRowPtr(row) To P6CSRRowPtr(row + 1) - 1
         col = P6CSRColumnIndex(p)
         If NodeCond(col) = 0 Then
-          v = P6CSROriginalValues(p)
+          v = matrixValues(p)
           If Not P2IsFinite(v) Then GoTo Rejected
           columnScale(col) = columnScale(col) + v * v
         End If
@@ -3681,15 +3757,15 @@ Public Function P6SolveResidualRecovery(ByVal damping As Double) As Boolean
     If NodeCond(row) = 0 Then
       For p = P6CSRRowPtr(row) To P6CSRRowPtr(row + 1) - 1
         c1 = P6CSRColumnIndex(p)
-        If NodeCond(c1) = 0 And P6CSROriginalValues(p) <> 0# Then
-          v = P6CSROriginalValues(p) / columnScale(c1)
+        If NodeCond(c1) = 0 And matrixValues(p) <> 0# Then
+          v = matrixValues(p) / columnScale(c1)
           rhs(c1) = rhs(c1) + v * force(row)
           For q = p To P6CSRRowPtr(row + 1) - 1
             c2 = P6CSRColumnIndex(q)
-            If NodeCond(c2) = 0 And P6CSROriginalValues(q) <> 0# Then
+            If NodeCond(c2) = 0 And matrixValues(q) <> 0# Then
               If c2 < c1 Or c2 - c1 > bw Then GoTo Rejected
               positionI48 = c2 * stride48 + (bw - c2 + c1)
-              a(positionI48) = a(positionI48) + v * P6CSROriginalValues(q) / columnScale(c2)
+              a(positionI48) = a(positionI48) + v * matrixValues(q) / columnScale(c2)
             End If
           Next q
         End If
@@ -3742,11 +3818,11 @@ Public Function P6SolveResidualRecovery(ByVal damping As Double) As Boolean
       tmp = 0#
       For p = P6CSRRowPtr(row) To P6CSRRowPtr(row + 1) - 1
         col = P6CSRColumnIndex(p)
-        If NodeCond(col) = 0 Then tmp = tmp + P6CSROriginalValues(p) * solution(col) / columnScale(col)
+        If NodeCond(col) = 0 Then tmp = tmp + matrixValues(p) * solution(col) / columnScale(col)
       Next p
       For p = P6CSRRowPtr(row) To P6CSRRowPtr(row + 1) - 1
         col = P6CSRColumnIndex(p)
-        If NodeCond(col) = 0 Then rhs(col) = rhs(col) - P6CSROriginalValues(p) * tmp / columnScale(col)
+        If NodeCond(col) = 0 Then rhs(col) = rhs(col) - matrixValues(p) * tmp / columnScale(col)
       Next p
     End If
   Next row
@@ -3761,10 +3837,10 @@ Public Function P6SolveResidualRecovery(ByVal damping As Double) As Boolean
     If NodeCond(i) <> 0 Then Disp(i) = 0#
   Next i
   P6SolverEvent "REGULARIZED_SOLVE", "damping=" & Format$(damping, "0.000E+00") & ";normal_relres=" & Format$(Sqr(normalResidual / normB), "0.000E+00")
-  P6SolveResidualRecovery = True
+  P6SolveResidualRecoveryUsing = True
   GoTo Rejected
 LegacyDimensions48:
-  P6SolveResidualRecovery = P6SolveResidualRecoveryLegacy48(damping)
+  P6SolveResidualRecoveryUsing = P6SolveResidualRecoveryLegacy48(damping, matrixValues, extraWorkspaceBytes)
   Exit Function
 AllocationFailed48:
   ' Only allocation is covered: no operator or direction has been touched yet.
@@ -3780,7 +3856,7 @@ LegacyAllocation48:
   P6FactorizationCount = P6FactorizationCount - 1
   If startedAt <> 0# Then P6ProfFactorMs = P6ProfFactorMs + P6ElapsedMs(startedAt)
   startedAt = 0#
-  P6SolveResidualRecovery = P6SolveResidualRecoveryLegacy48(damping)
+  P6SolveResidualRecoveryUsing = P6SolveResidualRecoveryLegacy48(damping, matrixValues, extraWorkspaceBytes)
   Exit Function
 Failed:
   ' ユーザー中断（Err18）は次のdamping試行へ進めず、既存の中断処理へ送る。
@@ -3804,7 +3880,7 @@ Private Function P6RecoveryPackedIndexable48(ByVal count48 As Long, ByVal width4
   P6RecoveryPackedIndexable48 = (CDbl(count48) * (CDbl(width48) + 1#) <= 2147483647#)
 End Function
 
-Private Function P6SolveResidualRecoveryLegacy48(ByVal damping As Double) As Boolean
+Private Function P6SolveResidualRecoveryLegacy48(ByVal damping As Double, ByRef matrixValues() As Double, ByVal extraWorkspaceBytes As Double) As Boolean
   ' Column-scaled Levenberg-Marquardt direction for the current free residual.
   ' A = S^-1 K^T K S^-1 + damping*I, rhs = S^-1 K^T r.
   ' The plastic operator, primary linear residual and committed state are unchanged.
@@ -3816,7 +3892,7 @@ Private Function P6SolveResidualRecoveryLegacy48(ByVal damping As Double) As Boo
   If Not P6CSRReady Or damping <= 0# Or Not P2IsFinite(damping) Then GoTo Rejected
   bw = 2 * BandWidth: If bw > lastDof Then bw = lastDof
   If P6SolverMemoryLimitBytes > 0# Then
-    If P6CSRStorageBytes + CDbl(nDof) * (CDbl(bw + 1) * 8# + 32#) > P6SolverMemoryLimitBytes Then GoTo Rejected
+    If P6CSRStorageBytes + extraWorkspaceBytes + CDbl(nDof) * (CDbl(bw + 1) * 8# + 32#) > P6SolverMemoryLimitBytes Then GoTo Rejected
   End If
   On Error GoTo Failed
   startedAt = Timer
@@ -3829,7 +3905,7 @@ Private Function P6SolveResidualRecoveryLegacy48(ByVal damping As Double) As Boo
       For p = P6CSRRowPtr(row) To P6CSRRowPtr(row + 1) - 1
         col = P6CSRColumnIndex(p)
         If NodeCond(col) = 0 Then
-          v = P6CSROriginalValues(p)
+          v = matrixValues(p)
           If Not P2IsFinite(v) Then GoTo Rejected
           columnScale(col) = columnScale(col) + v * v
         End If
@@ -3844,14 +3920,14 @@ Private Function P6SolveResidualRecoveryLegacy48(ByVal damping As Double) As Boo
     If NodeCond(row) = 0 Then
       For p = P6CSRRowPtr(row) To P6CSRRowPtr(row + 1) - 1
         c1 = P6CSRColumnIndex(p)
-        If NodeCond(c1) = 0 And P6CSROriginalValues(p) <> 0# Then
-          v = P6CSROriginalValues(p) / columnScale(c1)
+        If NodeCond(c1) = 0 And matrixValues(p) <> 0# Then
+          v = matrixValues(p) / columnScale(c1)
           rhs(c1) = rhs(c1) + v * force(row)
           For q = p To P6CSRRowPtr(row + 1) - 1
             c2 = P6CSRColumnIndex(q)
-            If NodeCond(c2) = 0 And P6CSROriginalValues(q) <> 0# Then
+            If NodeCond(c2) = 0 And matrixValues(q) <> 0# Then
               If c2 < c1 Or c2 - c1 > bw Then GoTo Rejected
-              a(c2, bw + c1 - c2) = a(c2, bw + c1 - c2) + v * P6CSROriginalValues(q) / columnScale(c2)
+              a(c2, bw + c1 - c2) = a(c2, bw + c1 - c2) + v * matrixValues(q) / columnScale(c2)
             End If
           Next q
         End If
@@ -3897,11 +3973,11 @@ Private Function P6SolveResidualRecoveryLegacy48(ByVal damping As Double) As Boo
       tmp = 0#
       For p = P6CSRRowPtr(row) To P6CSRRowPtr(row + 1) - 1
         col = P6CSRColumnIndex(p)
-        If NodeCond(col) = 0 Then tmp = tmp + P6CSROriginalValues(p) * solution(col) / columnScale(col)
+        If NodeCond(col) = 0 Then tmp = tmp + matrixValues(p) * solution(col) / columnScale(col)
       Next p
       For p = P6CSRRowPtr(row) To P6CSRRowPtr(row + 1) - 1
         col = P6CSRColumnIndex(p)
-        If NodeCond(col) = 0 Then rhs(col) = rhs(col) - P6CSROriginalValues(p) * tmp / columnScale(col)
+        If NodeCond(col) = 0 Then rhs(col) = rhs(col) - matrixValues(p) * tmp / columnScale(col)
       Next p
     End If
   Next row

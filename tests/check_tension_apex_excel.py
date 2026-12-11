@@ -71,6 +71,19 @@ def main():
             np.testing.assert_allclose(on[3:11],off[3:11],atol=1e-10)
             if previous[0]!=0 or psi!=0:np.testing.assert_allclose(on[11:22],off[11:22],atol=1e-10)
         checks.append('regular compression, traceless shear and nonzero-dilation returns unchanged')
+        boundary=np.array([-.01,.01,.01])
+        value=probe(boundary)
+        assert value[0] and value[2],value
+        np.testing.assert_allclose(value[3:7],0,atol=1e-12)
+        np.testing.assert_array_equal(np.array(value[11:20]),0)
+        # The zero tangent is a limiting Jacobian of the full-dimensional
+        # tensile region, not the central directional derivative at its kink.
+        for h in [1e-6,1e-8,1e-10]:
+            interior=probe(boundary-np.array([h,h,0]))
+            assert interior[0] and interior[2],interior
+            np.testing.assert_allclose(interior[3:7],0,atol=1e-12)
+            np.testing.assert_array_equal(np.array(interior[11:20]),0)
+        checks.append('zero-dilation composite apex boundary uses a consistent limiting tangent from its tensile interior')
         assert app.Run("'"+w.Name+"'!P2RunMaterialPointSelfTest")
         assert app.Run("'"+w.Name+"'!P2RunEdgeReturnSelfTest")
         checks.append('existing material-point and edge-return self-tests passed')

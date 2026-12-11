@@ -1,0 +1,92 @@
+{
+  "scope": "Synthetic Excel/VBA regression tests only; not a slope safety-factor certificate.",
+  "material_residual_jacobian": {
+    "passed": true,
+    "reports": {
+      "T6": [
+        {
+          "mode": "mixed_return_regions",
+          "finite_difference_relative_error": 4.256925019554055e-10,
+          "corrected_matrix_relative_error": 0.011093695117452085,
+          "committed_state_change": 0.0,
+          "correction_matrix_change": 0.0,
+          "native_vba_scaled_direction_difference": 1.1704873025973989e-12
+        },
+        {
+          "mode": "cohesionless_tension_apex",
+          "material_derivative_max": 0,
+          "elastic_correction_max": 461.5384615384618,
+          "old_spurious_gradient_solved": true,
+          "new_zero_gradient_declined": true,
+          "committed_state_change": 0.0,
+          "correction_matrix_change": 0.0
+        }
+      ],
+      "Q8": [
+        {
+          "mode": "mixed_return_regions",
+          "finite_difference_relative_error": 1.8559445871036193e-09,
+          "corrected_matrix_relative_error": 0.0135958297350628,
+          "committed_state_change": 0.0,
+          "correction_matrix_change": 0.0,
+          "native_vba_scaled_direction_difference": 2.4515793591297778e-12
+        },
+        {
+          "mode": "cohesionless_tension_apex",
+          "material_derivative_max": 0,
+          "elastic_correction_max": 512.8205128407856,
+          "old_spurious_gradient_solved": true,
+          "new_zero_gradient_declined": true,
+          "committed_state_change": 0.0,
+          "correction_matrix_change": 0.0
+        }
+      ]
+    }
+  },
+  "composite_apex": {
+    "passed": true,
+    "book_sha256": "fd42e7f1f9707ecaf1c3309c7798753e737418543b9f67cbe0a1bfa84b0b4424",
+    "checks": [
+      "legacy psi0 rejection retained; cohesive tensile extrapolation rejected",
+      {
+        "E_kPa": 5000,
+        "nu": 0.3,
+        "composite_cone_residual": 0.0,
+        "tangent_checked": true
+      },
+      {
+        "E_kPa": 10000,
+        "nu": 0.2,
+        "composite_cone_residual": 0.0,
+        "tangent_checked": true
+      },
+      {
+        "E_kPa": 10000,
+        "nu": 0.3,
+        "composite_cone_residual": 0.0,
+        "tangent_checked": true
+      },
+      {
+        "E_kPa": 10000,
+        "nu": 0.4,
+        "composite_cone_residual": 0.0,
+        "tangent_checked": true
+      },
+      {
+        "E_kPa": 20000,
+        "nu": 0.3,
+        "composite_cone_residual": 0.0,
+        "tangent_checked": true
+      },
+      "regular compression, traceless shear and nonzero-dilation returns unchanged",
+      "zero-dilation composite apex boundary uses a consistent limiting tangent from its tensile interior",
+      "existing material-point and edge-return self-tests passed"
+    ]
+  },
+  "source_sha256": {
+    "src/vba/FEMEngine.bas": "e18965b48b09e2a3b30c7aea15bca6845aaaffdf6cc1e8159d804e4e6a6e6d5a",
+    "src/vba/FEMSolver.bas": "fd90ba53eb5d8c94798302c7cfed4d95a811fa426267301cf95a8c7413def532",
+    "tests/check_tension_apex_excel.py": "856da61599536f5377c6cced1a2112637e9c5ff1eeda5beebcd76c9215d4d520",
+    "tests/check_material_residual_jacobian_excel.py": "b05a08d6e8774e1aa5d05ae0c04d5cbb02fa0258a4abf1736f207b68684805c2"
+  }
+}
