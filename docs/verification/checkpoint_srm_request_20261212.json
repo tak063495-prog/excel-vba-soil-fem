@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "source_unchanged": true,
+  "records": [
+    {
+      "case": "changed_fixed",
+      "fixed_fs": 1.1,
+      "legacy_request_missing": false,
+      "rejected_before_state_read": true,
+      "status": "INPUT_ERROR",
+      "message": "チェックポイントのSRM固定Fs・探索モードが現在と一致しないか、保存条件を確認できません。SRM前の親状態から再開するか、現在の条件で再計算してください。",
+      "fs": 0.0,
+      "interpretation": "UNDETERMINED",
+      "actual_fem": true,
+      "passed": true
+    },
+    {
+      "case": "fixed_to_search",
+      "fixed_fs": 0,
+      "legacy_request_missing": false,
+      "rejected_before_state_read": true,
+      "status": "INPUT_ERROR",
+      "message": "チェックポイントのSRM固定Fs・探索モードが現在と一致しないか、保存条件を確認できません。SRM前の親状態から再開するか、現在の条件で再計算してください。",
+      "fs": 0.0,
+      "interpretation": "UNDETERMINED",
+      "actual_fem": true,
+      "passed": true
+    },
+    {
+      "case": "unchanged",
+      "fixed_fs": 1.2,
+      "legacy_request_missing": false,
+      "rejected_before_state_read": false,
+      "status": "PASS",
+      "message": "",
+      "fs": 1.2,
+      "interpretation": "FIXED_FS_VERIFIED",
+      "actual_fem": true,
+      "passed": true
+    },
+    {
+      "case": "parent_changed",
+      "fixed_fs": 1.1,
+      "legacy_request_missing": false,
+      "rejected_before_state_read": false,
+      "status": "PASS",
+      "message": "",
+      "fs": 1.1,
+      "interpretation": "FIXED_FS_VERIFIED",
+      "actual_fem": true,
+      "passed": true
+    },
+    {
+      "case": "legacy_final",
+      "fixed_fs": 1.2,
+      "legacy_request_missing": true,
+      "rejected_before_state_read": true,
+      "status": "INPUT_ERROR",
+      "message": "チェックポイントのSRM固定Fs・探索モードが現在と一致しないか、保存条件を確認できません。SRM前の親状態から再開するか、現在の条件で再計算してください。",
+      "fs": 0.0,
+      "interpretation": "UNDETERMINED",
+      "actual_fem": true,
+      "passed": true
+    },
+    {
+      "case": "legacy_parent_changed",
+      "fixed_fs": 1.1,
+      "legacy_request_missing": true,
+      "rejected_before_state_read": false,
+      "status": "PASS",
+      "message": "",
+      "fs": 1.1,
+      "interpretation": "FIXED_FS_VERIFIED",
+      "actual_fem": true,
+      "passed": true
+    }
+  ],
+  "fresh_fixed_trial_logs_checked": [
+    1.2,
+    1.1
+  ]
+}

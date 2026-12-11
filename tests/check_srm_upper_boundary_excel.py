@@ -32,8 +32,9 @@ Public Function AUBRun(ByVal bound As Double,ByVal threshold As Double,ByVal reu
  FEMWriteNumericSetting "ACCEL_V3_COST_SEARCH",0#
  P3GravityReuseStatus="DEFER":P3CurrentStrengthFactor=1#
  P3UserCancel=False:P3SearchFatal=False:SuppressUserMessages=True
+ AnalysisMessage="":ResultStatus="":P3FosInterpretation="UNDETERMINED"
  Dim ok As Boolean:ok=P3RunStrengthReduction()
- AUBRun=Array(ok,P3FosInterpretation,P3FosPass,P3FosFail,P3FosMid,P3FosWidth,P3FosBracket,AUBCount,AUBValues):Exit Function
+ AUBRun=Array(ok,P3FosInterpretation,P3FosPass,P3FosFail,P3FosMid,P3FosWidth,P3FosBracket,AUBCount,AUBValues,ResultStatus,AnalysisMessage):Exit Function
 Failed:
  AUBRun=Array("ERROR",Err.Source,Err.Description)
 End Function
@@ -91,12 +92,25 @@ try:
  assert not app.VBE.CommandBars.FindControl(1,578).Enabled
  for bound,threshold,enabled,expected in [(.904,.9,1,'FEM_ANALYTIC_UPPER_INTERVAL'),(.924,.93,1,'FEM_ANALYTIC_UPPER_INTERVAL'),(.94,.93,1,'NUMERICAL_BRACKET'),(1.,.999,1,'NUMERICAL_BRACKET'),(.804,.8,1,'NUMERICAL_BRACKET'),(.904,.9,0,'NUMERICAL_BRACKET')]:
   for reuse in [False,True]:
-   v=list(app.Run("'"+w.Name+"'!AUBRun",bound,threshold,reuse,enabled));assert len(v)==9 and v[0] is True and v[1]==expected,v;trials=list(v[8])[:int(v[7])]
+   v=list(app.Run("'"+w.Name+"'!AUBRun",bound,threshold,reuse,enabled));assert len(v)==11 and v[0] is True and v[1]==expected,v;trials=list(v[8])[:int(v[7])]
    assert v[2]<=v[3] and v[5]<=.005+1e-12
    if enabled:assert all(x<=bound+1e-12 for x in trials if abs(x-1)>1e-12),trials
    if bound==.904 and enabled:np.testing.assert_allclose(v[2:6],[.9,.904,.902,.004],rtol=0,atol=1e-12)
    if bound==.94:assert v[3]<bound
    records.append(dict(artificial_trial_responses=True,physical_fem_result=False,bound=bound,passing_response_up_to=threshold,reuse_initial_failure=reuse,interval_enabled=enabled,interpretation=v[1],pass_factor=v[2],upper=v[3],trial_factors=trials,passed=True));print('synthetic',bound,reuse,expected,'PASS',flush=True)
+ for bound,threshold,enabled,expected in [(.85,.22,1,'PASS'),(.85,.19,1,'NONCONVERGED'),(.2,.22,1,'PASS'),(.199,.22,1,'INPUT_ERROR'),(.85,.22,0,'PASS')]:
+  for reuse in [False,True]:
+   v=list(app.Run("'"+w.Name+"'!AUBRun",bound,threshold,reuse,enabled));assert len(v)==11,v;trials=list(v[8])[:int(v[7])]
+   assert v[0] is (expected=='PASS'),v
+   floor_trials=sum(abs(x-.2)<1e-12 for x in trials)
+   if expected=='INPUT_ERROR':
+    assert not trials and v[9]=='INPUT_ERROR' and '探索下限Fs=0.2未満' in v[10],v
+   else:
+    assert floor_trials==1,trials
+    if enabled:assert all(x<=bound+1e-12 for x in trials if abs(x-1)>1e-12),trials
+    if expected=='NONCONVERGED':assert v[9]=='NONCONVERGED' and 'Fs=0.2でも' in v[10],v
+    else:assert v[2]>=.2 and v[5]<=.005+1e-12,v
+   records.append(dict(descent_floor_regression=True,artificial_trial_responses=True,physical_fem_result=False,bound=bound,passing_response_up_to=threshold,reuse_initial_failure=reuse,interval_enabled=enabled,status=v[9],message=v[10],trial_factors=trials,floor_trials=floor_trials,passed=True));print('descent_floor',bound,threshold,reuse,expected,'PASS',flush=True)
 finally:
  if w is not None:w.Close(False)
  app.Quit()

@@ -2321,6 +2321,13 @@ Private Function FEMIoCheckpointPolicy() As String
     ";analytic_interval=" & IIf(P6ReadSetting("SRM_ANALYTIC_UPPER_INTERVAL", 0#) = 1#, "1", "0")
 End Function
 
+Private Function FEMIoCheckpointSrmRequest() As String
+  Dim fixedFs As Double
+  fixedFs = P6ReadSetting("SRM_FIXED_FS", 0#)
+  If fixedFs <= 0# Then fixedFs = 0#
+  FEMIoCheckpointSrmRequest = "SRM_REQUEST_V1;fixed_fs=" & Format$(fixedFs, "0.00000000000000000E+00")
+End Function
+
 Private Function FEMIoContentHash() As String
   Dim h As Double, i As Long, j As Long
   h = 17#
@@ -2610,6 +2617,7 @@ Private Sub FEMIoWriteMeta(ByVal stageFolder As String, ByVal stageNo As Long, B
   Print #fileNumber, "STATUS=" & IIf(okFlag, "SUCCESS", "FAIL")
   Print #fileNumber, "SIG=" & FEMIoModelSignature()
   Print #fileNumber, "MODEL_FOS_POLICY=" & FEMIoCheckpointPolicy()
+  Print #fileNumber, "SRM_REQUEST=" & FEMIoCheckpointSrmRequest()
   Print #fileNumber, "PLAN=" & FEMIoStagePlanHash()
   Print #fileNumber, "RCM=" & UCase$(Trim$(P6ReadTextSetting("RCM_POLICY", "AUTO")))
   Print #fileNumber, "FS=" & Format$(P3CurrentStrengthFactor, "0.000000000000")
@@ -2960,7 +2968,7 @@ End Function
 Public Function FEMIoTryResume(Optional ByVal explicitFolder As String = "", Optional ByVal viewing As Boolean = False) As Long
   Dim want As String, folderPath As String, stageFolder As String, fileNumber As Integer
   Dim lineText As String, parts() As String, lastOk As String
-  Dim metaStamp As String, metaSig As String, metaPlan As String, metaStatus As String, metaPolicy As String
+  Dim metaStamp As String, metaSig As String, metaPlan As String, metaStatus As String, metaPolicy As String, metaSrmRequest As String
   Dim metaStage As Long, metaKind As String, metaNodes As Long, metaElems As Long, metaDof As Long
   Dim rhs As String, matchCount As Long, stageIndex As Long, i As Long
   Dim metaHydraulics As String, requiresCoupled As Boolean, planRow As Long
@@ -3029,6 +3037,7 @@ ReadSelectedCheckpoint:
     If left$(lineText, 6) = "STAMP=" Then metaStamp = mid$(lineText, 7)
     If left$(lineText, 4) = "SIG=" Then metaSig = mid$(lineText, 5)
     If left$(lineText, 17) = "MODEL_FOS_POLICY=" Then metaPolicy = mid$(lineText, 18)
+    If left$(lineText, 12) = "SRM_REQUEST=" Then metaSrmRequest = mid$(lineText, 13)
     If left$(lineText, 5) = "PLAN=" Then metaPlan = mid$(lineText, 6)
     If left$(lineText, 7) = "STATUS=" Then metaStatus = UCase$(Trim$(mid$(lineText, 8)))
     If left$(lineText, 11) = "HYDRAULICS=" Then metaHydraulics = mid$(lineText, 12)
@@ -3144,6 +3153,17 @@ ReadSelectedCheckpoint:
     SetAnalysisFailure RESULT_INPUT_ERROR, "ステージ番号が重複しているため再開できません。STAGE=" & CStr(metaStage), vbObjectError + 3095, -1, -1, 0, 0
     Exit Function
   End If
+  ' Only an executed SRM depends on the requested fixed factor. Keep a
+  ' pre-SRM parent compatible so the changed verification can run from it.
+  For stageIndex = 1 To femIoResumeIndex
+    If P3StageOn(stageIndex) And P3StageKind(stageIndex) = "SRM" Then
+      If metaSrmRequest <> FEMIoCheckpointSrmRequest() Then
+        SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントのSRM固定Fs・探索モードが現在と一致しないか、保存条件を確認できません。SRM前の親状態から再開するか、現在の条件で再計算してください。", vbObjectError + 3092, -1, -1, 0, 0
+        Exit Function
+      End If
+      Exit For
+    End If
+  Next stageIndex
   ' Legacy saves are classified from their executed prefix, not future stages.
   requiresCoupled = (metaHydraulics = "FIXED_STRESS")
   For stageIndex = 1 To femIoResumeIndex
