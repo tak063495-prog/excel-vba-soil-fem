@@ -6190,7 +6190,12 @@ Private Function P2TryVertexReturn(ByRef inputState As P2_MaterialPointInput, By
   Else
     outputState.AlgorithmicTangentReady = P2StrictVertexConeInterior(sinPsi, plasticEx, plasticEy, plasticGamma, plasticEz, inputState.tolerance, scaleValue, inputState.young)
   End If
-  If inputState.CohesionlessTensionApex And inputState.cohesion = 0# And Abs(sinPsi) <= 0.000000000001 And plasticVol < 0# Then
+  If inputState.CohesionlessTensionApex And inputState.cohesion = 0# And Abs(sinPsi) <= 0.000000000001 Then
+    ' The tensile composite cone has a full-dimensional interior even when
+    ' shear dilation is zero. Its constant zero-stress map supplies the zero
+    ' limiting Jacobian at the traceless boundary as well. Columnwise central
+    ' differences there mix incompatible return regions; roundoff in tr(ep)
+    ' must not switch between that mixture and this valid limiting Jacobian.
     outputState.AlgorithmicTangentReady = True
     outputState.failureMessage = "Cohesionless zero-dilation shear / zero-tension composite apex."
   End If

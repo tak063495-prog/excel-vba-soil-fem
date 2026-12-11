@@ -11511,8 +11511,8 @@
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 363702,
-    "sha256": "aefea651fd1e7237878234a9782873400211e72fd61b0cb9d3612be3c32eda93"
+    "bytes": 364070,
+    "sha256": "e18965b48b09e2a3b30c7aea15bca6845aaaffdf6cc1e8159d804e4e6a6e6d5a"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -11631,8 +11631,8 @@
   },
   {
     "path": "src/vba/FEMSolver.bas",
-    "bytes": 196956,
-    "sha256": "338b9b3ebc0ceb13da7352e1c9e12dde6578aca872f622904919403e19f2953a"
+    "bytes": 203793,
+    "sha256": "fd90ba53eb5d8c94798302c7cfed4d95a811fa426267301cf95a8c7413def532"
   },
   {
     "path": "src/vba/FEMStageEditor.bas",
@@ -16678,5 +16678,25 @@
     "path": "tests/check_sparse_lm_numeric.py",
     "bytes": 5263,
     "sha256": "052de06af0eb078175fe40aa6ed04cd2020251c6fe67cf7ca6a8c6b58cc2a3cf"
+  },
+  {
+    "path": "tests/check_tension_apex_excel.py",
+    "bytes": 6635,
+    "sha256": "856da61599536f5377c6cced1a2112637e9c5ff1eeda5beebcd76c9215d4d520"
+  },
+  {
+    "path": "tests/check_material_residual_jacobian_excel.py",
+    "bytes": 11375,
+    "sha256": "b05a08d6e8774e1aa5d05ae0c04d5cbb02fa0258a4abf1736f207b68684805c2"
+  },
+  {
+    "path": "docs/MATERIAL_RESIDUAL_JACOBIAN.md",
+    "bytes": 2966,
+    "sha256": "ae9d98d5c5f8d2a0e19bf97ca823b700eb74a6b07b0e97b890c5e5aa75d2c463"
+  },
+  {
+    "path": "docs/verification/material_residual_jacobian_20261211.json",
+    "bytes": 3317,
+    "sha256": "d25452d342b40621a2eafccdce0ada1c1a2c2a20689d70fe5d1dfca5bebda123"
   }
 ]
