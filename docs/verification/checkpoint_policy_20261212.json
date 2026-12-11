@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "source_unchanged": true,
+  "unchanged_resume_groups": [
+    "direct",
+    "davis",
+    "analytic",
+    "apex"
+  ],
+  "actual_composite_apex_before_flag_change": true,
+  "records": [
+    {
+      "group": "direct",
+      "changed_setting": "SRM_GLOBAL_FS_UPPER",
+      "value": 1.1,
+      "rejected_before_state_read": true,
+      "status": "INPUT_ERROR",
+      "message": "チェックポイントの材料則・Fs上限・解析上限区間の設定が現在と一致しません。現在の条件で再計算してください。",
+      "restored_fs": 0,
+      "accepted_increments": 0
+    },
+    {
+      "group": "direct",
+      "changed_setting": "LEGACY_WITHOUT_POLICY",
+      "value": 0,
+      "rejected_before_state_read": true,
+      "status": "INPUT_ERROR",
+      "message": "旧チェックポイントは材料則・Fs上限の政策を確認できません。現在の条件で再計算してください。",
+      "restored_fs": 0,
+      "accepted_increments": 0
+    },
+    {
+      "group": "direct",
+      "fresh_changed_policy_checked": true,
+      "expected_result": "INPUT_ERROR"
+    },
+    {
+      "group": "davis",
+      "changed_setting": "SRM_GLOBAL_DAVIS0_FS_UPPER",
+      "value": 1.1,
+      "rejected_before_state_read": true,
+      "status": "INPUT_ERROR",
+      "message": "チェックポイントの材料則・Fs上限・解析上限区間の設定が現在と一致しません。現在の条件で再計算してください。",
+      "restored_fs": 0,
+      "accepted_increments": 0
+    },
+    {
+      "group": "davis",
+      "fresh_changed_policy_checked": true,
+      "expected_result": "INPUT_ERROR"
+    },
+    {
+      "group": "analytic",
+      "changed_setting": "SRM_ANALYTIC_UPPER_INTERVAL",
+      "value": 1,
+      "rejected_before_state_read": true,
+      "status": "INPUT_ERROR",
+      "message": "チェックポイントの材料則・Fs上限・解析上限区間の設定が現在と一致しません。現在の条件で再計算してください。",
+      "restored_fs": 0,
+      "accepted_increments": 0
+    },
+    {
+      "group": "analytic",
+      "fresh_changed_policy_checked": true,
+      "expected_result": "FEM_ANALYTIC_UPPER_INTERVAL"
+    },
+    {
+      "group": "apex",
+      "changed_setting": "MC_ZERO_PSI_C0_TENSION_APEX",
+      "value": 0,
+      "rejected_before_state_read": true,
+      "status": "INPUT_ERROR",
+      "message": "チェックポイントの材料則・Fs上限・解析上限区間の設定が現在と一致しません。現在の条件で再計算してください。",
+      "restored_fs": 0,
+      "accepted_increments": 0
+    }
+  ]
+}
