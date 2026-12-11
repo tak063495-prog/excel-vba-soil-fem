@@ -3566,7 +3566,10 @@ Public Function FEMIoFinishResume() As Boolean
     If P3HasJointElements Then FEMPracticalSaveJointResults femIoResumeStage
     If UCase$(Trim$(FEMReadTextSetting("OUTPUT_STAGE_MODE", "FINAL"))) = "ALL" Then GWWriteResults femIoResumeStage
   End If
-  If FSActive Or FEMDeformationMode() Then
+  ' Ordinary small-strain plasticity also writes cumulative history. Restore
+  ' it whenever present; retain the unknown-history fallback for legacy dry
+  ' checkpoints without this optional file. Strict modes still require it.
+  If FSActive Or FEMDeformationMode() Or Len(Dir$(femIoResumeFolder & Application.PathSeparator & "plastic_cumulative.csv")) > 0 Then
     If Not PlasticLogRead(femIoResumeFolder) Then
       SetAnalysisFailure RESULT_INPUT_ERROR, "累積塑性履歴が不完全なため解析を再開できません。", vbObjectError + 3099, -1, -1, 0, 0
       Exit Function

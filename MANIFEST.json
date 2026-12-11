@@ -11511,8 +11511,8 @@
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 364818,
-    "sha256": "cae05138b4404de083f33a4bc69240d8beb0637bf12199c27d5e5b98f3d99d01"
+    "bytes": 366068,
+    "sha256": "62005ed53acc5fb0b9250754f56329e456b5fd212e216750552a2e42d892747e"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -11561,8 +11561,8 @@
   },
   {
     "path": "src/vba/FEMIo.bas",
-    "bytes": 200859,
-    "sha256": "ebd57ef9b3a2385d3871a3d77e225673718f70b92eeb6bce3f0ab27660fa56c4"
+    "bytes": 201181,
+    "sha256": "bc54f93629fd4e45eb3faf9400acab0fb92f34ce1507c08302f396236972a37f"
   },
   {
     "path": "src/vba/FEMJointWater.bas",
@@ -16708,5 +16708,25 @@
     "path": "docs/verification/static_max_step_20261211.json",
     "bytes": 5933,
     "sha256": "4614f2b1dd1915e18ba36282d5e7a3254cc5f2f37176e4500c01cb26f954c25d"
+  },
+  {
+    "path": "tests/check_static_resume_reuse_excel.py",
+    "bytes": 4760,
+    "sha256": "0df426de65810009fdd1f4f8d16fc5ff43ab8660c3455f9d27f43b894a81e0de"
+  },
+  {
+    "path": "docs/STATIC_RESUME_REUSE.md",
+    "bytes": 3168,
+    "sha256": "713ba8d495e9ac0121b350bd3b9907491c7ae415c613f9d51fbae3c6012fa2e5"
+  },
+  {
+    "path": "docs/verification/static_resume_reuse_20261211.json",
+    "bytes": 3509,
+    "sha256": "008f876cd54eadf4dd8b6fc40577fb4253c4c5302acb8b85550d94c834b50e7b"
+  },
+  {
+    "path": "tests/check_static_resume_history_excel.py",
+    "bytes": 3850,
+    "sha256": "332812598586065808844f394d7ad8559332ea9403e8d023ae1071e830c0703b"
   }
 ]

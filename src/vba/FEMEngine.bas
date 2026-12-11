@@ -1,6 +1,7 @@
 Option Explicit
 
 Private mAccelAttemptFailure As String
+Private mAcceptedStaticResume As Boolean
 Private mSrmWaterState As Object
 Private mLineSearchFailure As String, mLineSearchTries As Long, mLineSearchMaterialRejects As Long
 Private mLineSearchBestQ As Double
@@ -4604,16 +4605,35 @@ Public Sub P3PrepareOutputResidual()
   ComputeResidual
 End Sub
 
+Private Sub P3RegisterStaticResumeCandidate()
+  ' Called only after the native checkpoint reader has validated and restored
+  ' the accepted state. This is eligibility, never a fabricated PASS status.
+  ' Current force equilibrium, boundary displacements and the complete static
+  ' prefix are still checked at the eventual Fs=1 reuse point below.
+  mAcceptedStaticResume = False
+  If FSActive Or P6MixedUP Or P6ConsolActive Or Not P3GravityCommitted Then Exit Sub
+  If Not P2IsFinite(P3CurrentStrengthFactor) Then Exit Sub
+  If Abs(P3CurrentStrengthFactor - 1#) > 0.000000000001 Then Exit Sub
+  Select Case femIoResumeKind
+    Case "GRAVITY", "APPLY", "LOAD"
+      mAcceptedStaticResume = True
+  End Select
+End Sub
+
 Private Function P3CanReuseStaticPrefixForFs1() As Boolean
   Dim i As Long, lastActive As Long, hasApply As Boolean, kindText As String
   If P6ReadSetting("SRM_REUSE_STATIC_FS1", 0#) <> 1# Then Exit Function
   If P3SrmTrialRunning Or P3UserCancel Or P3SearchFatal Then Exit Function
   If FSActive Or P6MixedUP Or P6ConsolActive Then Exit Function
-  If P3GravityReuseStatus <> "PASS" Or Not P3GravityCommitted Then Exit Function
+  If Not P3GravityCommitted Then Exit Function
+  If P3GravityReuseStatus <> "PASS" And Not mAcceptedStaticResume Then Exit Function
   If ResultStatus <> RESULT_NOT_RUN And ResultStatus <> RESULT_PASS Then Exit Function
   If Not P2IsFinite(P3CurrentStrengthFactor) Then Exit Function
   If Abs(P3CurrentStrengthFactor - 1#) > 0.000000000001 Then Exit Function
   If P3SrmReplayStart <> 0 Or P3SrmReplayLimit < 1 Then Exit Function
+  ' Do not use the reset/stale residual of a just-loaded run. Rebuild the
+  ' target from accepted locked loads and measure the restored internal force.
+  If mAcceptedStaticResume Then P3PrepareOutputResidual
   If Not P2IsFinite(RelativeResidualFree) Or RelativeResidualFree < 0# Then Exit Function
   If RelativeResidualFree > P3_ENGINEERING_RESIDUAL Or Not P3BoundaryDispSatisfied() Then Exit Function
   For i = 1 To P3SrmReplayLimit
@@ -4883,6 +4903,7 @@ Private Function P3RunStrengthReduction() As Boolean
       P3SrmTrialCount = P3SrmTrialCount + 1
       P3SrmTrialClassification = "CONVERGED": P3SrmTrialFailNote = vbNullString
       P3CaptureSrmSuccessSnapshot 1#
+      P3MaxTrialDisp = P3SrmSnapMaxDisp
       P3SrmLower = 1#: FSS = 1#
       P3PublishFos 1#, 0#, False
       P6SolverEvent "FIXED_FS1_VERIFIED_REUSE", "source=CONVERGED_STATIC_PREFIX;acceptance=UNCHANGED"
@@ -4924,8 +4945,9 @@ Private Function P3RunStrengthReduction() As Boolean
       P3RunLogKind = P3SrmLogKind
     End If
     FEMAppendRunLog "SRM試行", "TRY", "Fs=1.000 REUSE_FROM_" & reuseLabel
-    If P3GravityReuseStatus = "PASS" Then
+    If reuseStaticPrefix Or P3GravityReuseStatus = "PASS" Then
       P3CaptureSrmSuccessSnapshot 1#
+      P3MaxTrialDisp = P3SrmSnapMaxDisp
       FEMAppendRunLog "SRM試行", "PASS", "Fs=1.000 PASS_REUSED_FROM_" & reuseLabel & " 残差=" & Format$(RelativeResidualFree, "0.000E+00")
       P6PerfEmitReuse "PASS_REUSED"
       flow = 1#
@@ -5440,6 +5462,7 @@ Private Function P3RunAnalysis() As Boolean
   P3SrmUpper = 0#
   P3SrmNote = "SRMなし"
   P3GravityReuseStatus = "NONE"
+  mAcceptedStaticResume = False
   P6SrmFs1ReuseCount = 0
   P3SrmSnapReady = False
   P3ReplayQuiet = False
@@ -5489,6 +5512,7 @@ Private Function P3RunAnalysis() As Boolean
     End If
     If resumeIndex > 0 And stageIndex = resumeIndex + 1 Then
       If Not FEMIoFinishResume() Then Exit Function
+      P3RegisterStaticResumeCandidate
       If FSResumingStage(P3StageId(resumeIndex)) Then
         If Not P3ExecuteStage(resumeIndex) Then Exit Function
       End If
@@ -5501,6 +5525,7 @@ P3NextPlanStage:
   Next stageIndex
   If resumeIndex > 0 And resumeIndex >= P3StageN Then
     If Not FEMIoFinishResume() Then Exit Function
+    P3RegisterStaticResumeCandidate
     If FSResumingStage(P3StageId(resumeIndex)) Then
       If Not P3ExecuteStage(resumeIndex) Then Exit Function
     End If

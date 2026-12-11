@@ -1,0 +1,106 @@
+{
+  "passed": true,
+  "fixture": "tests/fixtures/face_support/static.json",
+  "scope": "Actual synthetic Excel calculations; no project-ground inputs.",
+  "static_reuse_before": {
+    "passed": true,
+    "expected_restored_reuse": 0,
+    "cases": [
+      {
+        "case": "fresh",
+        "passed": true,
+        "reuse_count": 1,
+        "actual_factor": 1.0
+      },
+      {
+        "case": "gravity",
+        "passed": true,
+        "reuse_count": 0,
+        "actual_factor": 1.0,
+        "max_displacement_difference": 0.0,
+        "max_stress_difference": 0.0
+      },
+      {
+        "case": "apply",
+        "passed": true,
+        "reuse_count": 0,
+        "actual_factor": 1.0,
+        "max_displacement_difference": 0.0,
+        "max_stress_difference": 0.0
+      }
+    ]
+  },
+  "static_reuse_after": {
+    "passed": true,
+    "expected_restored_reuse": 1,
+    "cases": [
+      {
+        "case": "fresh",
+        "passed": true,
+        "reuse_count": 1,
+        "actual_factor": 1.0,
+        "stage_max_displacement_minus_final_abs_max": 0.0
+      },
+      {
+        "case": "gravity",
+        "passed": true,
+        "reuse_count": 1,
+        "actual_factor": 1.0,
+        "stage_max_displacement_minus_final_abs_max": 0.0,
+        "max_displacement_difference": 6.553324506317071e-17,
+        "max_stress_difference": 3.254285729781259e-12
+      },
+      {
+        "case": "apply",
+        "passed": true,
+        "reuse_count": 1,
+        "actual_factor": 1.0,
+        "stage_max_displacement_minus_final_abs_max": 0.0,
+        "max_displacement_difference": 0.0,
+        "max_stress_difference": 4.760636329592671e-12
+      },
+      {
+        "case": "disabled",
+        "passed": true,
+        "reuse_count": 0,
+        "actual_factor": 1.0,
+        "stage_max_displacement_minus_final_abs_max": 0.00010303540291000605
+      },
+      {
+        "case": "general",
+        "passed": true,
+        "reuse_count": 1,
+        "actual_factor": 1.15,
+        "stage_max_displacement_minus_final_abs_max": 0.00010303540291000605
+      },
+      {
+        "case": "unbalanced",
+        "passed": true,
+        "reuse_count": 0,
+        "actual_factor": 1.0,
+        "stage_max_displacement_minus_final_abs_max": 0.00010303540291000605
+      }
+    ]
+  },
+  "nonzero_history_before": {
+    "passed": true,
+    "nonzero_original_plastic_max": 0.04179401076800002,
+    "restored_complete": false,
+    "max_cumulative_history_difference": 0.04179401076800002
+  },
+  "nonzero_history_after": {
+    "passed": true,
+    "nonzero_original_plastic_max": 0.04179401076800002,
+    "restored_complete": true,
+    "max_cumulative_history_difference": 1.3877787807814457e-17,
+    "corrupt_present_file_rejected": true,
+    "legacy_missing_file_truthfully_partial": true
+  },
+  "source_sha256": {
+    "src/vba/FEMEngine.bas": "62005ed53acc5fb0b9250754f56329e456b5fd212e216750552a2e42d892747e",
+    "src/vba/FEMIo.bas": "bc54f93629fd4e45eb3faf9400acab0fb92f34ce1507c08302f396236972a37f",
+    "tests/check_static_resume_reuse_excel.py": "0df426de65810009fdd1f4f8d16fc5ff43ab8660c3455f9d27f43b894a81e0de",
+    "tests/check_static_resume_history_excel.py": "332812598586065808844f394d7ad8559332ea9403e8d023ae1071e830c0703b"
+  },
+  "conclusion": "Preserve actual cumulative plastic history and its completeness flag. Restored static prefixes require freshly recomputed force equilibrium plus the original reuse guards; unbalanced states decline reuse. Reused stage displacement diagnostics come from the captured field."
+}
