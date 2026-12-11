@@ -14,6 +14,7 @@ Private Declare PtrSafe Function SparseFactorElementsSPD Lib "soilfem_sparse_x64
 Private Declare PtrSafe Function SparseSolve Lib "soilfem_sparse_x64.dll" Alias "sfs_solve" (ByVal token As LongLong, ByVal n As Long, ByVal rhs As LongPtr, ByVal prescribed As LongPtr, ByVal tolerance As Double, ByVal result As LongPtr, ByVal metrics As LongPtr) As Long
 Private Declare PtrSafe Function SparseRelease Lib "soilfem_sparse_x64.dll" Alias "sfs_release" (ByVal token As LongLong) As Long
 Private Declare PtrSafe Function SparseLUSolve Lib "soilfem_sparse_x64.dll" Alias "sfslu_solve_csr" (ByVal n As Long, ByVal nnz As Long, ByVal rows As LongPtr, ByVal columns As LongPtr, ByVal values As LongPtr, ByVal rhs As LongPtr, ByVal tolerance As Double, ByVal limitBytes As Double, ByVal result As LongPtr, ByVal metrics As LongPtr) As Long
+Private Declare PtrSafe Function SparseRegularized Lib "soilfem_sparse_x64.dll" Alias "sfslu_regularized_csr" (ByVal n As Long, ByVal nnz As Long, ByVal rows As LongPtr, ByVal columns As LongPtr, ByVal values As LongPtr, ByVal locked As LongPtr, ByVal rhs As LongPtr, ByVal damping As Double, ByVal tolerance As Double, ByVal limitBytes As Double, ByVal result As LongPtr, ByVal metrics As LongPtr) As Long
 Private mHandle As LongPtr, mToken As LongLong
 Private mMappedSeq As LongLong
 Private mFlowToken As LongLong
@@ -26,13 +27,14 @@ Private mFactorGeneration As Long, mConstraintGeneration As Long, mRejectedGener
 Private mMetrics(0 To 7) As Double
 Public FEMSparseFactorCalls As Long, FEMSparseSolveCalls As Long, FEMSparseFlowSolveCalls As Long
 Public FEMSparseReason As String
+Public FEMSparseLMCalls As Long
 
 Public Sub FEMSparseReset()
   FEMSparseReleaseFactor
   FEMSparseEndFlowCache
   mChecked = False: mAvailable = False: mStarted = True: mRejectedGeneration = -1
   mHasMappedApi = False: mHasElementsApi = False: mHasSessionKeyApi = False: mMappedLastValid = False
-  FEMSparseFactorCalls = 0: FEMSparseSolveCalls = 0: FEMSparseFlowSolveCalls = 0: FEMSparseReason = "NOT_SELECTED"
+  FEMSparseLMCalls = 0: FEMSparseFactorCalls = 0: FEMSparseSolveCalls = 0: FEMSparseFlowSolveCalls = 0: FEMSparseReason = "NOT_SELECTED"
 End Sub
 
 Public Sub FEMSparseBeginFlowCache()
@@ -269,6 +271,42 @@ Public Function FEMSparseTryCSRLU() As Boolean
 Failed:
   If Err.number = 18 Then Err.Raise 18
   P6SolverEvent "SPARSE_LU_FALLBACK", "vba_error=" & CStr(Err.number)
+  Err.Clear
+#End If
+End Function
+
+
+' Optional factorization of the existing column-scaled LM recovery equation.
+' A missing export, resource rejection or failed true-normal-residual check
+' returns -1 so the original band/VBA recovery remains available.
+Public Function FEMSparseTryRegularized(ByVal n As Long, ByRef original() As Double, ByRef locked() As Long, ByRef rhs() As Double, ByRef result() As Double, ByVal damping As Double, ByVal tolerance As Double, ByRef normalResidual As Double, ByRef factorDone As Boolean) As Long
+  FEMSparseTryRegularized = -1
+#If Win64 Then
+  Dim rc As Long, metrics(0 To 7) As Double
+  If P6ReadSetting("NATIVE_SPARSE_LM", 0#) <> 1# Then Exit Function
+  If Not P6UseCSR Or Not P6CSRReady Or P6MixedUP Or FSActive Or P6ConsolActive Then Exit Function
+  If Not mStarted Then FEMSparseReset
+  If Not SparseAvailable() Then Exit Function
+  If GetProcAddress(mHandle, "sfslu_regularized_csr") = 0 Then Exit Function
+  On Error GoTo FailedLM
+  If n < 1 Or n <> nDof Or P6CSRNNZ < 1 Then Exit Function
+  If LBound(P6CSRRowPtr) <> 0 Or UBound(P6CSRRowPtr) <> n Then Exit Function
+  If LBound(P6CSRColumnIndex) <> 0 Or UBound(P6CSRColumnIndex) < P6CSRNNZ - 1 Then Exit Function
+  If LBound(original) <> 0 Or UBound(original) < P6CSRNNZ - 1 Then Exit Function
+  If LBound(locked) <> 0 Or UBound(locked) < n - 1 Then Exit Function
+  If LBound(rhs) <> 0 Or UBound(rhs) < n - 1 Or LBound(result) <> 0 Or UBound(result) < n - 1 Then Exit Function
+  rc = SparseRegularized(n, P6CSRNNZ, VarPtr(P6CSRRowPtr(0)), VarPtr(P6CSRColumnIndex(0)), VarPtr(original(0)), VarPtr(locked(0)), VarPtr(rhs(0)), damping, tolerance, P6ReadSetting("SOLVER_MEMORY_LIMIT_MB", 512#) * 1048576#, VarPtr(result(0)), VarPtr(metrics(0)))
+  If rc <> 0 Then
+    P6SolverEvent "SPARSE_LM_FALLBACK", "rc=" & CStr(rc)
+    Exit Function
+  End If
+  normalResidual = metrics(0): factorDone = (metrics(1) <> 0#)
+  FEMSparseLMCalls = FEMSparseLMCalls + 1
+  P6SolverEvent "SPARSE_LM_SOLVED", "damping=" & CStr(damping) & ";normal_relres=" & CStr(normalResidual) & ";nnz=" & CStr(metrics(2)) & ";estimated_bytes=" & CStr(metrics(3)) & ";factor_seconds=" & CStr(metrics(4))
+  FEMSparseTryRegularized = 1
+  Exit Function
+FailedLM:
+  If Err.number = 18 Then Err.Raise 18
   Err.Clear
 #End If
 End Function

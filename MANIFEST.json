@@ -11511,8 +11511,8 @@
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 341282,
-    "sha256": "06187f67ed836c598add1a108f6083f57545eaf3f6119ae950879e69b45dd8b4"
+    "bytes": 363702,
+    "sha256": "aefea651fd1e7237878234a9782873400211e72fd61b0cb9d3612be3c32eda93"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -11561,8 +11561,8 @@
   },
   {
     "path": "src/vba/FEMIo.bas",
-    "bytes": 199922,
-    "sha256": "bb9d77e1f4a31634b0fed9e689db259118f051f1560b42c698bf820c24906aa1"
+    "bytes": 200572,
+    "sha256": "3c755f9f6d0dcf8266df4c14fe19433b1bf38785b0ca2afe86c6d2cf19db6bc5"
   },
   {
     "path": "src/vba/FEMJointWater.bas",
@@ -11586,8 +11586,8 @@
   },
   {
     "path": "src/vba/FEMNativeKern.bas",
-    "bytes": 17179,
-    "sha256": "9cf0ec30eb1c172ccab93f2c6023e0f24766abc02adc3573ff896de68e4fc269"
+    "bytes": 18365,
+    "sha256": "514ced40e866bc0deb349a38db9ee5c9d3104cc847cb3acff0fe6a1f06a307a8"
   },
   {
     "path": "src/vba/FEMNativeMat.bas",
@@ -11686,8 +11686,8 @@
   },
   {
     "path": "src/vba/FEMUiValidation.bas",
-    "bytes": 15634,
-    "sha256": "77ead807edf66cf49b004a6fdcdb7eff9e382b52c4e58d8c7e7317d20a7cc650"
+    "bytes": 15673,
+    "sha256": "2182839bac960fece6be6f52a19bcebd3956ea793bd1ad0d0d97a95a2932f893"
   },
   {
     "path": "src/vba/FEMViewIncrement.bas",
@@ -13746,8 +13746,8 @@
   },
   {
     "path": "tests/run_groundwater_fixture.ps1",
-    "bytes": 32327,
-    "sha256": "834857865db20429e95b40e3c9f4119ace97d460da3ee1124bbed684c3df4cae"
+    "bytes": 35905,
+    "sha256": "37f219d57d0ecceba707affe17f9e2eb2840e189ae0cbd9cdc83299e36e4d52d"
   },
   {
     "path": "tests/run_groundwater_regression.ps1",
@@ -15276,8 +15276,8 @@
   },
   {
     "path": "src/vba/FEMSparse.bas",
-    "bytes": 7161,
-    "sha256": "447421a2b167a6faf58575572cb04fc6fe57e61d4e125bf6ec08f6d682bced7f"
+    "bytes": 18802,
+    "sha256": "69da9ab2e157ce76b4bdc454a1f9a0061367139b4c4c634f8f908a0d6599b17c"
   },
   {
     "path": "src/vba/MeshQuality.bas",
@@ -16648,5 +16648,35 @@
     "path": "docs/verification/native_apex_fallback_20261211.json",
     "bytes": 3901,
     "sha256": "6ea27fcaab5ad55a5bd35374f26690dc799b1cb267229408aa6fb07a6b36d7bb"
+  },
+  {
+    "path": "docs/APEX_RECOVERY_ACCELERATION.md",
+    "bytes": 4290,
+    "sha256": "18484d4631f6e3829201cf283d60e81185e2508ad7960b894083d983c0bcd688"
+  },
+  {
+    "path": "docs/verification/apex_recovery_acceleration_20261211.json",
+    "bytes": 9356,
+    "sha256": "92890cdb072f19cd1950698a6fe0373da51a7d2985542a38e3add679b5cc0865"
+  },
+  {
+    "path": "native/soilfem_sparse_lu.cpp",
+    "bytes": 9881,
+    "sha256": "6e379c68cca3e4dd9bae617e847c7ed30845a6f4f33b93fc7a6ffe83128539d1"
+  },
+  {
+    "path": "tests/check_apex_elastic_cache_excel.py",
+    "bytes": 10839,
+    "sha256": "c199fe56436ddade079b91bafae11ea68c38d530dc06767dd01178722ff647cf"
+  },
+  {
+    "path": "tests/check_sparse_lm_excel.py",
+    "bytes": 9942,
+    "sha256": "9074922a4623d91e4ca343ff3cc66576a71d8d7cac941cbbe303d289f125c7e9"
+  },
+  {
+    "path": "tests/check_sparse_lm_numeric.py",
+    "bytes": 5263,
+    "sha256": "052de06af0eb078175fe40aa6ed04cd2020251c6fe67cf7ca6a8c6b58cc2a3cf"
   }
 ]

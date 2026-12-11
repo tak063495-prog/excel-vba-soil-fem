@@ -1,11 +1,14 @@
 // Optional general sparse LU. Wrapper Apache-2.0; Eigen headers MPL-2.0/BSD.
-// No symmetrization, positive-definite assumption or material regularization.
+// The LU entry point below does not symmetrize or assume positive definiteness.
 #define EIGEN_MPL2_ONLY
 #include <Eigen/SparseLU>
+#include <Eigen/SparseCholesky>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <new>
+#include <vector>
+#include <limits>
 
 extern "C" __declspec(dllexport) int __cdecl sfslu_solve_csr(
     int n, int nnz, const int* rows, const int* columns, const double* values,
@@ -73,4 +76,125 @@ extern "C" __declspec(dllexport) int __cdecl sfslu_solve_csr(
         return 0;
     } catch(const std::bad_alloc&) {return 7;}
       catch(...) {return 100;}
+}
+
+// The existing residual recovery equation, with the same column scaling,
+// fixed-DOF mask and damping. This changes the linear factorization only.
+// metrics: normal residual, factor done, nonzeros, bytes, factor seconds,
+// solve seconds, original nnz, refinement count. Output is untouched on reject.
+extern "C" __declspec(dllexport) int __cdecl sfslu_regularized_csr(
+    int n, int nnz, const int* rows, const int* columns, const double* values,
+    const int* locked, const double* force, double damping, double tolerance,
+    double limitBytes, double* output, double* metrics) noexcept {
+    if (n<1 || nnz<1 || !rows || !columns || !values || !locked || !force ||
+        !output || !metrics || !std::isfinite(damping) || damping<=0 ||
+        !std::isfinite(tolerance) || tolerance<=0 || tolerance>1e-3 ||
+        !std::isfinite(limitBytes) || limitBytes<=0) return 100;
+    for (int i=0;i<8;++i) metrics[i]=0;
+    try {
+        using Sparse=Eigen::SparseMatrix<double>;
+        using Clock=std::chrono::steady_clock;
+        if (rows[0]!=0 || rows[n]!=nnz) return 2;
+        const double inputBytes=64.0*nnz+256.0*n;
+        if (inputBytes>limitBytes) return 7;
+        Eigen::VectorXd scale=Eigen::VectorXd::Zero(n);
+        double potential=0;
+        for (int i=0;i<n;++i) {
+            if (rows[i]<0 || rows[i]>rows[i+1] || rows[i+1]>nnz) return 2;
+            if (!locked[i] && !std::isfinite(force[i])) return 2;
+            int last=-1, count=0;
+            for (int p=rows[i];p<rows[i+1];++p) {
+                const int j=columns[p];
+                if (j<=last || j<0 || j>=n) return 2;
+                last=j;
+                if (!locked[i] && !locked[j]) {
+                    if (!std::isfinite(values[p])) return 2;
+                    scale[j]+=values[p]*values[p];
+                    if (values[p]!=0) ++count;
+                }
+            }
+            potential+=static_cast<double>(count)*count;
+            if (potential>std::numeric_limits<int>::max() ||
+                inputBytes+16.0*potential>limitBytes) return 7;
+        }
+        for (int i=0;i<n;++i) {
+            scale[i]=std::sqrt(scale[i]);
+            if (!std::isfinite(scale[i])) return 2;
+            if (scale[i]<1e-30) scale[i]=1;
+        }
+        std::vector<Eigen::Triplet<double>> triplets;
+        triplets.reserve(nnz);
+        Eigen::VectorXd rhs=Eigen::VectorXd::Zero(n);
+        for (int i=0;i<n;++i) if (!locked[i]) {
+            for (int p=rows[i];p<rows[i+1];++p) {
+                const int j=columns[p];
+                if (!locked[j] && values[p]!=0) {
+                    const double v=values[p]/scale[j];
+                    triplets.emplace_back(i,j,v);
+                    rhs[j]+=v*force[i];
+                }
+            }
+        }
+        if (!rhs.allFinite()) return 2;
+        const double norm=rhs.stableNorm();
+        if (!std::isfinite(norm) || norm<=1e-30) return 4;
+        Sparse matrix(n,n);
+        matrix.setFromTriplets(triplets.begin(),triplets.end());
+        matrix.makeCompressed();
+        std::vector<Eigen::Triplet<double>>().swap(triplets);
+        Sparse normal=matrix.transpose()*matrix;
+        Sparse diagonal(n,n);diagonal.reserve(n);
+        for (int i=0;i<n;++i) diagonal.insert(i,i)=locked[i] ? 1.0 : damping;
+        diagonal.makeCompressed();normal+=diagonal;normal.makeCompressed();
+        metrics[2]=static_cast<double>(normal.nonZeros());
+        metrics[3]=inputBytes+24.0*normal.nonZeros();
+        if (metrics[3]>limitBytes) return 7;
+        Eigen::SimplicialLDLT<Sparse,Eigen::Lower,Eigen::AMDOrdering<int>> solver;
+        auto start=Clock::now();solver.compute(normal);
+        metrics[4]=std::chrono::duration<double>(Clock::now()-start).count();
+        if (solver.info()!=Eigen::Success || !solver.vectorD().allFinite() ||
+            (solver.vectorD().array()<=0).any()) return 3;
+        metrics[1]=1;
+        metrics[2]+=static_cast<double>(solver.matrixL().nestedExpression().nonZeros());
+        metrics[3]=inputBytes+24.0*metrics[2];
+        if (metrics[3]>limitBytes) return 7;
+        start=Clock::now();Eigen::VectorXd y=solver.solve(rhs);
+        if (solver.info()!=Eigen::Success || !y.allFinite()) return 5;
+        Eigen::VectorXd residual(n);
+        double relative=0;
+        for (int iteration=0;iteration<=4;++iteration) {
+            // Recompute from the original CSR, not the assembled normal matrix.
+            residual=rhs-damping*y;
+            for (int i=0;i<n;++i) if (!locked[i]) {
+                double temp=0;
+                for (int p=rows[i];p<rows[i+1];++p) {
+                    const int j=columns[p];
+                    if (!locked[j]) temp+=(values[p]*y[j])/scale[j];
+                }
+                for (int p=rows[i];p<rows[i+1];++p) {
+                    const int j=columns[p];
+                    if (!locked[j]) residual[j]-=(values[p]*temp)/scale[j];
+                }
+            }
+            for (int i=0;i<n;++i) if (locked[i]) residual[i]=-y[i];
+            if (!residual.allFinite()) return 5;
+            relative=residual.stableNorm()/norm;
+            metrics[0]=relative;metrics[7]=iteration;
+            if (!std::isfinite(relative)) return 5;
+            if (relative<=std::min(tolerance,1e-12) || iteration==4) break;
+            Eigen::VectorXd correction=solver.solve(residual);
+            if (solver.info()!=Eigen::Success || !correction.allFinite()) return 5;
+            y+=correction;
+            if (!y.allFinite()) return 5;
+        }
+        metrics[5]=std::chrono::duration<double>(Clock::now()-start).count();
+        metrics[6]=nnz;
+        if (relative>tolerance) return 5;
+        Eigen::VectorXd result=y.cwiseQuotient(scale);
+        if (!result.allFinite()) return 5;
+        for (int i=0;i<n;++i) if (locked[i]) result[i]=0;
+        Eigen::Map<Eigen::VectorXd>(output,n)=result;
+        return 0;
+    } catch (const std::bad_alloc&) { return 7; }
+      catch (...) { return 100; }
 }

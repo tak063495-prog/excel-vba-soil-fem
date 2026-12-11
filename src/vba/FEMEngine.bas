@@ -1,4 +1,4 @@
-﻿Option Explicit
+Option Explicit
 
 Private mAccelAttemptFailure As String
 Private mSrmWaterState As Object
@@ -20,6 +20,13 @@ Private V3TrialStartedAt As Double
 Private mElasticKmatGen As Long, mElasticKmatHgGen As Long, mElasticKmatReady As Boolean
 Private mElemKmatElasticGen() As Long, mElemKmatElasticHg() As Integer
 Private mLastTangentApplyHg As Integer, mRestoredDirtyFlag As Boolean
+' A separate cache of the constant elastic operand, never the plastic tangent.
+Private mApexElasticK() As Double, mApexElasticKey() As Double
+Private mApexElasticValid() As Boolean, mApexElasticReady As Boolean
+Private mApexElasticGateReady As Boolean, mApexElasticGateOK As Boolean
+Private mApexElasticN As Long, mApexElasticHgGen As Long
+Private mApexElasticBuilds As Double, mApexElasticHits As Double
+
 ' This release uses total stress; transient pore-water-pressure/consolidation
 ' is deliberately unsupported. Reject its hidden switch before building state.
 Public Sub FEMValidateAnalysisScope()
@@ -1865,12 +1872,7 @@ TensionApexCorrectionRetry:
           GoTo TangentDone
         End If
         If apexDamped And Not P3IncoElasticCorrection Then
-          SetElmStiffness Material(materialIndex).thickness, Material(materialIndex).weight, Elem(k).bMat, Elem(k).Smat, elasticCorrectionK, correctionWeight, Elem(k).dj, Elem(k).n
-          For i = 0 To 15
-            For j = 0 To 15
-              Elem(k).kmat(i, j) = Elem(k).kmat(i, j) + apexDamping * elasticCorrectionK(i, j)
-            Next j
-          Next i
+          P3AddApexElasticCorrection k, apexDamping, elasticCorrectionK, correctionWeight
         End If
         P6InvalidateElemKmatMetric k
         If apexDamped And Not P3IncoElasticCorrection Then
@@ -2273,9 +2275,104 @@ Public Sub P3InvalidateElasticKmatCache()
   mElasticKmatGen = mElasticKmatGen + 1
   If mElasticKmatGen <= 0 Then mElasticKmatGen = 1
   mElasticKmatReady = False
+  mApexElasticReady = False: mApexElasticGateReady = False
+  Erase mApexElasticK: Erase mApexElasticKey: Erase mApexElasticValid
   mLastTangentApplyHg = 0
   P6InvalidateAllKmatMetrics
 End Sub
+
+
+' The optional operand cache is restricted to fixed-geometry, constant-E MC
+' stages. It cannot reuse a plastic, hourglass or assembled correction matrix.
+Private Function P3ApexElasticCacheAllowed(ByVal materialIndex As Long) As Boolean
+  Dim stageIndex As Long, kindText As String, need As Double, budget As Double
+  If P6ReadSetting("APEX_ELASTIC_CACHE", 0#) <> 1# Then Exit Function
+  If FEMDeformationMode() Or FSActive Or P6MixedUP Or P6ConsolActive Then Exit Function
+  If Material(materialIndex).kind <> "SOIL" Or FEMGroundHasMaterial(materialIndex) Then Exit Function
+  If mApexElasticReady Then
+    If mApexElasticN <> NumberOfElement Or mApexElasticHgGen <> P6HgShapeGeneration Then
+      mApexElasticReady = False: mApexElasticGateReady = False
+    End If
+  End If
+  If Not mApexElasticGateReady Then
+    mApexElasticGateReady = True: mApexElasticGateOK = False
+    For stageIndex = 1 To P3StageN
+      If P3StageOn(stageIndex) Then
+        kindText = P3StageKind(stageIndex)
+        Select Case kindText
+          Case "GRAVITY", "APPLY", "LOAD", "SRM", "WATER"
+          Case Else: Exit Function
+        End Select
+      End If
+    Next stageIndex
+    need = CDbl(NumberOfElement) * 2082# + 256#
+    budget = P6ReadSetting("SOLVER_MEMORY_LIMIT_MB", 512#) * 1048576# * 0.25
+    If budget > 134217728# Then budget = 134217728#
+    If need <= 0# Or need > budget Then Exit Function
+    mApexElasticGateOK = True
+  End If
+  If Not mApexElasticGateOK Then Exit Function
+  If Not mApexElasticReady Then
+    On Error GoTo NoCache
+    ReDim mApexElasticK(0 To 15, 0 To 15, 0 To NumberOfElement - 1)
+    ReDim mApexElasticKey(0 To 3, 0 To NumberOfElement - 1)
+    ReDim mApexElasticValid(0 To NumberOfElement - 1)
+    mApexElasticN = NumberOfElement: mApexElasticHgGen = P6HgShapeGeneration
+    mApexElasticReady = True
+    P6SolverEvent "APEX_ELASTIC_CACHE_READY", "elements=" & CStr(NumberOfElement) & ";bytes=" & CStr(CDbl(NumberOfElement) * 2082# + 256#) & ";elastic_operand_only=True"
+  End If
+  P3ApexElasticCacheAllowed = True
+  Exit Function
+NoCache:
+  If Err.number = 18 Then Err.Raise 18
+  mApexElasticReady = False: mApexElasticGateOK = False
+  Erase mApexElasticK: Erase mApexElasticKey: Erase mApexElasticValid
+  Err.Clear
+End Function
+
+Private Sub P3AddApexElasticCorrection(ByVal elementId As Long, ByVal ratio As Double, ByRef scratch() As Double, ByRef dummyWeight As Double)
+  Dim materialIndex As Long, i As Long, j As Long, useCache As Boolean, rebuild As Boolean
+  materialIndex = Elem(elementId).MatNo
+  useCache = P3ApexElasticCacheAllowed(materialIndex)
+  rebuild = True
+  If useCache Then
+    rebuild = Not mApexElasticValid(elementId)
+    If Not rebuild Then
+      rebuild = (mApexElasticKey(0, elementId) <> Material(materialIndex).ElasticD00 Or _
+        mApexElasticKey(1, elementId) <> Material(materialIndex).ElasticD01 Or _
+        mApexElasticKey(2, elementId) <> Material(materialIndex).ElasticD22 Or _
+        mApexElasticKey(3, elementId) <> Material(materialIndex).thickness)
+    End If
+  End If
+  If rebuild Then
+    SetElmStiffness Material(materialIndex).thickness, Material(materialIndex).weight, Elem(elementId).bMat, Elem(elementId).Smat, scratch, dummyWeight, Elem(elementId).dj, Elem(elementId).n
+    If useCache Then
+      For i = 0 To 15: For j = 0 To 15
+        mApexElasticK(i, j, elementId) = scratch(i, j)
+      Next j: Next i
+      mApexElasticKey(0, elementId) = Material(materialIndex).ElasticD00
+      mApexElasticKey(1, elementId) = Material(materialIndex).ElasticD01
+      mApexElasticKey(2, elementId) = Material(materialIndex).ElasticD22
+      mApexElasticKey(3, elementId) = Material(materialIndex).thickness
+      mApexElasticValid(elementId) = True
+      mApexElasticBuilds = mApexElasticBuilds + 1#
+    End If
+  Else
+    mApexElasticHits = mApexElasticHits + 1#
+  End If
+  ' Keep the original i/j order and Double multiply/add on every iteration.
+  For i = 0 To 15: For j = 0 To 15
+    If useCache Then
+      Elem(elementId).kmat(i, j) = Elem(elementId).kmat(i, j) + ratio * mApexElasticK(i, j, elementId)
+    Else
+      Elem(elementId).kmat(i, j) = Elem(elementId).kmat(i, j) + ratio * scratch(i, j)
+    End If
+  Next j: Next i
+End Sub
+
+Public Function P3ApexElasticCacheMetrics() As Variant
+  P3ApexElasticCacheMetrics = Array(mApexElasticReady, mApexElasticBuilds, mApexElasticHits, mApexElasticN, mApexElasticHgGen)
+End Function
 
 Private Sub P3EnsureElasticKmatCache()
   If NumberOfElement < 1 Then Exit Sub
