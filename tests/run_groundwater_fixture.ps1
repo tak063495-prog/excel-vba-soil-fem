@@ -20,8 +20,19 @@ if($fixtureExcelPid -eq 0 -or $preexistingExcelIds -contains $fixtureExcelPid){t
 try{
  $xl.DisplayAlerts=$false;$xl.EnableEvents=[bool]$data.shape;$xl.AutomationSecurity=1
  $wb=$xl.Workbooks.Open($copy,0,$false);$xl.EnableEvents=$false
+ # A previously calculated fixture book can be reused as the source. Replace
+ # only this harness's recognized driver, and only in the separate copy.
+ $existingFixture=$null;try{$existingFixture=$wb.VBProject.VBComponents.Item('WaterFixtureDriver')}catch{}
+ if($null -ne $existingFixture){
+  $driverCode=$existingFixture.CodeModule.Lines(1,$existingFixture.CodeModule.CountOfLines)
+  $knownDriver=$driverCode.Contains('SoilFEMFixtureDriver=run_groundwater_fixture.ps1') -or ($driverCode.Contains('Public Function WFPreview() As String') -and $driverCode.Contains('Public Function WFDisplacements') -and $driverCode.Contains('Public Function WFFosPolicy'))
+  if(-not $knownDriver){throw 'WaterFixtureDriver exists but is not a recognized fixture driver; use a clean source book.'}
+  $wb.VBProject.VBComponents.Remove($existingFixture)
+  [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($existingFixture);$existingFixture=$null
+ }
  $mod=$wb.VBProject.VBComponents.Add(1);$mod.Name='WaterFixtureDriver'
  $mod.CodeModule.AddFromString(@'
+' SoilFEMFixtureDriver=run_groundwater_fixture.ps1
 Public Function WFPreview() As String
  On Error GoTo Failed
  SuppressUserMessages = True

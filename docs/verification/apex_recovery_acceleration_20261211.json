@@ -1,0 +1,279 @@
+{
+  "elastic_cache": {
+    "Q8": {
+      "passed": true,
+      "element_type": "Q8",
+      "max_displacement_difference": 0.0,
+      "max_all_stress_strain_values_difference": 0.0,
+      "max_plastic_history_difference": 0.0,
+      "matrix_check": {
+        "status": "PASS",
+        "first_matrix_difference": 0.0,
+        "repeated_matrix_difference": 0.0,
+        "thickness_key_difference": 0.0,
+        "shape_generation_difference": 0.0,
+        "memory_fallback_difference": 0.0,
+        "force_and_material_state_change": 0.0,
+        "cache_reuses": 5.0,
+        "thickness_rebuilds": 5.0,
+        "shape_rebuilds": 5.0,
+        "elements": 5
+      },
+      "source_book_sha256": "caf53ceca4ffbd12659ee3de0a27f27840c6650819a180bac303cc91a018f17b"
+    },
+    "T6": {
+      "passed": true,
+      "element_type": "T6",
+      "max_displacement_difference": 0.0,
+      "max_all_stress_strain_values_difference": 0.0,
+      "max_plastic_history_difference": 0.0,
+      "matrix_check": {
+        "status": "PASS",
+        "first_matrix_difference": 0.0,
+        "repeated_matrix_difference": 0.0,
+        "thickness_key_difference": 0.0,
+        "shape_generation_difference": 0.0,
+        "memory_fallback_difference": 0.0,
+        "force_and_material_state_change": 0.0,
+        "cache_reuses": 10.0,
+        "thickness_rebuilds": 10.0,
+        "shape_rebuilds": 10.0,
+        "elements": 10
+      },
+      "source_book_sha256": "caf53ceca4ffbd12659ee3de0a27f27840c6650819a180bac303cc91a018f17b"
+    }
+  },
+  "sparse_lm_numeric": {
+    "passed": true,
+    "dll_sha256": "474381e2333e2e1acbb4616d1836ced4b723e6f4efc477ce294182bd1d62625a",
+    "cases": [
+      {
+        "n": 12,
+        "column_scale_decades": 0,
+        "damping": 1e-08,
+        "scaled_solution_difference": 1.1819984640017633e-09,
+        "independent_normal_residual": 5.288321718841001e-16,
+        "native_normal_residual": 4.816405721069581e-16
+      },
+      {
+        "n": 12,
+        "column_scale_decades": 0,
+        "damping": 0.0001,
+        "scaled_solution_difference": 1.0603872609879368e-14,
+        "independent_normal_residual": 5.318841302442986e-16,
+        "native_normal_residual": 6.432219432803647e-16
+      },
+      {
+        "n": 12,
+        "column_scale_decades": 0,
+        "damping": 0.1,
+        "scaled_solution_difference": 7.932172640688776e-16,
+        "independent_normal_residual": 1.2793028499348203e-16,
+        "native_normal_residual": 1.8159239747595426e-16
+      },
+      {
+        "n": 12,
+        "column_scale_decades": 0,
+        "damping": 100.0,
+        "scaled_solution_difference": 7.436868239130543e-18,
+        "independent_normal_residual": 2.4949919894458374e-16,
+        "native_normal_residual": 1.7441749155708377e-16
+      },
+      {
+        "n": 12,
+        "column_scale_decades": 9,
+        "damping": 1e-08,
+        "scaled_solution_difference": 3.515164663859127e-09,
+        "independent_normal_residual": 5.060999216596251e-16,
+        "native_normal_residual": 6.815344558609517e-16
+      },
+      {
+        "n": 12,
+        "column_scale_decades": 9,
+        "damping": 0.0001,
+        "scaled_solution_difference": 4.925667284373821e-13,
+        "independent_normal_residual": 7.887729372288893e-16,
+        "native_normal_residual": 8.444874591214006e-16
+      },
+      {
+        "n": 12,
+        "column_scale_decades": 9,
+        "damping": 0.1,
+        "scaled_solution_difference": 7.680092207041944e-16,
+        "independent_normal_residual": 3.74956825032859e-16,
+        "native_normal_residual": 1.9060385826703926e-16
+      },
+      {
+        "n": 12,
+        "column_scale_decades": 9,
+        "damping": 100.0,
+        "scaled_solution_difference": 3.496446946337351e-18,
+        "independent_normal_residual": 1.989778248387773e-16,
+        "native_normal_residual": 1.407860275800668e-16
+      },
+      {
+        "n": 37,
+        "column_scale_decades": 0,
+        "damping": 1e-08,
+        "scaled_solution_difference": 2.89446975471117e-10,
+        "independent_normal_residual": 3.3914131558775236e-15,
+        "native_normal_residual": 2.6148214485763706e-15
+      },
+      {
+        "n": 37,
+        "column_scale_decades": 0,
+        "damping": 0.0001,
+        "scaled_solution_difference": 1.8878144337435992e-13,
+        "independent_normal_residual": 2.4842384113321263e-15,
+        "native_normal_residual": 2.077034809140861e-15
+      },
+      {
+        "n": 37,
+        "column_scale_decades": 0,
+        "damping": 0.1,
+        "scaled_solution_difference": 5.693732440927957e-16,
+        "independent_normal_residual": 3.4450386728965194e-16,
+        "native_normal_residual": 3.6346317015917893e-16
+      },
+      {
+        "n": 37,
+        "column_scale_decades": 0,
+        "damping": 100.0,
+        "scaled_solution_difference": 1.0383750057032497e-17,
+        "independent_normal_residual": 2.920798735163298e-16,
+        "native_normal_residual": 2.7923893675834514e-16
+      },
+      {
+        "n": 37,
+        "column_scale_decades": 9,
+        "damping": 1e-08,
+        "scaled_solution_difference": 2.305558303254979e-09,
+        "independent_normal_residual": 1.0735666592749357e-15,
+        "native_normal_residual": 8.158651058238187e-16
+      },
+      {
+        "n": 37,
+        "column_scale_decades": 9,
+        "damping": 0.0001,
+        "scaled_solution_difference": 3.716686844464594e-13,
+        "independent_normal_residual": 8.501932869184323e-16,
+        "native_normal_residual": 9.04076779825736e-16
+      },
+      {
+        "n": 37,
+        "column_scale_decades": 9,
+        "damping": 0.1,
+        "scaled_solution_difference": 1.4916233870354652e-15,
+        "independent_normal_residual": 4.869851571779375e-16,
+        "native_normal_residual": 3.1146916244779384e-16
+      },
+      {
+        "n": 37,
+        "column_scale_decades": 9,
+        "damping": 100.0,
+        "scaled_solution_difference": 2.075227816658042e-17,
+        "independent_normal_residual": 4.107927129428874e-16,
+        "native_normal_residual": 3.647109947923752e-16
+      },
+      {
+        "n": 96,
+        "column_scale_decades": 0,
+        "damping": 1e-08,
+        "scaled_solution_difference": 1.6213329246841635e-10,
+        "independent_normal_residual": 2.3455256401357926e-15,
+        "native_normal_residual": 2.246473599748248e-15
+      },
+      {
+        "n": 96,
+        "column_scale_decades": 0,
+        "damping": 0.0001,
+        "scaled_solution_difference": 2.6175035141382026e-13,
+        "independent_normal_residual": 1.6544672308866766e-15,
+        "native_normal_residual": 1.7052520321401304e-15
+      },
+      {
+        "n": 96,
+        "column_scale_decades": 0,
+        "damping": 0.1,
+        "scaled_solution_difference": 1.6710663976487224e-15,
+        "independent_normal_residual": 6.485525670517974e-16,
+        "native_normal_residual": 5.783731276385799e-16
+      },
+      {
+        "n": 96,
+        "column_scale_decades": 0,
+        "damping": 100.0,
+        "scaled_solution_difference": 5.729182865490684e-17,
+        "independent_normal_residual": 4.476468650918407e-16,
+        "native_normal_residual": 4.186006109035247e-16
+      },
+      {
+        "n": 96,
+        "column_scale_decades": 9,
+        "damping": 1e-08,
+        "scaled_solution_difference": 1.5182241706103389e-09,
+        "independent_normal_residual": 6.18316629205915e-15,
+        "native_normal_residual": 5.684924757320734e-15
+      },
+      {
+        "n": 96,
+        "column_scale_decades": 9,
+        "damping": 0.0001,
+        "scaled_solution_difference": 2.515721494919734e-13,
+        "independent_normal_residual": 5.3964687040580205e-15,
+        "native_normal_residual": 4.9721074433474625e-15
+      },
+      {
+        "n": 96,
+        "column_scale_decades": 9,
+        "damping": 0.1,
+        "scaled_solution_difference": 2.0745474612844973e-15,
+        "independent_normal_residual": 6.442793352486697e-16,
+        "native_normal_residual": 5.846764462635515e-16
+      },
+      {
+        "n": 96,
+        "column_scale_decades": 9,
+        "damping": 100.0,
+        "scaled_solution_difference": 5.132061378167313e-17,
+        "independent_normal_residual": 4.476639403242833e-16,
+        "native_normal_residual": 4.0124118741978544e-16
+      }
+    ],
+    "rejection_checks": [
+      {
+        "case": "memory",
+        "code": 7,
+        "output_untouched": true
+      },
+      {
+        "case": "column",
+        "code": 2,
+        "output_untouched": true
+      },
+      {
+        "case": "nan",
+        "code": 2,
+        "output_untouched": true
+      },
+      {
+        "case": "damping",
+        "code": 100,
+        "output_untouched": true
+      },
+      {
+        "case": "tolerance",
+        "code": 100,
+        "output_untouched": true
+      },
+      {
+        "case": "zero_normal_rhs",
+        "code": 4,
+        "output_untouched": true
+      }
+    ],
+    "max_scaled_solution_difference": 3.515164663859127e-09,
+    "max_independent_normal_residual": 6.18316629205915e-15
+  },
+  "scope": "Synthetic verification only. Not a ground safety-factor result."
+}

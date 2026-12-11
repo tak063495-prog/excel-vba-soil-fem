@@ -176,6 +176,11 @@ Public Function FEMKernRegularized(ByVal n As Long, ByVal bw As Long, ByRef rp()
   If Not FEMMatAvailable(True) Then Exit Function
 #If Win64 Then
   On Error GoTo Failed
+  If P6ReadSetting("NATIVE_SPARSE_LM", 0#) = 1# Then
+    If FEMSparseTryRegularized(n, orig, nc, f, d, damping, itTol, normalRes, factorDone) = 1 Then
+      FEMKernRegularized = 1: FEMKernRegCalls = FEMKernRegCalls + 1: Exit Function
+    End If
+  End If
   ReDim mBand(0 To n - 1, 0 To bw)
   ReDim mVec(0 To 3 * n - 1)
   mG(0) = n: mG(1) = VarPtr(rp(0)): mG(2) = VarPtr(ci(0)): mG(3) = VarPtr(orig(0)): mG(4) = VarPtr(nc(0))

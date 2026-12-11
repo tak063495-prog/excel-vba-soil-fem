@@ -194,6 +194,7 @@ Private Sub FEMRebuildSettingsLayout(ByVal ws As Worksheet)
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MC_ZERO_PSI_C0_TENSION_APEX", "材料則", "c=0・ψ=0の引張頂点流れ", 0, "0=従来の純Mohr-Coulomb / 1=c=0・ψ=0で引張平均応力をゼロ頂点へ解放する複合流れ。強度・せん断ダイレイタンシは不変。通常はVBA計算。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MC_APEX_CORRECTION", "材料則", "MC頂点のNewton補正", 0, "1=関連流れを含め、補正行列に弾性剛性の指定比率を加える。材料則・内部力・残差合格条件は不変。0=従来。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MC_TENSION_APEX_DAMPING", "材料則", "引張頂点のNewton補正率", 0.05, "0<値<=1。引張頂点拡張時の補正行列に加える弾性剛性の比率。材料則・内部力・合格残差は不変。", False
+  FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "APEX_ELASTIC_CACHE", "高速化", "頂点補正の弾性行列を保存", 0, "1=固定形状・一定EのMC静的工程で、補正用の弾性行列だけを再利用。塑性接線は毎回更新。未対応工程・変形・連成・メモリ不足は従来計算。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "SRM_GLOBAL_FS_UPPER", "強度低減", "全体安定の既知表層上限", 0, "0=未指定。取込時の静的上限を数値収束Fsが超える場合、入力・メッシュ照査未完了として停止。最小Fsそのものではない。条件編集後は再評価。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "SRM_GLOBAL_DAVIS0_FS_UPPER", "強度低減", "Davis・ψ=0の既知表層上限", -1, "-1=未指定。Davis政策かつ値>=0のとき全体表層上限を置換。条件編集後は再評価。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "SRM_ANALYTIC_UPPER_INTERVAL", "強度低減", "表層の解析上限を併用", 0, "1=既知の解析上限と収束したFEM試行から安全率を区間推定。上端を非収束・物理破壊とは扱わない。別途メッシュ検証が必要。既定0。", False
@@ -202,6 +203,7 @@ Private Sub FEMRebuildSettingsLayout(ByVal ws As Worksheet)
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "NATIVE_PRECISION", "DLL・I/O", "DLLの演算精度（倍精度）", "AUTO", "全方式Double。AUTO=CPU対応命令を選択 / STRICT=従来VBA互換 / SSE2・AVX2=方式指定。微小な丸め差あり。", True
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "NATIVE_SPARSE_DIRECT", "DLL・I/O", "対称疎行列直接法", 0, "1=別添DLLで対称正定値行列を疎LDLT分解。真の線形残差を確認し、不適合・DLL不在は帯行列へ復帰。0=従来経路。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "NATIVE_SPARSE_LU", "DLL・I/O", "非対称CSRの疎LU", 0, "1=追加DLL機能で全非対称CSRを解く。真残差を確認し、不在・特異・不合格は従来BAND/GMRESへ復帰。材料則と非線形残差は不変。", False
+  FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "NATIVE_SPARSE_LM", "DLL・I/O", "残差回復の疎行列計算", 0, "1=既存の列尺度付きLM正規方程式を追加DLL機能で解く。減衰率・真残差判定・固定条件は同じ。不在・不合格は従来の帯行列計算。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "NATIVE_WATER_TANGENT", "DLL・I/O", "水条件時の要素剛性積分", 0, "1=VBAで計算済みの材料接線を既存DLLで積分。水圧・構成則・自重の計算は従来経路。0=VBA積分。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "NATIVE_DRY_WATER", "DLL・I/O", "水条件時の乾燥要素の材料演算", 0, "1=静水圧の確定・試行水圧が全積分点で厳密に0の要素のみ既存DLLを使用。湿潤・部分湿潤・時間連成は従来VBA。収束条件は同じ。0=従来経路。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "NATIVE_MC_APEX_FALLBACK", "DLL・I/O", "引張頂点流れ時の材料演算", 0, "1=通常分岐をDLLで処理し、頂点・未対応点はVBAへ自動切替。水条件時はNATIVE_DRY_WATER=1の厳密乾燥要素のみ。材料則・収束判定は同じ。0=全てVBA。", False
