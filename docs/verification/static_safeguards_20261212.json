@@ -1,0 +1,84 @@
+{
+  "resume": {
+    "passed": true,
+    "legacy": false,
+    "cases": [
+      {
+        "case": "fresh",
+        "reuse_count": 1,
+        "factor": 1.0
+      },
+      {
+        "case": "unchanged",
+        "reuse_count": 1,
+        "factor": 1.0
+      },
+      {
+        "case": "changed_displacement",
+        "reuse_count": 0,
+        "factor": 1.0,
+        "max_displacement_difference_m": 0.0,
+        "restored_node4_ux_m": 0.02
+      }
+    ]
+  },
+  "legacy_resume": {
+    "passed": true,
+    "legacy": true,
+    "cases": [
+      {
+        "case": "fresh",
+        "reuse_count": 1,
+        "factor": 1.0
+      },
+      {
+        "case": "unchanged",
+        "reuse_count": 1,
+        "factor": 1.0
+      },
+      {
+        "case": "changed_displacement",
+        "reuse_count": 1,
+        "factor": 1.0,
+        "max_displacement_difference_m": 0.0010000000000000009
+      }
+    ]
+  },
+  "ui": {
+    "passed": true,
+    "default": 0.2,
+    "visible_c_row": 62,
+    "validation": [
+      {
+        "value": 0.2,
+        "accepted": true
+      },
+      {
+        "value": 1e-06,
+        "accepted": true
+      },
+      {
+        "value": 1.0,
+        "accepted": true
+      },
+      {
+        "value": 0.0,
+        "accepted": false
+      },
+      {
+        "value": 1.000001,
+        "accepted": false
+      }
+    ],
+    "existing_analysis_values_and_formulas_preserved": true,
+    "idempotent_and_reopened": true,
+    "accepted_load_factors": {
+      "1": [
+        1.0
+      ],
+      "2": [
+        1.0
+      ]
+    }
+  }
+}
