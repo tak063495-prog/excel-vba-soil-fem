@@ -11671,8 +11671,8 @@
   },
   {
     "path": "src/vba/FEMUiInputs.bas",
-    "bytes": 27093,
-    "sha256": "e54dc33526d7e0b6ec802f47be6495712eff1cb984ff41e098ea52d3b5e75f19"
+    "bytes": 27375,
+    "sha256": "049501cfeee2aa2b06d899173f98db460b93c5fe57a433f9d4e1c6f440280dce"
   },
   {
     "path": "src/vba/FEMUiLayout.bas",
@@ -15276,8 +15276,8 @@
   },
   {
     "path": "src/vba/FEMSparse.bas",
-    "bytes": 19121,
-    "sha256": "a9b47df90e5fd1ae27be2496308b255bc43131171f103460b4f26c7d403300dd"
+    "bytes": 20444,
+    "sha256": "d3f6c050e2636adef5d53eaf70190b54f88837b0eb17b456d3cc63bbfa66ff91"
   },
   {
     "path": "src/vba/MeshQuality.bas",
@@ -16661,8 +16661,8 @@
   },
   {
     "path": "native/soilfem_sparse_lu.cpp",
-    "bytes": 9881,
-    "sha256": "6e379c68cca3e4dd9bae617e847c7ed30845a6f4f33b93fc7a6ffe83128539d1"
+    "bytes": 10532,
+    "sha256": "87ac9c3ebb0200f8d387aababf9a77743581b6731a70c47b7e9ac21359752455"
   },
   {
     "path": "tests/check_apex_elastic_cache_excel.py",
@@ -16863,5 +16863,40 @@
     "path": "docs/verification/sparse_lm_routing_20261212.json",
     "bytes": 2453,
     "sha256": "68e6b9f8aa52a716e9e70df30bb068f33bfa7c294d42ac4ccf1f09d755405edc"
+  },
+  {
+    "path": "native/sparse_lu_budget_expand.h",
+    "bytes": 6796,
+    "sha256": "8359e005d0e299976386b8779492c5fd5cf9bb32595fcd3cbc0cfc8c52e6158d"
+  },
+  {
+    "path": "native/COPYING.Eigen-MPL2",
+    "bytes": 16725,
+    "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+  },
+  {
+    "path": "tests/check_sparse_lu_budget.py",
+    "bytes": 5520,
+    "sha256": "24bb2f8c1cda867829c5a0542fbfecc013c2de46ff7024a5b16f6b526fb4089c"
+  },
+  {
+    "path": "tests/check_sparse_lu_budget_excel.py",
+    "bytes": 6470,
+    "sha256": "d1a793dfa3919f20d76ba1721874e1b8e1cc7e6d6a5bbe9dc09ca8e0d7fa587d"
+  },
+  {
+    "path": "tests/check_sparse_lu_budget_fem_excel.py",
+    "bytes": 2973,
+    "sha256": "83e6e6067b83b99aee62e7cffa440acc0ef66b160be0682e402bcb28a54fc762"
+  },
+  {
+    "path": "docs/SPARSE_LU_MEMORY_BUDGET.md",
+    "bytes": 4378,
+    "sha256": "d27de5199164b5511d6e19b8d8e9111e27dde9f34a9ea89df9272fe5d90ff909"
+  },
+  {
+    "path": "docs/verification/sparse_lu_budget_20261212.json",
+    "bytes": 19505,
+    "sha256": "755e9a9c99b1c89f6eac31d18d02005927db8983574b9fade820cdb14c85a68d"
   }
 ]

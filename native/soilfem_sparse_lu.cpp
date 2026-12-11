@@ -9,20 +9,32 @@
 #include <new>
 #include <vector>
 #include <limits>
+#include "sparse_lu_budget_expand.h"
+
+extern "C" __declspec(dllexport) int __cdecl sfslu_budget_diagnostics(double* output) noexcept {
+    if(!output) return 100;
+    for(int i=0;i<8;++i) output[i]=soilfem_lu_budget::last[i];
+    return 0;
+}
 
 extern "C" __declspec(dllexport) int __cdecl sfslu_solve_csr(
     int n, int nnz, const int* rows, const int* columns, const double* values,
     const double* rhs, double tolerance, double limitBytes, double* output, double* metrics) noexcept {
+    soilfem_lu_budget::last.fill(0);
     if (n<1 || nnz<1 || !rows || !columns || !values || !rhs || !output || !metrics ||
         !std::isfinite(tolerance) || tolerance<=0 || tolerance>1e-3 ||
         !std::isfinite(limitBytes) || limitBytes<=0) return 100;
+    for(int i=0;i<8;++i) metrics[i]=0;
     try {
         using Sparse=Eigen::SparseMatrix<double>;
         using RowSparse=Eigen::SparseMatrix<double,Eigen::RowMajor>;
         using Clock=std::chrono::steady_clock;
         if (rows[0]!=0 || rows[n]!=nnz) return 2;
         const double inputBytes=48.0*nnz+128.0*n;
-        if (inputBytes>limitBytes) return 7;
+        if (!soilfem_lu_budget::preflight(n,nnz,limitBytes)) {
+            metrics[3]=soilfem_lu_budget::last[1];
+            return 7;
+        }
         Eigen::VectorXd rowMax=Eigen::VectorXd::Zero(n),columnMax=Eigen::VectorXd::Zero(n);
         for(int i=0;i<n;++i) {
             if(rows[i]<0 || rows[i]>rows[i+1] || rows[i+1]>nnz || !std::isfinite(rhs[i])) return 2;
@@ -43,9 +55,12 @@ extern "C" __declspec(dllexport) int __cdecl sfslu_solve_csr(
             it.valueRef()=(it.value()/rowMax[i])/columnMax[it.col()];
         Sparse matrix=scaled;matrix.makeCompressed();
         Eigen::SparseLU<Sparse,Eigen::COLAMDOrdering<int>> solver;
+        soilfem_lu_budget::scope quota(n,nnz,limitBytes);
+        soilfem_lu_budget::last[5]=1;
         auto start=Clock::now();solver.compute(matrix);
         metrics[4]=std::chrono::duration<double>(Clock::now()-start).count();
         if(solver.info()!=Eigen::Success) return 3;
+        soilfem_lu_budget::last[7]=1;
         metrics[2]=static_cast<double>(solver.nnzL())+solver.nnzU();
         metrics[3]=inputBytes+24.0*metrics[2];
         if(metrics[3]>limitBytes) return 7;
@@ -74,7 +89,8 @@ extern "C" __declspec(dllexport) int __cdecl sfslu_solve_csr(
         if(relative>tolerance) return 5;
         Eigen::Map<Eigen::VectorXd>(output,n)=x;
         return 0;
-    } catch(const std::bad_alloc&) {return 7;}
+    } catch(const soilfem_lu_budget::exceeded&) {metrics[3]=soilfem_lu_budget::last[3];return 7;}
+      catch(const std::bad_alloc&) {return 7;}
       catch(...) {return 100;}
 }
 
