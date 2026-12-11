@@ -15,6 +15,7 @@ Private Declare PtrSafe Function SparseSolve Lib "soilfem_sparse_x64.dll" Alias 
 Private Declare PtrSafe Function SparseRelease Lib "soilfem_sparse_x64.dll" Alias "sfs_release" (ByVal token As LongLong) As Long
 Private Declare PtrSafe Function SparseLUSolve Lib "soilfem_sparse_x64.dll" Alias "sfslu_solve_csr" (ByVal n As Long, ByVal nnz As Long, ByVal rows As LongPtr, ByVal columns As LongPtr, ByVal values As LongPtr, ByVal rhs As LongPtr, ByVal tolerance As Double, ByVal limitBytes As Double, ByVal result As LongPtr, ByVal metrics As LongPtr) As Long
 Private Declare PtrSafe Function SparseLUBudget Lib "soilfem_sparse_x64.dll" Alias "sfslu_budget_diagnostics" (ByVal metrics As LongPtr) As Long
+Private Declare PtrSafe Function SparseLMBudget Lib "soilfem_sparse_x64.dll" Alias "sfslm_budget_diagnostics" (ByVal metrics As LongPtr) As Long
 Private Declare PtrSafe Function SparseRegularized Lib "soilfem_sparse_x64.dll" Alias "sfslu_regularized_csr" (ByVal n As Long, ByVal nnz As Long, ByVal rows As LongPtr, ByVal columns As LongPtr, ByVal values As LongPtr, ByVal locked As LongPtr, ByVal rhs As LongPtr, ByVal damping As Double, ByVal tolerance As Double, ByVal limitBytes As Double, ByVal result As LongPtr, ByVal metrics As LongPtr) As Long
 Private mHandle As LongPtr, mToken As LongLong
 Private mMappedSeq As LongLong
@@ -306,12 +307,16 @@ End Function
 Public Function FEMSparseTryRegularized(ByVal n As Long, ByRef original() As Double, ByRef locked() As Long, ByRef rhs() As Double, ByRef result() As Double, ByVal damping As Double, ByVal tolerance As Double, ByRef normalResidual As Double, ByRef factorDone As Boolean, Optional ByVal reservedBytes As Double = 0#) As Long
   FEMSparseTryRegularized = -1
 #If Win64 Then
-  Dim rc As Long, metrics(0 To 7) As Double, availableBytes As Double
+  Dim rc As Long, metrics(0 To 7) As Double, availableBytes As Double, budgetText As String
   If P6ReadSetting("NATIVE_SPARSE_LM", 0#) <> 1# Then Exit Function
   If Not P6UseCSR Or Not P6CSRReady Or P6MixedUP Or FSActive Or P6ConsolActive Then Exit Function
   If Not mStarted Then FEMSparseReset
   If Not SparseAvailable() Then Exit Function
   If GetProcAddress(mHandle, "sfslu_regularized_csr") = 0 Then Exit Function
+  If GetProcAddress(mHandle, "sfslm_budget_diagnostics") = 0 Then
+    P6SolverEvent "SPARSE_LM_FALLBACK", "factor_allocation_guard=UNAVAILABLE;budget_scope=SOLVER_WORK;process_rss_limit=False"
+    Exit Function
+  End If
   On Error GoTo FailedLM
   If n < 1 Or n <> nDof Or P6CSRNNZ < 1 Then Exit Function
   If LBound(P6CSRRowPtr) <> 0 Or UBound(P6CSRRowPtr) <> n Then Exit Function
@@ -326,17 +331,31 @@ Public Function FEMSparseTryRegularized(ByVal n As Long, ByRef original() As Dou
     If availableBytes <= 0# Then Exit Function
   End If
   rc = SparseRegularized(n, P6CSRNNZ, VarPtr(P6CSRRowPtr(0)), VarPtr(P6CSRColumnIndex(0)), VarPtr(original(0)), VarPtr(locked(0)), VarPtr(rhs(0)), damping, tolerance, availableBytes, VarPtr(result(0)), VarPtr(metrics(0)))
+  budgetText = FEMSparseLMBudgetText()
   If rc <> 0 Then
-    P6SolverEvent "SPARSE_LM_FALLBACK", "rc=" & CStr(rc)
+    P6SolverEvent "SPARSE_LM_FALLBACK", "rc=" & CStr(rc) & ";" & budgetText
     Exit Function
   End If
   normalResidual = metrics(0): factorDone = (metrics(1) <> 0#)
   FEMSparseLMCalls = FEMSparseLMCalls + 1
-  P6SolverEvent "SPARSE_LM_SOLVED", "damping=" & CStr(damping) & ";normal_relres=" & CStr(normalResidual) & ";nnz=" & CStr(metrics(2)) & ";estimated_bytes=" & CStr(metrics(3)) & ";factor_seconds=" & CStr(metrics(4))
+  P6SolverEvent "SPARSE_LM_SOLVED", "damping=" & CStr(damping) & ";normal_relres=" & CStr(normalResidual) & ";nnz=" & CStr(metrics(2)) & ";estimated_bytes=" & CStr(metrics(3)) & ";factor_seconds=" & CStr(metrics(4)) & ";" & budgetText
   FEMSparseTryRegularized = 1
   Exit Function
 FailedLM:
   If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
+
+Private Function FEMSparseLMBudgetText() As String
+  FEMSparseLMBudgetText = "factor_allocation_guard=UNAVAILABLE;budget_scope=SOLVER_WORK;process_rss_limit=False"
+#If Win64 Then
+  Dim v(0 To 7) As Double
+  On Error GoTo Missing
+  If SparseLMBudget(VarPtr(v(0))) <> 0 Then Exit Function
+  FEMSparseLMBudgetText = "factor_allocation_guard=ON;approved_peak_bytes=" & CStr(v(2)) & ";denied_bytes=" & CStr(v(3)) & ";symbolic_called=" & CStr(v(4)) & ";numeric_factor_called=" & CStr(v(5)) & ";symbolic_L_entries=" & CStr(v(6)) & ";budget_scope=SOLVER_WORK;process_rss_limit=False"
+Missing:
+  If Err.Number = 18 Then Err.Raise 18
   Err.Clear
 #End If
 End Function
