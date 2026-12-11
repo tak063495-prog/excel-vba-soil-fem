@@ -248,7 +248,12 @@ Public Function AccelSummary() As String
     s = s & "SRM_COMPARISON_WIDTH_TARGET=NA" & vbCrLf
   End If
   s = s & "FOS_PASS_EXACT=" & Format$(P3FosPass, "0.000000000000") & vbCrLf
-  If P3FosBracket Then
+  If P3FosInterpretation = "FEM_ANALYTIC_UPPER_INTERVAL" Then
+    s = s & "FOS_FAIL_EXACT=NA" & vbCrLf
+    s = s & "FOS_UPPER_EXACT=" & Format$(P3FosFail, "0.000000000000") & vbCrLf
+    s = s & "FOS_UPPER_ROLE=ANALYTIC_SURFACE_BOUND" & vbCrLf
+    s = s & "FOS_WIDTH_EXACT=" & Format$(P3FosWidth, "0.000000000000") & vbCrLf
+  ElseIf P3FosBracket Then
     s = s & "FOS_FAIL_EXACT=" & Format$(P3FosFail, "0.000000000000") & vbCrLf
     s = s & "FOS_WIDTH_EXACT=" & Format$(P3FosWidth, "0.000000000000") & vbCrLf
   Else

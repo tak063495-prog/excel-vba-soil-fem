@@ -44,7 +44,7 @@ def exterior_water_resultant(ground):
     return dict(fx_kN=fx,fy_kN=fy,moment_kNm=moment)
 
 
-def soil_fixture(ground, mesh, *, young, poisson, dilation, fixed_fs=0,associated=False,tension_apex=False,sparse_lu=False,apex_correction=False,native_water_tangent=False):
+def soil_fixture(ground, mesh, *, young, poisson, dilation, fixed_fs=0,associated=False,tension_apex=False,sparse_lu=False,apex_correction=False,native_water_tangent=False,global_interval=False):
     number(young, 'assumed E', minimum=1e-12)
     number(poisson, 'assumed nu', minimum=0)
     number(fixed_fs,'fixed Fs',minimum=0)
@@ -52,6 +52,7 @@ def soil_fixture(ground, mesh, *, young, poisson, dilation, fixed_fs=0,associate
     if poisson >= .5 or (not associated and dilation > min(s['phi'] for s in ground['layers'])):
         raise ValueError('Require nu<0.5 and 0<=psi<=every material phi')
     if tension_apex and (associated or dilation!=0):raise ValueError('Composite c=0 tension apex requires explicit psi=0')
+    if global_interval and fixed_fs>0:raise ValueError('Global interval search cannot be combined with a fixed Fs trial')
     if ground['kh'] != 0:
         raise ValueError('This adapter currently supports static loading only; seismic loads are not discarded')
     xy = [list(p) for p in mesh['vertices']]
@@ -123,16 +124,18 @@ def soil_fixture(ground, mesh, *, young, poisson, dilation, fixed_fs=0,associate
     bounds=free_face_bounds(ground)
     if len(water_boundaries)>200:raise ValueError('Vertical EXPOSED faces exceed the native 200-row water-boundary capacity')
     static_upper=min((b['static_fs_upper_limit'] for b in bounds),default=0)
+    if global_interval and static_upper<=0:raise ValueError('Global interval search needs an eligible dry free-face upper bound')
     davis_upper=min((b['davis_zero_psi_fs_upper_limit'] for b in bounds),default=-1) if not associated and dilation==0 else -1
     return dict(name='EXSSAS_ground_SRM', nodes=nodes, elements=elements, materials=materials,
                 stages=stages, loads=loads,
                 water=dict(mode='HYDROSTATIC', gamma=ground['gamma_water'], defaultProfile='EXSSAS', auto='AUTO',
                            profiles=[['EXSSAS', x, y, 'bounded source waterline'] for x, y in ground['water']],
                            materials=[[s['id'], 'EFFECTIVE', 0, 'EXSSAS', ''] for s in ground['layers']], boundaries=water_boundaries),
-                settings=dict(GW_PROFILE_OUTSIDE='DRY', DEFORMATION_MODE=0, SRM_FMAX=3, SRM_TOL=.025, SRM_FIXED_FS=fixed_fs,
+                settings=dict(GW_PROFILE_OUTSIDE='DRY', DEFORMATION_MODE=0, SRM_FMAX=3, SRM_TOL=.005 if global_interval else .025, SRM_FIXED_FS=fixed_fs,
                               EXPORT_MODE='OFF', NONSYM_SOLVER='GMRES', NATIVE_SPARSE_DIRECT=1,NATIVE_WATER_TANGENT=int(native_water_tangent),
                               NEWTON_PROGRESS_CONTINUE=1,NEWTON_PROGRESS_WINDOW=20,STATIC_KEEP_ACCEPTED_STEP=1,STATIC_INITIAL_STEPS=0,
-                              SRM_REUSE_STATIC_FS1=1,
+                              SRM_REUSE_STATIC_FS1=1,SRM_ANALYTIC_UPPER_INTERVAL=int(global_interval),
+                              **(dict(SRM_SCAN_STEP=.15) if global_interval else {}),
                               NONSYM_ELASTIC_START_DOF=0 if sparse_lu else 2000,
                               MC_APEX_CORRECTION=int(apex_correction),
                               MC_ZERO_PSI_C0_TENSION_APEX=int(tension_apex),NATIVE_SPARSE_LU=int(sparse_lu),
@@ -160,6 +163,7 @@ def main():
     p.add_argument('--dilation', type=float)
     p.add_argument('--associated',action='store_true',help='Explicit sensitivity assumption: psi equals phi separately in every layer')
     p.add_argument('--fixed-fs', default=0, type=float)
+    p.add_argument('--global-interval',action='store_true',help='Estimate a global SRM interval using a converged FEM trial and the eligible surface upper bound; mesh validation is still required')
     p.add_argument('--cohesionless-tension-apex',action='store_true',help='Explicit c=0, psi=0 composite zero-tension apex flow')
     p.add_argument('--sparse-lu',action='store_true',help='Use optional general CSR LU extension; legacy fallback retained')
     p.add_argument('--apex-correction',action='store_true',help='Regularize the Newton correction matrix without changing the material law')
@@ -177,7 +181,8 @@ def main():
     band=dict(layers=a.surface_layer,depth=a.surface_depth,area=a.surface_area) if a.surface_layer else None
     if band and any(i<1 or i>len(ground['layers']) for i in a.surface_layer):p.error('Unknown surface layer ID')
     mesh = mesh_ground(ground, a.mesh_area, split_water=False,surface_band=band,quality_angle=a.mesh_min_angle)
-    fixture = soil_fixture(ground, mesh, young=a.young, poisson=a.poisson, dilation=a.dilation, fixed_fs=a.fixed_fs,associated=a.associated,tension_apex=a.cohesionless_tension_apex,sparse_lu=a.sparse_lu,apex_correction=a.apex_correction,native_water_tangent=a.native_water_tangent)
+    fixture = soil_fixture(ground, mesh, young=a.young, poisson=a.poisson, dilation=a.dilation, fixed_fs=a.fixed_fs,associated=a.associated,tension_apex=a.cohesionless_tension_apex,sparse_lu=a.sparse_lu,apex_correction=a.apex_correction,native_water_tangent=a.native_water_tangent,global_interval=a.global_interval)
+    if a.global_interval:fixture['settings']['SRM_TOL']=.005
     fixture['provenance']['surface_band']=band
     fixture['provenance']['mesh_refinement']=dict(requested_minimum_angle=mesh['requested_minimum_angle'],
                                               added_vertices=mesh['added_vertices'], max_steiner=mesh['max_steiner'])

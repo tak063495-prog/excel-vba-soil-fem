@@ -196,6 +196,7 @@ Private Sub FEMRebuildSettingsLayout(ByVal ws As Worksheet)
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "MC_TENSION_APEX_DAMPING", "材料則", "引張頂点のNewton補正率", 0.05, "0<値<=1。引張頂点拡張時の補正行列に加える弾性剛性の比率。材料則・内部力・合格残差は不変。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "SRM_GLOBAL_FS_UPPER", "強度低減", "全体安定の既知表層上限", 0, "0=未指定。取込時の静的上限を数値収束Fsが超える場合、入力・メッシュ照査未完了として停止。最小Fsそのものではない。条件編集後は再評価。", False
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "SRM_GLOBAL_DAVIS0_FS_UPPER", "強度低減", "Davis・ψ=0の既知表層上限", -1, "-1=未指定。Davis政策かつ値>=0のとき全体表層上限を置換。条件編集後は再評価。", False
+  FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "SRM_ANALYTIC_UPPER_INTERVAL", "強度低減", "表層の解析上限を併用", 0, "1=既知の解析上限と収束したFEM試行から安全率を区間推定。上端を非収束・物理破壊とは扱わない。別途メッシュ検証が必要。既定0。", False
   FEMPutSection ws, writeRow, "DLL・I/O（推奨値。倍精度と収束条件を維持）"
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "NATIVE_DLL", "DLL・I/O", "DLLの使用", "AUTO", "AUTO=利用可能なDLLを使用 / BAND=行列DLLのみ / OFF=VBA。未対応CPUでは対応経路へ復帰。", True
   FEMPutCached ws, writeRow, cacheKey, cacheVal, cacheN, "NATIVE_PRECISION", "DLL・I/O", "DLLの演算精度（倍精度）", "AUTO", "全方式Double。AUTO=CPU対応命令を選択 / STRICT=従来VBA互換 / SSE2・AVX2=方式指定。微小な丸め差あり。", True
@@ -2115,6 +2116,14 @@ Private Sub P6PerfWriteSummary()
     lineText = lineText & "FOS_MID=NA" & vbCrLf
     lineText = lineText & "FOS_WIDTH=NA" & vbCrLf
     lineText = lineText & "FOS=UNDETERMINED" & vbCrLf
+  ElseIf P3FosInterpretation = "FEM_ANALYTIC_UPPER_INTERVAL" Then
+    lineText = lineText & "FOS_PASS_ROLE=CONVERGED_FEM_TRIAL" & vbCrLf
+    lineText = lineText & "FOS_FAIL=NA" & vbCrLf
+    lineText = lineText & "FOS_UPPER=" & Format$(P3FosFail, "0.000000000000") & vbCrLf
+    lineText = lineText & "FOS_UPPER_ROLE=ANALYTIC_SURFACE_BOUND" & vbCrLf
+    lineText = lineText & "FOS_MID=" & Format$(P3FosMid, "0.000") & vbCrLf
+    lineText = lineText & "FOS_WIDTH=" & Format$(P3FosWidth, "0.000") & vbCrLf
+    lineText = lineText & "FOS=" & Format$(P3FosMid, "0.000") & " ± " & Format$(P3FosWidth * 0.5, "0.000") & vbCrLf
   ElseIf P3FosBracket Then
     lineText = lineText & "FOS_FAIL=" & Format$(P3FosFail, "0.000") & vbCrLf
     lineText = lineText & "FOS_MID=" & Format$(P3FosMid, "0.000") & vbCrLf

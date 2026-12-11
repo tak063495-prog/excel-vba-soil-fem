@@ -1,7 +1,7 @@
 """Compile current registered VBA into an owned copy of a supplied workbook."""
 from pathlib import Path
 import argparse,hashlib,json,shutil
-import win32com.client,win32process
+import win32com.client,win32process,win32gui
 from workbook_audit import modules
 from check_embedded_sources import normalize
 
@@ -11,7 +11,15 @@ digest=hashlib.sha256(source.read_bytes()).hexdigest();target=out/'candidate.xls
 dlls={}
 for dll in source.parent.glob('*.dll'):
     shutil.copy2(dll,out/dll.name);dlls[dll.name]=hashlib.sha256(dll.read_bytes()).hexdigest()
+existing=set()
+def record_excel(hwnd,unused):
+    if win32gui.GetClassName(hwnd)=='XLMAIN':existing.add(win32process.GetWindowThreadProcessId(hwnd)[1])
+    return True
+win32gui.EnumWindows(record_excel,None)
 app=win32com.client.gencache.EnsureDispatch(win32com.client.DispatchEx('Excel.Application'))
+owner_pid=win32process.GetWindowThreadProcessId(app.Hwnd)[1]
+if not owner_pid or owner_pid in existing:raise RuntimeError('Build did not create a separate Excel process; existing sessions were not changed.')
+(out/'excel_owner.json').write_text(json.dumps(dict(pid=owner_pid,preexisting_pids=sorted(existing),owned_separate_instance=True)),encoding='utf8')
 app.Visible=False;app.DisplayAlerts=False;app.EnableEvents=False;app.AutomationSecurity=1
 try:
     w=app.Workbooks.Open(str(target),UpdateLinks=0)

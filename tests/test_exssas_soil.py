@@ -36,6 +36,23 @@ def test_invalid_mechanics_rejected(source,young,nu,psi):
     with pytest.raises(ValueError):soil_fixture(g,mesh,young=young,poisson=nu,dilation=psi)
 
 
+def test_global_interval_requires_an_eligible_surface_and_search_mode(source):
+    path,_,_=source;g=read_ground(path);mesh=mesh_ground(g,1,split_water=False)
+    with pytest.raises(ValueError,match='fixed Fs'):
+        soil_fixture(g,mesh,young=10000,poisson=.3,dilation=0,fixed_fs=1,global_interval=True)
+    with pytest.raises(ValueError,match='eligible dry free-face'):
+        soil_fixture(g,mesh,young=10000,poisson=.3,dilation=0,global_interval=True)
+    # Eligible dry, unloaded c=0 free face, completely inside its material.
+    from exssas_ground import audit_geometry
+    g.update(ground=[[0,1],[4,3]],water=[[0,-1],[4,-1]],loads=[],
+             layers=[dict(id=1,polygon=[[0,0],[4,0],[4,3],[0,1],[0,0]],cohesion=0,phi=30,gamma_t=18,gamma_sat=20)])
+    g['audit']=audit_geometry(g);mesh=mesh_ground(g,1,split_water=False)
+    f=soil_fixture(g,mesh,young=10000,poisson=.3,dilation=0,global_interval=True,tension_apex=True)
+    assert f['settings']['SRM_GLOBAL_FS_UPPER']==pytest.approx(1.1547005383792515)
+    assert f['settings']['SRM_ANALYTIC_UPPER_INTERVAL']==1
+    assert f['settings']['SRM_SCAN_STEP']==.15 and f['settings']['SRM_TOL']==.005
+
+
 def test_converged_mesh_cannot_override_a_surface_mechanism():
     f={'provenance':{'assumptions':{'psi_deg':0},'global_free_face_bounds':[{'davis_zero_psi_fs_upper_limit':1.0,'static_fs_upper_limit':1.05}]}}
     r={'status':'PASS|converged','metrics':[0,0,0,0,1.1,1.1,1.2,.1]}

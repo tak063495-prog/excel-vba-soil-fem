@@ -86,6 +86,9 @@ Public Function WFStress() As Variant
  WFStress = v
 Unavailable:
 End Function
+Public Function WFFosPolicy() As Variant
+ WFFosPolicy = Array(P3FosInterpretation,P3FosPass,P3FosFail,P3FosMid,P3FosWidth,P3SrmNote)
+End Function
 Public Function WFDisplacements() As Variant
  WFDisplacements = TDisp
 End Function
@@ -425,7 +428,7 @@ End Sub
   @{case=$data.name;status=$status;seconds=$timer.Elapsed.TotalSeconds}|ConvertTo-Json|Set-Content (Join-Path $Out 'failure.json') -Encoding UTF8
   throw "Analysis: $status"
  }
- $record=@{case=$data.name;status=$status;seconds=$timer.Elapsed.TotalSeconds;metrics=@(Call 'WFMetrics');disp=@(Call 'WFDisplacements');stress=@(Call 'WFStress');book_sha256=(Get-FileHash $Book).Hash;fixture_sha256=(Get-FileHash $Fixture).Hash;excel_version=$xl.Version;excel_build=$xl.Build;build=(Call 'WFBuild');native=(Call 'WFNative');srm_fs1_reuse_count=(Call 'WFFs1ReuseCount');requested_native=$Native;flow=$Flow}
+ $record=@{case=$data.name;status=$status;seconds=$timer.Elapsed.TotalSeconds;metrics=@(Call 'WFMetrics');disp=@(Call 'WFDisplacements');stress=@(Call 'WFStress');fos=@(Call 'WFFosPolicy');book_sha256=(Get-FileHash $Book).Hash;fixture_sha256=(Get-FileHash $Fixture).Hash;excel_version=$xl.Version;excel_build=$xl.Build;build=(Call 'WFBuild');native=(Call 'WFNative');srm_fs1_reuse_count=(Call 'WFFs1ReuseCount');requested_native=$Native;flow=$Flow}
  $record|ConvertTo-Json -Depth 8|Set-Content (Join-Path $Out 'result.json') -Encoding UTF8
  Write-Output ($record|ConvertTo-Json -Depth 2 -Compress)
  if($status -notlike 'PASS|*'){throw "Analysis: $status"}

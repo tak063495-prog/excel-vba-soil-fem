@@ -78,6 +78,17 @@ python tests/check_exssas_srm_excel.py --book build/candidate.xlsm --out srm_aud
 
 ## 表層と結果の解釈
 
+`--global-interval`は固定Fs試行と排他的な任意設定。`SRM_ANALYTIC_UPPER_INTERVAL=1`、探索刻み0.15、許容幅0.005を設定し、収束したFEM試行と適用可能な乾燥c=0自由面の解析上限から、安全率を区間推定する。既定は無効。正の解析上限がない入力は拒否し、上限を超える次の試行は区間内部へ制限する。
+
+結果の判定は`FEM_ANALYTIC_UPPER_INTERVAL`。上端は`FOS_UPPER_ROLE=ANALYTIC_SURFACE_BOUND`、`FOS_FAIL=NA`と記録する。数値非収束や物理破壊を確認した意味ではない。下端は収束したFEM試行であり厳密な下界ではない。中点・幅を出力するが、表層細分化と材料仮定の検証を別に行う。上端に達する前に解法が停止した場合は、未解決の試行から最小安全率を捏造しない。
+
+```powershell
+python tools/exssas_soil.py EXSSAS_input.xlsm --out exssas_global.json --young 10000 --poisson .3 --dilation 0 --cohesionless-tension-apex --sparse-lu --apex-correction --native-water-tangent --surface-layer 5 --surface-depth .1 --surface-area .005 --global-interval
+python tests/check_srm_analytic_interval_excel.py --book build/candidate.xlsm --out interval_role_audit
+```
+
+後者の矩形は分岐試験用の人工上限を与えた既知解であり、その矩形の物理的なFsを主張しない。通常刻み・上限内への刻み制限・上限欠落の拒否と、出力で上端を破壊側と表示しないことを検査する。
+
 `--surface-layer 5 --surface-depth .1 --surface-area .005`のように、指定材料の表面近傍を細分化できる。物理材料は追加せず、c・φ・重量・地表形状を変更しない。細分化による収束や材料則の成立は別途確認が必要。
 
 追加生成点は既定20,000点で制限し、上限に達したメッシュや指定最大面積を満たさないメッシュは拒否する。細い交差部で角度制約が過剰な分割を要求する場合、`--mesh-min-angle 0`で角度制約を明示的に外せる。面積・材料境界の検査は継続するが、細長い要素の精度と安定性を別途確認する必要がある。既定は最小角15°、水位区分に適合させる共通メッシュは既定で角度制約なし。
