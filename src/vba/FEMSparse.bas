@@ -279,10 +279,10 @@ End Function
 ' Optional factorization of the existing column-scaled LM recovery equation.
 ' A missing export, resource rejection or failed true-normal-residual check
 ' returns -1 so the original band/VBA recovery remains available.
-Public Function FEMSparseTryRegularized(ByVal n As Long, ByRef original() As Double, ByRef locked() As Long, ByRef rhs() As Double, ByRef result() As Double, ByVal damping As Double, ByVal tolerance As Double, ByRef normalResidual As Double, ByRef factorDone As Boolean) As Long
+Public Function FEMSparseTryRegularized(ByVal n As Long, ByRef original() As Double, ByRef locked() As Long, ByRef rhs() As Double, ByRef result() As Double, ByVal damping As Double, ByVal tolerance As Double, ByRef normalResidual As Double, ByRef factorDone As Boolean, Optional ByVal reservedBytes As Double = 0#) As Long
   FEMSparseTryRegularized = -1
 #If Win64 Then
-  Dim rc As Long, metrics(0 To 7) As Double
+  Dim rc As Long, metrics(0 To 7) As Double, availableBytes As Double
   If P6ReadSetting("NATIVE_SPARSE_LM", 0#) <> 1# Then Exit Function
   If Not P6UseCSR Or Not P6CSRReady Or P6MixedUP Or FSActive Or P6ConsolActive Then Exit Function
   If Not mStarted Then FEMSparseReset
@@ -295,7 +295,13 @@ Public Function FEMSparseTryRegularized(ByVal n As Long, ByRef original() As Dou
   If LBound(original) <> 0 Or UBound(original) < P6CSRNNZ - 1 Then Exit Function
   If LBound(locked) <> 0 Or UBound(locked) < n - 1 Then Exit Function
   If LBound(rhs) <> 0 Or UBound(rhs) < n - 1 Or LBound(result) <> 0 Or UBound(result) < n - 1 Then Exit Function
-  rc = SparseRegularized(n, P6CSRNNZ, VarPtr(P6CSRRowPtr(0)), VarPtr(P6CSRColumnIndex(0)), VarPtr(original(0)), VarPtr(locked(0)), VarPtr(rhs(0)), damping, tolerance, P6ReadSetting("SOLVER_MEMORY_LIMIT_MB", 512#) * 1048576#, VarPtr(result(0)), VarPtr(metrics(0)))
+  If Not P2IsFinite(reservedBytes) Or reservedBytes < 0# Then Exit Function
+  availableBytes = P6ReadSetting("SOLVER_MEMORY_LIMIT_MB", 512#) * 1048576#
+  If availableBytes > 0# Then
+    availableBytes = availableBytes - reservedBytes
+    If availableBytes <= 0# Then Exit Function
+  End If
+  rc = SparseRegularized(n, P6CSRNNZ, VarPtr(P6CSRRowPtr(0)), VarPtr(P6CSRColumnIndex(0)), VarPtr(original(0)), VarPtr(locked(0)), VarPtr(rhs(0)), damping, tolerance, availableBytes, VarPtr(result(0)), VarPtr(metrics(0)))
   If rc <> 0 Then
     P6SolverEvent "SPARSE_LM_FALLBACK", "rc=" & CStr(rc)
     Exit Function

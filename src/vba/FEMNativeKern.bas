@@ -166,9 +166,25 @@ Failed:
 #End If
 End Function
 
+' Sparse-only attempt, before any band storage/indexability guard.
+Public Function FEMKernTrySparseRegularized(ByVal n As Long, ByRef orig() As Double, ByRef nc() As Long, ByRef f() As Double, ByRef d() As Double, ByVal damping As Double, ByVal itTol As Double, ByRef normalRes As Double, ByRef factorDone As Boolean, Optional ByVal reservedBytes As Double = 0#) As Long
+  FEMKernTrySparseRegularized = -1
+  If FEMNativeModeText() <> "AUTO" Then Exit Function
+  If Not FEMMatAvailable(True) Then Exit Function
+  If P6ReadSetting("NATIVE_SPARSE_LM", 0#) <> 1# Then Exit Function
+  On Error GoTo FailedSparse
+  If FEMSparseTryRegularized(n, orig, nc, f, d, damping, itTol, normalRes, factorDone, reservedBytes) = 1 Then
+    FEMKernTrySparseRegularized = 1: FEMKernRegCalls = FEMKernRegCalls + 1
+  End If
+  Exit Function
+FailedSparse:
+  If Err.Number = 18 Then Err.Raise 18
+  Err.Clear
+End Function
+
 ' Regularized LM correction numeric core. Returns 1 accepted, 0 rejected, -1 not handled.
 Public Function FEMKernRegularized(ByVal n As Long, ByVal bw As Long, ByRef rp() As Long, ByRef ci() As Long, ByRef orig() As Double, ByRef nc() As Long, _
-    ByRef f() As Double, ByRef d() As Double, ByVal damping As Double, ByVal itTol As Double, ByRef normalRes As Double, ByRef factorDone As Boolean) As Long
+    ByRef f() As Double, ByRef d() As Double, ByVal damping As Double, ByVal itTol As Double, ByRef normalRes As Double, ByRef factorDone As Boolean, Optional ByVal trySparse As Boolean = True) As Long
   FEMKernRegularized = -1
   ' This algebra uses the assembled total-stress tangent and residual. It
   ' does not evaluate a material point, so prescribed physical water is safe.
@@ -176,9 +192,9 @@ Public Function FEMKernRegularized(ByVal n As Long, ByVal bw As Long, ByRef rp()
   If Not FEMMatAvailable(True) Then Exit Function
 #If Win64 Then
   On Error GoTo Failed
-  If P6ReadSetting("NATIVE_SPARSE_LM", 0#) = 1# Then
-    If FEMSparseTryRegularized(n, orig, nc, f, d, damping, itTol, normalRes, factorDone) = 1 Then
-      FEMKernRegularized = 1: FEMKernRegCalls = FEMKernRegCalls + 1: Exit Function
+  If trySparse Then
+    If FEMKernTrySparseRegularized(n, orig, nc, f, d, damping, itTol, normalRes, factorDone, P6CSRStorageBytes) = 1 Then
+      FEMKernRegularized = 1: Exit Function
     End If
   End If
   ReDim mBand(0 To n - 1, 0 To bw)

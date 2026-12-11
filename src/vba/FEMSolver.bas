@@ -3708,6 +3708,17 @@ Private Function P6SolveResidualRecoveryUsing(ByVal damping As Double, ByRef mat
   P6SolveResidualRecoveryUsing = False
   If damping <= 0# Or Not P2IsFinite(damping) Then GoTo Rejected
   If Not P6CSRReady Then GoTo Rejected
+  On Error GoTo Failed
+  startedAt = Timer
+  kRr = FEMKernTrySparseRegularized(lastDof + 1, matrixValues, NodeCond, force, Disp, damping, P6IterativeTolerance, kNres, factorDone, P6CSRStorageBytes + extraWorkspaceBytes)
+  If kRr = 1 Then
+    P6FactorizationCount = P6FactorizationCount + 1
+    P6SolverEvent "REGULARIZED_SOLVE", "damping=" & Format$(damping, "0.000E+00") & ";normal_relres=" & Format$(kNres, "0.000E+00") & ";storage=SPARSE"
+    P6SolveResidualRecoveryUsing = True
+    GoTo Rejected
+  End If
+  P6AddSolveProfile startedAt, factorDone
+  startedAt = 0#
   bw = 2 * BandWidth: If bw > lastDof Then bw = lastDof
   ' Flat storage has the same number of Doubles and work arrays as frozen32.
   ' Keep the original 2D implementation for dimensions beyond a Long flat index.
@@ -3723,7 +3734,7 @@ Private Function P6SolveResidualRecoveryUsing(ByVal damping As Double, ByRef mat
   On Error GoTo Failed
   startedAt = Timer
   P6FactorizationCount = P6FactorizationCount + 1
-  kRr = FEMKernRegularized(lastDof + 1, bw, P6CSRRowPtr, P6CSRColumnIndex, matrixValues, NodeCond, force, Disp, damping, P6IterativeTolerance, kNres, factorDone)
+  kRr = FEMKernRegularized(lastDof + 1, bw, P6CSRRowPtr, P6CSRColumnIndex, matrixValues, NodeCond, force, Disp, damping, P6IterativeTolerance, kNres, factorDone, False)
   If kRr >= 0 Then
     If kRr = 1 Then
       P6SolverEvent "REGULARIZED_SOLVE", "damping=" & Format$(damping, "0.000E+00") & ";normal_relres=" & Format$(kNres, "0.000E+00")

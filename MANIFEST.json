@@ -11586,8 +11586,8 @@
   },
   {
     "path": "src/vba/FEMNativeKern.bas",
-    "bytes": 18365,
-    "sha256": "514ced40e866bc0deb349a38db9ee5c9d3104cc847cb3acff0fe6a1f06a307a8"
+    "bytes": 19273,
+    "sha256": "28ca9bf1eeae6446d562a7ada530f55a338c6a66028fc1727ac6e00060ca81f4"
   },
   {
     "path": "src/vba/FEMNativeMat.bas",
@@ -11631,8 +11631,8 @@
   },
   {
     "path": "src/vba/FEMSolver.bas",
-    "bytes": 203793,
-    "sha256": "fd90ba53eb5d8c94798302c7cfed4d95a811fa426267301cf95a8c7413def532"
+    "bytes": 204379,
+    "sha256": "ed7fb850b6145588474240217e8594188f4e839212f6af7688fa377b96354fd2"
   },
   {
     "path": "src/vba/FEMStageEditor.bas",
@@ -15276,8 +15276,8 @@
   },
   {
     "path": "src/vba/FEMSparse.bas",
-    "bytes": 18802,
-    "sha256": "69da9ab2e157ce76b4bdc454a1f9a0061367139b4c4c634f8f908a0d6599b17c"
+    "bytes": 19121,
+    "sha256": "a9b47df90e5fd1ae27be2496308b255bc43131171f103460b4f26c7d403300dd"
   },
   {
     "path": "src/vba/MeshQuality.bas",
@@ -16848,5 +16848,20 @@
     "path": "docs/verification/native_decline_batches_20261212.json",
     "bytes": 17888,
     "sha256": "d08029c531a31389a8fcf384cb86dbe3f7f218506b0892919cf1265c67e36342"
+  },
+  {
+    "path": "tests/check_sparse_lm_routing_excel.py",
+    "bytes": 6039,
+    "sha256": "7d614c74a272910a66a11481d666b3595fb03eb0b143256b95f0b6eb223d58ea"
+  },
+  {
+    "path": "docs/SPARSE_LM_BUDGET_ROUTING.md",
+    "bytes": 2190,
+    "sha256": "c19f2ad41ec305a9b4f05e56b3b34feff6c9c9262fbaba7fb6863a99f1595e26"
+  },
+  {
+    "path": "docs/verification/sparse_lm_routing_20261212.json",
+    "bytes": 2453,
+    "sha256": "68e6b9f8aa52a716e9e70df30bb068f33bfa7c294d42ac4ccf1f09d755405edc"
   }
 ]
