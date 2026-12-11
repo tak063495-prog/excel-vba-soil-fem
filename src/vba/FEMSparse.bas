@@ -14,6 +14,7 @@ Private Declare PtrSafe Function SparseFactorElementsSPD Lib "soilfem_sparse_x64
 Private Declare PtrSafe Function SparseSolve Lib "soilfem_sparse_x64.dll" Alias "sfs_solve" (ByVal token As LongLong, ByVal n As Long, ByVal rhs As LongPtr, ByVal prescribed As LongPtr, ByVal tolerance As Double, ByVal result As LongPtr, ByVal metrics As LongPtr) As Long
 Private Declare PtrSafe Function SparseRelease Lib "soilfem_sparse_x64.dll" Alias "sfs_release" (ByVal token As LongLong) As Long
 Private Declare PtrSafe Function SparseLUSolve Lib "soilfem_sparse_x64.dll" Alias "sfslu_solve_csr" (ByVal n As Long, ByVal nnz As Long, ByVal rows As LongPtr, ByVal columns As LongPtr, ByVal values As LongPtr, ByVal rhs As LongPtr, ByVal tolerance As Double, ByVal limitBytes As Double, ByVal result As LongPtr, ByVal metrics As LongPtr) As Long
+Private Declare PtrSafe Function SparseLUBudget Lib "soilfem_sparse_x64.dll" Alias "sfslu_budget_diagnostics" (ByVal metrics As LongPtr) As Long
 Private Declare PtrSafe Function SparseRegularized Lib "soilfem_sparse_x64.dll" Alias "sfslu_regularized_csr" (ByVal n As Long, ByVal nnz As Long, ByVal rows As LongPtr, ByVal columns As LongPtr, ByVal values As LongPtr, ByVal locked As LongPtr, ByVal rhs As LongPtr, ByVal damping As Double, ByVal tolerance As Double, ByVal limitBytes As Double, ByVal result As LongPtr, ByVal metrics As LongPtr) As Long
 Private mHandle As LongPtr, mToken As LongLong
 Private mMappedSeq As LongLong
@@ -242,12 +243,16 @@ End Function
 ' existing band/GMRES fallback and nonlinear force acceptance remain intact.
 Public Function FEMSparseTryCSRLU() As Boolean
 #If Win64 Then
-  Dim rc As Long, tolerance As Double, metrics(0 To 7) As Double
+  Dim rc As Long, tolerance As Double, metrics(0 To 7) As Double, availableBytes As Double, budgetText As String
   If P6ReadSetting("NATIVE_SPARSE_LU", 0#) <> 1# Then Exit Function
   If Not P6UseCSR Or Not P6CSRReady Or P6MixedUP Or FSActive Or P6ConsolActive Then Exit Function
   If Not mStarted Then FEMSparseReset
   If Not SparseAvailable() Then Exit Function
   If GetProcAddress(mHandle, "sfslu_solve_csr") = 0 Then Exit Function
+  If GetProcAddress(mHandle, "sfslu_budget_diagnostics") = 0 Then
+    P6SolverEvent "SPARSE_LU_FALLBACK", "factor_allocation_guard=UNAVAILABLE;budget_scope=SOLVER_WORK;process_rss_limit=False"
+    Exit Function
+  End If
   On Error GoTo Failed
   If nDof < 1 Or P6CSRNNZ < 1 Or lastDof <> nDof - 1 Then Exit Function
   If LBound(P6CSRRowPtr) <> 0 Or UBound(P6CSRRowPtr) <> nDof Then Exit Function
@@ -256,21 +261,40 @@ Public Function FEMSparseTryCSRLU() As Boolean
   tolerance = P6ReadSetting("SOLVER_TOLERANCE", 0.00000001)
   If tolerance > 0.0000000001 Then tolerance = 0.0000000001
   If tolerance < 0.00000000000001 Then tolerance = 0.00000000000001
-  rc = SparseLUSolve(nDof, P6CSRNNZ, VarPtr(P6CSRRowPtr(0)), VarPtr(P6CSRColumnIndex(0)), VarPtr(P6CSRValues(0)), VarPtr(force(0)), tolerance, P6ReadSetting("SOLVER_MEMORY_LIMIT_MB", 512#) * 1048576#, VarPtr(Disp(0)), VarPtr(metrics(0)))
+  availableBytes = P6ReadSetting("SOLVER_MEMORY_LIMIT_MB", 512#) * 1048576# - P6CSRStorageBytes
+  If availableBytes <= 0# Then
+    P6SolverEvent "SPARSE_LU_FALLBACK", "factor_allocation_guard=NO_REMAINING_BUDGET;budget_scope=SOLVER_WORK;process_rss_limit=False"
+    Exit Function
+  End If
+  rc = SparseLUSolve(nDof, P6CSRNNZ, VarPtr(P6CSRRowPtr(0)), VarPtr(P6CSRColumnIndex(0)), VarPtr(P6CSRValues(0)), VarPtr(force(0)), tolerance, availableBytes, VarPtr(Disp(0)), VarPtr(metrics(0)))
+  budgetText = FEMSparseLUBudgetText()
   If rc <> 0 Then
-    P6SolverEvent "SPARSE_LU_FALLBACK", "rc=" & CStr(rc)
+    P6SolverEvent "SPARSE_LU_FALLBACK", "rc=" & CStr(rc) & ";" & budgetText
     Exit Function
   End If
   P6FactorizationCount = P6FactorizationCount + 1
   P6ProfFactorMs = P6ProfFactorMs + 1000# * metrics(4)
   P6ProfSolveMs = P6ProfSolveMs + 1000# * metrics(5)
   P6IterativeLastResidual = metrics(6): P6IterativeLastIterations = 0
-  P6SolverEvent "SPARSE_LU_SOLVED", "true_relres=" & CStr(metrics(6)) & ";nnz_LU=" & CStr(metrics(2)) & ";estimated_bytes=" & CStr(metrics(3)) & ";factor_seconds=" & CStr(metrics(4))
+  P6SolverEvent "SPARSE_LU_SOLVED", "true_relres=" & CStr(metrics(6)) & ";nnz_LU=" & CStr(metrics(2)) & ";estimated_bytes=" & CStr(metrics(3)) & ";factor_seconds=" & CStr(metrics(4)) & ";" & budgetText
   FEMSparseTryCSRLU = True
   Exit Function
 Failed:
   If Err.number = 18 Then Err.Raise 18
   P6SolverEvent "SPARSE_LU_FALLBACK", "vba_error=" & CStr(Err.number)
+  Err.Clear
+#End If
+End Function
+
+Private Function FEMSparseLUBudgetText() As String
+  FEMSparseLUBudgetText = "factor_allocation_guard=UNAVAILABLE;budget_scope=SOLVER_WORK;process_rss_limit=False"
+#If Win64 Then
+  Dim v(0 To 7) As Double
+  On Error GoTo Missing
+  If SparseLUBudget(VarPtr(v(0))) <> 0 Then Exit Function
+  FEMSparseLUBudgetText = "factor_allocation_guard=ON;approved_peak_bytes=" & CStr(v(2)) & ";denied_bytes=" & CStr(v(3)) & ";numeric_compute_called=" & CStr(v(5)) & ";budget_scope=SOLVER_WORK;process_rss_limit=False"
+Missing:
+  If Err.Number = 18 Then Err.Raise 18
   Err.Clear
 #End If
 End Function

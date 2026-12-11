@@ -64,6 +64,7 @@ Public Sub FEMUiPrepareInputs()
     For r = 8 To ws.cells(ws.rows.count, 6).End(xlUp).row
       k = UCase$(Trim$(CStr(ws.cells(r, 6).value2)))
       If Len(k) > 0 Then
+        If k = "SOLVER_MEMORY_LIMIT_MB" Then ws.cells(r, 5).value2 = "ソルバ作業領域の予算（MiB）。疎LUは因子確保前・拡張前に検査。Excel本体・ブック表示等の使用量は別途必要です。"
         ws.cells(r, 7).value2 = FEMUiRecommendation(k)
         ws.cells(r, 7).Font.Color = RGB(45, 100, 85)
         ws.cells(r, 7).Interior.Color = RGB(238, 245, 242)
@@ -110,7 +111,7 @@ Private Sub FEMUiEnsureSolverOptions()
     Array("ASSOCIATED_ENERGY_RECOVERY", "解析設定"), Array("ASSOCIATED_ENERGY_FIRST", "解析設定"), _
     Array("STATIC_KEEP_ACCEPTED_STEP", "解析設定"), Array("STATIC_INITIAL_STEPS", "解析設定"), Array("STATIC_MAX_STEP", "解析設定"), _
     Array("SRM_ANALYTIC_UPPER_INTERVAL", "解析設定"), _
-    Array("NATIVE_SPARSE_DIRECT", "高速化設定"), Array("NATIVE_WATER_TANGENT", "高速化設定"))
+    Array("NATIVE_SPARSE_DIRECT", "高速化設定"), Array("NATIVE_WATER_TANGENT", "高速化設定"), Array("SOLVER_MEMORY_LIMIT_MB", "高速化設定"))
   Set legacy = ThisWorkbook.Worksheets("設定")
   ' Append only: existing input/formula positions are never moved by this migration.
   For Each item In options
