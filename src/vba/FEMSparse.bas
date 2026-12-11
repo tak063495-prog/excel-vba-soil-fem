@@ -13,6 +13,7 @@ Private Declare PtrSafe Function SparseFactorMapped Lib "soilfem_sparse_x64.dll"
 Private Declare PtrSafe Function SparseFactorElementsSPD Lib "soilfem_sparse_x64.dll" Alias "sfs_factor_elements_spd" (ByVal n As Long, ByVal ne As Long, ByVal mLocal As Long, ByVal blocks As LongPtr, ByVal mapping As LongPtr, ByVal activeMask As LongPtr, ByVal locked As LongPtr, ByVal limitBytes As Double, ByRef token As LongLong, ByVal metrics As LongPtr) As Long
 Private Declare PtrSafe Function SparseSolve Lib "soilfem_sparse_x64.dll" Alias "sfs_solve" (ByVal token As LongLong, ByVal n As Long, ByVal rhs As LongPtr, ByVal prescribed As LongPtr, ByVal tolerance As Double, ByVal result As LongPtr, ByVal metrics As LongPtr) As Long
 Private Declare PtrSafe Function SparseRelease Lib "soilfem_sparse_x64.dll" Alias "sfs_release" (ByVal token As LongLong) As Long
+Private Declare PtrSafe Function SparseLUSolve Lib "soilfem_sparse_x64.dll" Alias "sfslu_solve_csr" (ByVal n As Long, ByVal nnz As Long, ByVal rows As LongPtr, ByVal columns As LongPtr, ByVal values As LongPtr, ByVal rhs As LongPtr, ByVal tolerance As Double, ByVal limitBytes As Double, ByVal result As LongPtr, ByVal metrics As LongPtr) As Long
 Private mHandle As LongPtr, mToken As LongLong
 Private mMappedSeq As LongLong
 Private mFlowToken As LongLong
@@ -231,6 +232,43 @@ FailedFlow:
   If Err.number = 18 Then Err.Raise 18
   On Error Resume Next
   If ownToken And tok <> 0 Then SparseRelease tok
+  Err.Clear
+#End If
+End Function
+
+' General nonsymmetric CSR solve. Zero means unavailable/rejected; the
+' existing band/GMRES fallback and nonlinear force acceptance remain intact.
+Public Function FEMSparseTryCSRLU() As Boolean
+#If Win64 Then
+  Dim rc As Long, tolerance As Double, metrics(0 To 7) As Double
+  If P6ReadSetting("NATIVE_SPARSE_LU", 0#) <> 1# Then Exit Function
+  If Not P6UseCSR Or Not P6CSRReady Or P6MixedUP Or FSActive Or P6ConsolActive Then Exit Function
+  If Not mStarted Then FEMSparseReset
+  If Not SparseAvailable() Then Exit Function
+  If GetProcAddress(mHandle, "sfslu_solve_csr") = 0 Then Exit Function
+  On Error GoTo Failed
+  If nDof < 1 Or P6CSRNNZ < 1 Or lastDof <> nDof - 1 Then Exit Function
+  If LBound(P6CSRRowPtr) <> 0 Or UBound(P6CSRRowPtr) <> nDof Then Exit Function
+  If LBound(P6CSRColumnIndex) <> 0 Or UBound(P6CSRColumnIndex) < P6CSRNNZ - 1 Then Exit Function
+  If LBound(P6CSRValues) <> 0 Or UBound(P6CSRValues) < P6CSRNNZ - 1 Then Exit Function
+  tolerance = P6ReadSetting("SOLVER_TOLERANCE", 0.00000001)
+  If tolerance > 0.0000000001 Then tolerance = 0.0000000001
+  If tolerance < 0.00000000000001 Then tolerance = 0.00000000000001
+  rc = SparseLUSolve(nDof, P6CSRNNZ, VarPtr(P6CSRRowPtr(0)), VarPtr(P6CSRColumnIndex(0)), VarPtr(P6CSRValues(0)), VarPtr(force(0)), tolerance, P6ReadSetting("SOLVER_MEMORY_LIMIT_MB", 512#) * 1048576#, VarPtr(Disp(0)), VarPtr(metrics(0)))
+  If rc <> 0 Then
+    P6SolverEvent "SPARSE_LU_FALLBACK", "rc=" & CStr(rc)
+    Exit Function
+  End If
+  P6FactorizationCount = P6FactorizationCount + 1
+  P6ProfFactorMs = P6ProfFactorMs + 1000# * metrics(4)
+  P6ProfSolveMs = P6ProfSolveMs + 1000# * metrics(5)
+  P6IterativeLastResidual = metrics(6): P6IterativeLastIterations = 0
+  P6SolverEvent "SPARSE_LU_SOLVED", "true_relres=" & CStr(metrics(6)) & ";nnz_LU=" & CStr(metrics(2)) & ";estimated_bytes=" & CStr(metrics(3)) & ";factor_seconds=" & CStr(metrics(4))
+  FEMSparseTryCSRLU = True
+  Exit Function
+Failed:
+  If Err.number = 18 Then Err.Raise 18
+  P6SolverEvent "SPARSE_LU_FALLBACK", "vba_error=" & CStr(Err.number)
   Err.Clear
 #End If
 End Function
