@@ -75,7 +75,12 @@ End Function
 ' Optional hybrid evaluation: only exactly dry elements use the dry kernel.
 ' Wet/partially wet elements and coupled modes keep the original VBA update.
 Public Function FEMMatEvaluationAvailable() As Boolean
-  If P6ReadSetting("MC_ZERO_PSI_C0_TENSION_APEX", 0#) = 1# Then mReason = "TENSION_APEX_VBA_MATERIAL": Exit Function
+  If P6ReadSetting("MC_ZERO_PSI_C0_TENSION_APEX", 0#) = 1# Then
+    ' The existing native kernel declines vertex returns before committing an
+    ' element. The original VBA update therefore still handles the composite
+    ' apex. Regular elastic/spectral returns do not depend on that option.
+    If P6ReadSetting("NATIVE_MC_APEX_FALLBACK", 0#) <> 1# Then mReason = "TENSION_APEX_VBA_MATERIAL": Exit Function
+  End If
   If GWActive Then
     If P6ReadSetting("NATIVE_DRY_WATER", 0#) <> 1# Then mReason = "PHYSICAL_WATER_VBA_MATERIAL": Exit Function
     If FSActive Or P6MixedUP Or P6ConsolActive Then mReason = "COUPLED_WATER_VBA_MATERIAL": Exit Function

@@ -200,3 +200,5 @@ INCONSISTENTの内訳：GMRES/ILUのDLL化で 1753.8 → 691.8 s、イベント�
 全ケースでOFF/AUTOの変位・状態・呼出回数がビット一致。smoke/smokesrm（DAVIS）8組×2もOFF/AUTOビット一致で、PR #8時点の結果とも同一。実ExcelでのCtrl+Breakは自動試験では未確認。
 
 証跡：`docs/native-evidence/issue23_*.json`。
+
+追加設定: [引張頂点をVBAへ戻す任意の材料計算経路](NATIVE_MC_APEX_FALLBACK.md)。既定は無効で、既存DLLの通常分岐とVBAの頂点戻しを組み合わせます。
