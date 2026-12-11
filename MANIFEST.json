@@ -11561,8 +11561,8 @@
   },
   {
     "path": "src/vba/FEMIo.bas",
-    "bytes": 201181,
-    "sha256": "bc54f93629fd4e45eb3faf9400acab0fb92f34ce1507c08302f396236972a37f"
+    "bytes": 202686,
+    "sha256": "a7ff3f20e50b79ed68ac968225289a60208d45782aae37e7e10e993362dd59ea"
   },
   {
     "path": "src/vba/FEMJointWater.bas",
@@ -16898,5 +16898,20 @@
     "path": "docs/verification/sparse_lu_budget_20261212.json",
     "bytes": 19505,
     "sha256": "755e9a9c99b1c89f6eac31d18d02005927db8983574b9fade820cdb14c85a68d"
+  },
+  {
+    "path": "tests/check_checkpoint_policy_excel.py",
+    "bytes": 7145,
+    "sha256": "62d98b1ec47c077db8aec90fb6fa149cf0c4a2d2f339dae5caaa893b983ad9e0"
+  },
+  {
+    "path": "docs/CHECKPOINT_MODEL_FOS_POLICY.md",
+    "bytes": 3125,
+    "sha256": "ca13cb8f2e3498b2b6a37b6105c2f2c8105dadcee7c128981c02a87803d7c241"
+  },
+  {
+    "path": "docs/verification/checkpoint_policy_20261212.json",
+    "bytes": 2649,
+    "sha256": "dc74967a2f02a2879f3e1f6fa4fc4af55a83ee5bcea626ae2bdd54e44186e32b"
   }
 ]

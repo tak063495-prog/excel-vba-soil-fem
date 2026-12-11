@@ -2302,6 +2302,18 @@ Private Function FEMIoMixFlag(ByVal currentValue As Double, ByVal flagValue As B
   End If
 End Function
 
+Private Function FEMIoCheckpointPolicy() As String
+  Dim bound As Double, davisBound As Double
+  bound = P6ReadSetting("SRM_GLOBAL_FS_UPPER", 0#)
+  davisBound = P6ReadSetting("SRM_GLOBAL_DAVIS0_FS_UPPER", -1#)
+  If bound <= 0# Then bound = 0#
+  If davisBound < 0# Then davisBound = -1#
+  FEMIoCheckpointPolicy = "MODEL_FOS_POLICY_V1;c0_apex=" & IIf(P6ReadSetting("MC_ZERO_PSI_C0_TENSION_APEX", 0#) = 1#, "1", "0") & _
+    ";global_upper=" & Format$(bound, "0.00000000000000000E+00") & _
+    ";davis0_upper=" & Format$(davisBound, "0.00000000000000000E+00") & _
+    ";analytic_interval=" & IIf(P6ReadSetting("SRM_ANALYTIC_UPPER_INTERVAL", 0#) = 1#, "1", "0")
+End Function
+
 Private Function FEMIoContentHash() As String
   Dim h As Double, i As Long, j As Long
   h = 17#
@@ -2309,6 +2321,7 @@ Private Function FEMIoContentHash() As String
   If Len(FaceSupportSignature) > 0 Then h = FEMIoMixText(h, FaceSupportSignature)
   h = FEMIoMixText(h, UCase$(Trim$(P6ReadTextSetting("RCM_POLICY", "AUTO"))))
   h = FEMIoMixText(h, UCase$(Trim$(P6ReadTextSetting("FLOW_POLICY", "INCONSISTENT"))))
+  h = FEMIoMixText(h, FEMIoCheckpointPolicy())
   If FEMDeformationMode() Then h = FEMIoMixText(h, "DEFORMATION_MODE_V1")
   If Len(FEMGroundSignature()) > 0 Then h = FEMIoMixText(h, FEMGroundSignature())
   If Len(FEMJointHistorySignature()) > 0 Then h = FEMIoMixText(h, FEMJointHistorySignature())
@@ -2589,6 +2602,7 @@ Private Sub FEMIoWriteMeta(ByVal stageFolder As String, ByVal stageNo As Long, B
   Print #fileNumber, "KIND=" & kindText
   Print #fileNumber, "STATUS=" & IIf(okFlag, "SUCCESS", "FAIL")
   Print #fileNumber, "SIG=" & FEMIoModelSignature()
+  Print #fileNumber, "MODEL_FOS_POLICY=" & FEMIoCheckpointPolicy()
   Print #fileNumber, "PLAN=" & FEMIoStagePlanHash()
   Print #fileNumber, "RCM=" & UCase$(Trim$(P6ReadTextSetting("RCM_POLICY", "AUTO")))
   Print #fileNumber, "FS=" & Format$(P3CurrentStrengthFactor, "0.000000000000")
@@ -2939,7 +2953,7 @@ End Function
 Public Function FEMIoTryResume(Optional ByVal explicitFolder As String = "", Optional ByVal viewing As Boolean = False) As Long
   Dim want As String, folderPath As String, stageFolder As String, fileNumber As Integer
   Dim lineText As String, parts() As String, lastOk As String
-  Dim metaStamp As String, metaSig As String, metaPlan As String, metaStatus As String
+  Dim metaStamp As String, metaSig As String, metaPlan As String, metaStatus As String, metaPolicy As String
   Dim metaStage As Long, metaKind As String, metaNodes As Long, metaElems As Long, metaDof As Long
   Dim rhs As String, matchCount As Long, stageIndex As Long, i As Long
   Dim metaHydraulics As String, requiresCoupled As Boolean, planRow As Long
@@ -3007,6 +3021,7 @@ ReadSelectedCheckpoint:
     Line Input #fileNumber, lineText
     If left$(lineText, 6) = "STAMP=" Then metaStamp = mid$(lineText, 7)
     If left$(lineText, 4) = "SIG=" Then metaSig = mid$(lineText, 5)
+    If left$(lineText, 17) = "MODEL_FOS_POLICY=" Then metaPolicy = mid$(lineText, 18)
     If left$(lineText, 5) = "PLAN=" Then metaPlan = mid$(lineText, 6)
     If left$(lineText, 7) = "STATUS=" Then metaStatus = UCase$(Trim$(mid$(lineText, 8)))
     If left$(lineText, 11) = "HYDRAULICS=" Then metaHydraulics = mid$(lineText, 12)
@@ -3065,6 +3080,14 @@ ReadSelectedCheckpoint:
   End If
   If metaStamp <> FEM_BUILD_STAMP Then
     SetAnalysisFailure RESULT_INPUT_ERROR, "外部出力のビルドが現在のブックと一致しません。再計算してください。", vbObjectError + 3092, -1, -1, 0, 0
+    Exit Function
+  End If
+  If Len(metaPolicy) = 0 Then
+    SetAnalysisFailure RESULT_INPUT_ERROR, "旧チェックポイントは材料則・Fs上限の政策を確認できません。現在の条件で再計算してください。", vbObjectError + 3092, -1, -1, 0, 0
+    Exit Function
+  End If
+  If metaPolicy <> FEMIoCheckpointPolicy() Then
+    SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントの材料則・Fs上限・解析上限区間の設定が現在と一致しません。現在の条件で再計算してください。", vbObjectError + 3092, -1, -1, 0, 0
     Exit Function
   End If
   If metaSig <> FEMIoModelSignature() Then
