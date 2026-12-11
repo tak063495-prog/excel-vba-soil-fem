@@ -40,6 +40,10 @@ def main():
     try:
         w = app.Workbooks.Open(str(target), UpdateLinks=0)
         code = (root / 'src/vba/FEMEngine.bas').read_text(encoding='utf-8-sig')
+        # Keep the former near-apex gate in this isolated test copy so the
+        # derivative-retry path remains exercised after its separate repair.
+        from check_near_apex_edge_excel import legacy_near_edge_gate
+        code = legacy_near_edge_gate(code)
         legacy = re.search(r'Public Function P2MaterialPointUpdate\b.*?End Function', code, re.S).group()
         legacy = re.sub(r"      ' A successful stress return.*?        GoTo RetryMaterialDerivative\n      End If\n", '', legacy, flags=re.S)
         legacy = legacy.replace('RetryMaterialDerivative:\n', '')

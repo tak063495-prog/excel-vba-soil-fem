@@ -11511,8 +11511,8 @@
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 366662,
-    "sha256": "6392a400188f1dcb5c56436a54e11c12861d6002dfa99e20c892f0ac261fe914"
+    "bytes": 367891,
+    "sha256": "9cf6124b9053842fec9d385fa925247eb866a2f83407d69f5747c13020131ab0"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -16731,17 +16731,32 @@
   },
   {
     "path": "tests/check_material_derivative_substeps_excel.py",
-    "bytes": 6571,
-    "sha256": "cf10ad1fddaf4fe4ac3aa45df2f68e345a583ea65f55cb6c196b2fd59ac071f8"
+    "bytes": 6835,
+    "sha256": "9b6a257152de968000f9c3e981d06a95b9f3b03703d897ee6d7a4b46decb5dd7"
   },
   {
     "path": "docs/MATERIAL_DERIVATIVE_SUBSTEPS.md",
-    "bytes": 2369,
-    "sha256": "e17f213952a490826d65750818b95f1c010863e011bbf87e853d0b918efd5806"
+    "bytes": 2785,
+    "sha256": "aec2bbf32f2ddb724eaf61967bed6d58c972d5ba7429351cf8972de1381ffde0"
   },
   {
     "path": "docs/verification/material_derivative_substeps_20261212.json",
     "bytes": 1253,
     "sha256": "656b7dffd87f498fd858ef7485751e5c8a92a43ceee9f0e75872b204975c7bd2"
+  },
+  {
+    "path": "docs/NONASSOCIATED_NEAR_APEX_EDGE.md",
+    "bytes": 2770,
+    "sha256": "533a583a29aff60257fac1dc5fe3f08649fad17d810ad86167b15a27e4e986a3"
+  },
+  {
+    "path": "docs/verification/near_apex_edge_20261212.json",
+    "bytes": 3332,
+    "sha256": "dab41fa0164450402f60b9be0e218e462235efbfe2cef03409003647ff567269"
+  },
+  {
+    "path": "tests/check_near_apex_edge_excel.py",
+    "bytes": 7024,
+    "sha256": "5ed846f332e59dc25d6ce56b9032e7b807d42ab0d1e213e41a9ea0b65acdf90d"
   }
 ]

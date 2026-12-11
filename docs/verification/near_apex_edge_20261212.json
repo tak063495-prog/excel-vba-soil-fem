@@ -1,0 +1,150 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "input": [
+        28.0,
+        0.00014,
+        -0.0001789999997746066,
+        -0.0002
+      ],
+      "old_accepted": false,
+      "accepted_substeps": 1,
+      "active_faces": [
+        [
+          2,
+          0
+        ]
+      ],
+      "active_flow_cone_error": 2.2829003078092237e-20,
+      "yield_excess_kPa": -1.23906691022407e-16,
+      "reconstruction_error_kPa": 1.3391209152237795e-16,
+      "tangent_checks": [
+        {
+          "column": 0,
+          "epsilon": 1e-09,
+          "relative_error": 4.2162572671271264e-07
+        },
+        {
+          "column": 1,
+          "epsilon": 1e-09,
+          "relative_error": 4.2162825043093564e-07
+        },
+        {
+          "column": 2,
+          "epsilon": 1e-09,
+          "relative_error": 1.8786406780751098e-08
+        }
+      ]
+    },
+    {
+      "input": [
+        28.0,
+        0.00014,
+        -0.00017899999968377223,
+        -0.0002
+      ],
+      "old_accepted": false,
+      "accepted_substeps": 1,
+      "active_faces": [
+        [
+          2,
+          0
+        ]
+      ],
+      "active_flow_cone_error": 3.506235914730076e-20,
+      "yield_excess_kPa": -4.460263411132087e-17,
+      "reconstruction_error_kPa": 1.4737910991659985e-16,
+      "tangent_checks": [
+        {
+          "column": 0,
+          "epsilon": 1e-09,
+          "relative_error": 4.21625398886739e-07
+        },
+        {
+          "column": 1,
+          "epsilon": 1e-09,
+          "relative_error": 4.2162791977013963e-07
+        },
+        {
+          "column": 2,
+          "epsilon": 1e-09,
+          "relative_error": 5.50436584306585e-08
+        }
+      ]
+    },
+    {
+      "input": [
+        28.4,
+        0.00014,
+        -0.00017899999968377223,
+        -0.000225
+      ],
+      "old_accepted": false,
+      "accepted_substeps": 1,
+      "active_faces": [
+        [
+          2,
+          0
+        ]
+      ],
+      "active_flow_cone_error": 2.0837523786248282e-20,
+      "yield_excess_kPa": 4.455012026061973e-16,
+      "reconstruction_error_kPa": 5.858026261907048e-17,
+      "tangent_checks": [
+        {
+          "column": 0,
+          "epsilon": 1e-09,
+          "relative_error": 4.743993376261537e-07
+        },
+        {
+          "column": 1,
+          "epsilon": 1e-09,
+          "relative_error": 4.74408626131341e-07
+        },
+        {
+          "column": 2,
+          "epsilon": 1e-09,
+          "relative_error": 5.236537158606564e-07
+        }
+      ]
+    },
+    {
+      "input": [
+        28.0,
+        0.001,
+        0.0002,
+        0.0001
+      ],
+      "old_accepted": true,
+      "accepted_substeps": 1,
+      "active_faces": [],
+      "active_flow_cone_error": 0.0,
+      "yield_excess_kPa": -2.5373389220382094,
+      "reconstruction_error_kPa": 1.7763568394002505e-15,
+      "tangent_checks": []
+    },
+    {
+      "input": [
+        28.0,
+        -0.01,
+        0.01,
+        0.01
+      ],
+      "old_accepted": true,
+      "accepted_substeps": 1,
+      "active_faces": [
+        [
+          2,
+          0
+        ]
+      ],
+      "active_flow_cone_error": 1.1508601698892464e-18,
+      "yield_excess_kPa": 4.6074255521944e-15,
+      "reconstruction_error_kPa": 9.631184738623233e-15,
+      "tangent_checks": []
+    }
+  ],
+  "ordinary_returns_unchanged": true,
+  "existing_self_tests": true
+}
