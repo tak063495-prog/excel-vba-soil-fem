@@ -181,8 +181,8 @@
   },
   {
     "path": "docs/NATIVE_DLL.md",
-    "bytes": 19440,
-    "sha256": "3f81dbc48c8878bfc0a7f65a7fa5d9dff05095a7ba71fb621ecc9dc464898b70"
+    "bytes": 19636,
+    "sha256": "441c587e1fbc1308cb14da45ae6745252eacf9e753069bef2737e315c1c5fda1"
   },
   {
     "path": "docs/PRACTICAL_SRM_VALIDATION.md",
@@ -11561,8 +11561,8 @@
   },
   {
     "path": "src/vba/FEMIo.bas",
-    "bytes": 196398,
-    "sha256": "06e07508b5cdca45d8d31b174517166c7d93cff3886fa2c79f915447e5e2cefd"
+    "bytes": 199922,
+    "sha256": "bb9d77e1f4a31634b0fed9e689db259118f051f1560b42c698bf820c24906aa1"
   },
   {
     "path": "src/vba/FEMJointWater.bas",
@@ -11591,8 +11591,8 @@
   },
   {
     "path": "src/vba/FEMNativeMat.bas",
-    "bytes": 15695,
-    "sha256": "5a42780744e252ea5d137bcecff718ab6ec06df33f5b5a5ffb54757a5b353618"
+    "bytes": 23764,
+    "sha256": "3c581cdedc9a79593b789996f4c8a68af245be9ee2c1c8d0647e6b32c436c517"
   },
   {
     "path": "src/vba/FEMPlasticLog.bas",
@@ -11686,8 +11686,8 @@
   },
   {
     "path": "src/vba/FEMUiValidation.bas",
-    "bytes": 15503,
-    "sha256": "9d20953a19421bd124828c044c1832bf2474aa3e3cb0d49e49c575373bc67520"
+    "bytes": 15634,
+    "sha256": "77ead807edf66cf49b004a6fdcdb7eff9e382b52c4e58d8c7e7317d20a7cc650"
   },
   {
     "path": "src/vba/FEMViewIncrement.bas",
@@ -16628,5 +16628,25 @@
     "path": "tests/check_issue93_delivery_security.py",
     "bytes": 6208,
     "sha256": "4524dcabbfd7d66355b1f224b34a0076db0ba705addec819f278fadce5d39d98"
+  },
+  {
+    "path": "tests/check_native_mc_apex_hybrid_excel.py",
+    "bytes": 6213,
+    "sha256": "12321bd0ce6fe849e8899b10425375828ebd84851abe7f5b47071461be7ff6f6"
+  },
+  {
+    "path": "tests/check_native_mc_apex_state_excel.py",
+    "bytes": 5648,
+    "sha256": "487f79b4f3381e3d17cd6044130061f16ae6b9cfb72949cdfd96719eae2d7eae"
+  },
+  {
+    "path": "docs/NATIVE_MC_APEX_FALLBACK.md",
+    "bytes": 2826,
+    "sha256": "ef70e2b52c8e18a08053b85918a96d35ba11345e5219b9f1dc52db65c4d563bc"
+  },
+  {
+    "path": "docs/verification/native_apex_fallback_20261211.json",
+    "bytes": 3901,
+    "sha256": "6ea27fcaab5ad55a5bd35374f26690dc799b1cb267229408aa6fb07a6b36d7bb"
   }
 ]

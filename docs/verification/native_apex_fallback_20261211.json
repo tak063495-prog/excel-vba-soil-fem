@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-11",
+  "scope": "Synthetic Q8/T6 patches; native regular returns and unchanged VBA apex fallback. No project-ground safety factor claim.",
+  "compiled_modules": {
+    "FEMNativeMat": "3c581cdedc9a79593b789996f4c8a68af245be9ee2c1c8d0647e6b32c436c517",
+    "FEMIo": "bb9d77e1f4a31634b0fed9e689db259118f051f1560b42c698bf820c24906aa1",
+    "FEMUiValidation": "77ead807edf66cf49b004a6fdcdb7eff9e382b52c4e58d8c7e7317d20a7cc650"
+  },
+  "tests": {
+    "Q8": {
+      "passed": true,
+      "displacement_difference": 0.0,
+      "stress_difference": 0.0,
+      "plastic_history_difference": 0.0,
+      "native_dry_elements": 90,
+      "vertex_declines": 12,
+      "same_state": [
+        {
+          "status": "PASS",
+          "max_force_difference": 0.0,
+          "max_stress_difference": 0.0,
+          "max_tangent_difference": 0.0,
+          "max_trial_plastic_difference": 0.0,
+          "committed_state_change": 0.0,
+          "native_dry_elements": 5,
+          "vertex_declines": 0,
+          "amplitude": 0.0
+        },
+        {
+          "status": "PASS",
+          "max_force_difference": 0.0,
+          "max_stress_difference": 0.0,
+          "max_tangent_difference": 0.0,
+          "max_trial_plastic_difference": 0.0,
+          "committed_state_change": 0.0,
+          "native_dry_elements": 3,
+          "vertex_declines": 3,
+          "amplitude": 1e-12
+        },
+        {
+          "status": "PASS",
+          "max_force_difference": 0.0,
+          "max_stress_difference": 0.0,
+          "max_tangent_difference": 0.0,
+          "max_trial_plastic_difference": 0.0,
+          "committed_state_change": 0.0,
+          "native_dry_elements": 3,
+          "vertex_declines": 3,
+          "amplitude": 1e-10
+        },
+        {
+          "status": "PASS",
+          "max_force_difference": 0.0,
+          "max_stress_difference": 0.0,
+          "max_tangent_difference": 0.0,
+          "max_trial_plastic_difference": 0.0,
+          "committed_state_change": 0.0,
+          "native_dry_elements": 3,
+          "vertex_declines": 3,
+          "amplitude": 1e-07
+        }
+      ]
+    },
+    "T6": {
+      "passed": true,
+      "displacement_difference": 0.0,
+      "stress_difference": 0.0,
+      "plastic_history_difference": 0.0,
+      "native_dry_elements": 180,
+      "vertex_declines": 24,
+      "same_state": [
+        {
+          "status": "PASS",
+          "max_force_difference": 0.0,
+          "max_stress_difference": 0.0,
+          "max_tangent_difference": 0.0,
+          "max_trial_plastic_difference": 0.0,
+          "committed_state_change": 0.0,
+          "native_dry_elements": 10,
+          "vertex_declines": 0,
+          "amplitude": 0.0
+        },
+        {
+          "status": "PASS",
+          "max_force_difference": 0.0,
+          "max_stress_difference": 0.0,
+          "max_tangent_difference": 0.0,
+          "max_trial_plastic_difference": 0.0,
+          "committed_state_change": 0.0,
+          "native_dry_elements": 8,
+          "vertex_declines": 4,
+          "amplitude": 1e-12
+        },
+        {
+          "status": "PASS",
+          "max_force_difference": 0.0,
+          "max_stress_difference": 0.0,
+          "max_tangent_difference": 0.0,
+          "max_trial_plastic_difference": 0.0,
+          "committed_state_change": 0.0,
+          "native_dry_elements": 8,
+          "vertex_declines": 4,
+          "amplitude": 1e-10
+        },
+        {
+          "status": "PASS",
+          "max_force_difference": 0.0,
+          "max_stress_difference": 0.0,
+          "max_tangent_difference": 0.0,
+          "max_trial_plastic_difference": 0.0,
+          "committed_state_change": 0.0,
+          "native_dry_elements": 8,
+          "vertex_declines": 4,
+          "amplitude": 1e-07
+        }
+      ]
+    }
+  }
+}
