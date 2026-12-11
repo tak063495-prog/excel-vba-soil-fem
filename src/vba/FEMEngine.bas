@@ -1471,7 +1471,11 @@ Private Sub P3PublishFos(ByVal fsPass As Double, ByVal fsFail As Double, ByVal h
   If analyticUpper Then displayFormat = "0.000000"
   P3FosPass = fsPass
   If haveFail And analyticUpper Then
-    P3FosInterpretation = "FEM_ANALYTIC_UPPER_INTERVAL"
+    If Abs(fsFail - fsPass) <= 0.0000001 Then
+      P3FosInterpretation = "FEM_ANALYTIC_UPPER_REACHED"
+    Else
+      P3FosInterpretation = "FEM_ANALYTIC_UPPER_INTERVAL"
+    End If
   ElseIf haveFail Then
     P3FosInterpretation = "NUMERICAL_BRACKET"
   ElseIf P6ReadSetting("SRM_FIXED_FS", 0#) > 0# Then
@@ -1480,7 +1484,10 @@ Private Sub P3PublishFos(ByVal fsPass As Double, ByVal fsFail As Double, ByVal h
     P3FosInterpretation = "LOWER_BOUND"
   End If
   P3FosBracket = haveFail
-  If haveFail And fsFail > fsPass Then
+  If P3FosInterpretation = "FEM_ANALYTIC_UPPER_REACHED" Then
+    P3FosFail = fsFail: P3FosMid = fsPass: P3FosWidth = 0#: P3FosBracket = False
+    P3SrmNote = "FOS_PASS=" & Format$(fsPass, displayFormat) & " FOS_UPPER=" & Format$(fsFail, displayFormat) & " UPPER_ROLE=ANALYTIC_SURFACE_BOUND FOS_FAIL=NA FOS_WIDTH=NA"
+  ElseIf haveFail And fsFail > fsPass Then
     P3FosFail = fsFail
     P3FosWidth = fsFail - fsPass
     P3FosMid = 0.5 * (fsPass + fsFail)
@@ -1502,7 +1509,11 @@ Private Sub P3PublishFos(ByVal fsPass As Double, ByVal fsFail As Double, ByVal h
   End If
   P3SrmNote = P3SrmNote & " 試行=" & CStr(P3SrmTrialCount) & " 判定=" & P3FosInterpretation
   If analyticUpper Then
-    P3SrmNote = P3SrmNote & "（FEM収束試行と表層の解析上限による推定区間。メッシュ検証が必要。上端は数値非収束・物理破壊の試行値ではありません）"
+    If P3FosInterpretation = "FEM_ANALYTIC_UPPER_REACHED" Then
+      P3SrmNote = P3SrmNote & "（解析上限に到達した収束試行。上限照合の許容差内。物理破壊・厳密下界・設計安全率の確定値ではありません）"
+    Else
+      P3SrmNote = P3SrmNote & "（FEM収束試行と表層の解析上限による推定区間。メッシュ検証が必要。上端は数値非収束・物理破壊の試行値ではありません）"
+    End If
   ElseIf haveFail Then
     P3SrmNote = P3SrmNote & "（収束境界の推定。物理破壊・設計安全率の確定値ではありません）"
   End If
@@ -4840,10 +4851,15 @@ Private Function P3IntervalKnownUpper() As Double
   If P2IsFinite(bound) And bound > 0# Then P3IntervalKnownUpper = bound
 End Function
 
-Private Function P3PublishKnownUpperInterval(ByVal passingFs As Double, ByVal tolerance As Double) As Boolean
+Private Function P3PublishKnownUpperInterval(ByVal passingFs As Double, ByVal tolerance As Double, Optional ByVal numericalUpper As Double = 0#) As Boolean
   Dim bound As Double
   bound = P3IntervalKnownUpper()
-  If bound <= passingFs + 0.000000000001 Or bound - passingFs > tolerance + 0.000000000001 Then Exit Function
+  If bound <= 0# Then Exit Function
+  ' Keep a closer observed numerical boundary distinct from an analytic bound.
+  If numericalUpper > 0# And numericalUpper <= bound Then Exit Function
+  If Abs(bound - passingFs) > 0.0000001 Then
+    If bound < passingFs Or bound - passingFs > tolerance + 0.000000000001 Then Exit Function
+  End If
   P3SrmLower = passingFs: P3SrmUpper = bound: FSS = passingFs
   P3PublishFos passingFs, bound, True, True
   P6SolverEvent "SRM_ANALYTIC_UPPER_INTERVAL", "passing_fs=" & CStr(passingFs) & ";upper=" & CStr(bound) & ";upper_role=ANALYTIC_SURFACE_BOUND;mesh_validation_required=True"
@@ -4933,10 +4949,12 @@ Private Function P3RunStrengthReduction() As Boolean
   fsValue = 1#
   reuseStaticPrefix = P3CanReuseStaticPrefixForFs1()
   If P3CanReuseGravityForFs1() Or reuseStaticPrefix Then
-    If Not P3SurfaceBoundAllows(1#) Then
-      P3SrmTrialClassification = "NUMERICAL_FAILURE"
-      Call P3SrmAbortIfFatal
-      Exit Function
+    If reuseStaticPrefix Or P3GravityReuseStatus = "PASS" Then
+      If Not P3SurfaceBoundAllows(1#) Then
+        P3SrmTrialClassification = "NUMERICAL_FAILURE"
+        Call P3SrmAbortIfFatal
+        Exit Function
+      End If
     End If
     If reuseStaticPrefix Then reuseLabel = "STATIC_PREFIX" Else reuseLabel = "GRAVITY"
     P6SrmFs1ReuseCount = P6SrmFs1ReuseCount + 1
@@ -4984,7 +5002,7 @@ Private Function P3RunStrengthReduction() As Boolean
       FEMAppendRunLog "SRM試行", "FAIL", "Fs=1.000 FAIL_REUSED_FROM_GRAVITY class=" & P3SrmTrialClassification
       P6PerfEmitReuse "FAIL_REUSED"
       fHigh = 1#
-      fsValue = 0.9
+      fsValue = P3ClampTrialToKnownUpper(0.9, 0#, fTol)
       Do While fsValue >= 0.2 - 0.000000001
         If P3TryStrengthFactor(fsValue) Then
           flow = fsValue
@@ -5029,7 +5047,7 @@ Private Function P3RunStrengthReduction() As Boolean
   Else
     If P3SrmAbortIfFatal() Then Exit Function
     fHigh = 1#
-    fsValue = 0.9
+    fsValue = P3ClampTrialToKnownUpper(0.9, 0#, fTol)
     Do While fsValue >= 0.2 - 0.000000001
       If P3TryStrengthFactor(fsValue) Then
         flow = fsValue
@@ -5046,6 +5064,7 @@ Private Function P3RunStrengthReduction() As Boolean
     End If
   End If
   P3SrmUpper = fHigh
+  If P3PublishKnownUpperInterval(flow, fTol, fHigh) Then P3RunStrengthReduction = True: Exit Function
   If V3CostSearchEnabled Then
     baselineWidth = fHigh - flow
     Do While Not P3SrmWidthReached(0#, baselineWidth, fTol): baselineWidth = baselineWidth * 0.5: Loop
@@ -5054,10 +5073,11 @@ Private Function P3RunStrengthReduction() As Boolean
   AccelSrmWidthTarget = fTol
   bisectCount = 0
   Do While Not P3SrmWidthReached(flow, fHigh, fTol) And bisectCount < 40
-    fsValue = NextFsByBracket(flow, fHigh, fTol)
+    fsValue = P3ClampTrialToKnownUpper(NextFsByBracket(flow, fHigh, fTol), flow, fTol)
     If P3SrmWidthReached(flow, fHigh, fTol) Then Exit Do
     If P3TryStrengthFactor(fsValue) Then
       flow = fsValue
+      If P3PublishKnownUpperInterval(flow, fTol, fHigh) Then P3RunStrengthReduction = True: Exit Function
     Else
       If P3SrmAbortIfFatal() Then Exit Function
       fHigh = fsValue

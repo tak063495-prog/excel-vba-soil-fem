@@ -2120,6 +2120,13 @@ Private Sub P6PerfWriteSummary()
     lineText = lineText & "FOS_MID=NA" & vbCrLf
     lineText = lineText & "FOS_WIDTH=NA" & vbCrLf
     lineText = lineText & "FOS=UNDETERMINED" & vbCrLf
+  ElseIf P3FosInterpretation = "FEM_ANALYTIC_UPPER_REACHED" Then
+    lineText = lineText & "FOS_PASS_ROLE=CONVERGED_FEM_TRIAL_AT_ANALYTIC_UPPER" & vbCrLf
+    lineText = lineText & "FOS_FAIL=NA" & vbCrLf
+    lineText = lineText & "FOS_UPPER=" & Format$(P3FosFail, "0.000000000000") & vbCrLf
+    lineText = lineText & "FOS_UPPER_ROLE=ANALYTIC_SURFACE_BOUND" & vbCrLf
+    lineText = lineText & "FOS_MID=" & Format$(P3FosPass, "0.000000") & vbCrLf
+    lineText = lineText & "FOS_WIDTH=NA" & vbCrLf
   ElseIf P3FosInterpretation = "FEM_ANALYTIC_UPPER_INTERVAL" Then
     lineText = lineText & "FOS_PASS_ROLE=CONVERGED_FEM_TRIAL" & vbCrLf
     lineText = lineText & "FOS_FAIL=NA" & vbCrLf
@@ -3487,6 +3494,10 @@ Private Function FEMIoRestoreFos() As Boolean
     If parts(4) = "1" Then
       If values(1) <= values(0) Or Abs(values(3) - (values(1) - values(0))) > 0.000000001 Then GoTo Invalid
       If Abs(values(2) - 0.5 * (values(0) + values(1))) > 0.000000001 Then GoTo Invalid
+    End If
+    If parts(5) = "FEM_ANALYTIC_UPPER_REACHED" Then
+      If parts(4) <> "0" Or Abs(values(1) - values(0)) > 0.0000001 Then GoTo Invalid
+      If Abs(values(2) - values(0)) > 0.000000001 Or values(3) <> 0# Then GoTo Invalid
     End If
     evaluated = (parts(5) <> "NOT_EVALUATED" And parts(5) <> "LEGACY_SOURCE_UNAVAILABLE")
   ElseIf Not GWActive And femIoResumeKind = "SRM" Then

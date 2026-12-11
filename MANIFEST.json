@@ -11496,8 +11496,8 @@
   },
   {
     "path": "src/vba/FEMAccel.bas",
-    "bytes": 12878,
-    "sha256": "20e7c36e1b3a4380967477bb8922e8248289a9a529d3d2484c657dabe844fcf0"
+    "bytes": 13874,
+    "sha256": "7589bc83ad374f5489062d73c3e6f7724f62a6d0aad6e78a48ba3140077eeb85"
   },
   {
     "path": "src/vba/FEMAdaptive.bas",
@@ -11511,8 +11511,8 @@
   },
   {
     "path": "src/vba/FEMEngine.bas",
-    "bytes": 370530,
-    "sha256": "7f0bc0c1b8eab433c6dfeaaed5438fd1f4b15fc696eaa5e0c3ee3cbedc3d24bf"
+    "bytes": 371942,
+    "sha256": "8ff1c18827795575a83269b3dfaa0e3c3d4e135deeed726c1204db8192db5c24"
   },
   {
     "path": "src/vba/FEMFixedStress.bas",
@@ -11561,8 +11561,8 @@
   },
   {
     "path": "src/vba/FEMIo.bas",
-    "bytes": 202686,
-    "sha256": "a7ff3f20e50b79ed68ac968225289a60208d45782aae37e7e10e993362dd59ea"
+    "bytes": 203426,
+    "sha256": "ef5549af6db00a5ef3ab2be9f0650e00154222ac18e9bc21b3d7a763ab6b979b"
   },
   {
     "path": "src/vba/FEMJointWater.bas",
@@ -16913,5 +16913,20 @@
     "path": "docs/verification/checkpoint_policy_20261212.json",
     "bytes": 2649,
     "sha256": "dc74967a2f02a2879f3e1f6fa4fc4af55a83ee5bcea626ae2bdd54e44186e32b"
+  },
+  {
+    "path": "tests/check_srm_upper_boundary_excel.py",
+    "bytes": 8493,
+    "sha256": "bf5ce5134e9c2a3344e97d8447a65197ef4ffe79909e6e2e384f0469f7bb0118"
+  },
+  {
+    "path": "docs/SRM_ANALYTIC_UPPER_BOUNDARY.md",
+    "bytes": 2828,
+    "sha256": "450649d551dd9f6ff545bbec94fb2b6f644ee9537a3511e68e8d9bb2c12ed469"
+  },
+  {
+    "path": "docs/verification/srm_upper_boundary_20261212.json",
+    "bytes": 9268,
+    "sha256": "91eee58508f8a440ab5e482bc72786b2dde663e900e209fdd8e830b80fc397c5"
   }
 ]
