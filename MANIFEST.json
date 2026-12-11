@@ -11671,8 +11671,8 @@
   },
   {
     "path": "src/vba/FEMUiInputs.bas",
-    "bytes": 27375,
-    "sha256": "049501cfeee2aa2b06d899173f98db460b93c5fe57a433f9d4e1c6f440280dce"
+    "bytes": 27379,
+    "sha256": "29ad02929e17fe288f79579cc3c96b08ba60d34e181e782101258e36a96ed023"
   },
   {
     "path": "src/vba/FEMUiLayout.bas",
@@ -15276,8 +15276,8 @@
   },
   {
     "path": "src/vba/FEMSparse.bas",
-    "bytes": 20444,
-    "sha256": "d3f6c050e2636adef5d53eaf70190b54f88837b0eb17b456d3cc63bbfa66ff91"
+    "bytes": 21566,
+    "sha256": "d66e513301fda4c3f609ff5a09a6a294695d8fe30b5b171176b058a39991d364"
   },
   {
     "path": "src/vba/MeshQuality.bas",
@@ -16661,8 +16661,8 @@
   },
   {
     "path": "native/soilfem_sparse_lu.cpp",
-    "bytes": 10532,
-    "sha256": "87ac9c3ebb0200f8d387aababf9a77743581b6731a70c47b7e9ac21359752455"
+    "bytes": 11616,
+    "sha256": "eaeb9f2c7d9632003e6b69f044accd44829caca5f3cb3772a08e502bb231d7a4"
   },
   {
     "path": "tests/check_apex_elastic_cache_excel.py",
@@ -16928,5 +16928,30 @@
     "path": "docs/verification/srm_upper_boundary_20261212.json",
     "bytes": 9268,
     "sha256": "91eee58508f8a440ab5e482bc72786b2dde663e900e209fdd8e830b80fc397c5"
+  },
+  {
+    "path": "native/sparse_lm_budget_symbolic.h",
+    "bytes": 4315,
+    "sha256": "65686a3f8c5149b081f94120e652470e9b85454d75680b777e78522fb3b6e59e"
+  },
+  {
+    "path": "tests/check_sparse_lm_budget.py",
+    "bytes": 4348,
+    "sha256": "e76b86395b4f1818e1bee674b8daf6204af46b479635e39b6afb76d44353199b"
+  },
+  {
+    "path": "tests/check_sparse_lm_budget_excel.py",
+    "bytes": 4469,
+    "sha256": "dd635994e35534bbda5037c20c06726f7e12f5d1e12df2282eff62a6a7f62e01"
+  },
+  {
+    "path": "docs/SPARSE_LM_MEMORY_BUDGET.md",
+    "bytes": 3759,
+    "sha256": "e0c0bb3bb8e0e6498089a424ec7f59c65da61976695f2983ec06afac539ae7ba"
+  },
+  {
+    "path": "docs/verification/sparse_lm_budget_20261212.json",
+    "bytes": 29611,
+    "sha256": "dfe1ad29a4350def4cb3993e15263521d2dca3a89b9aa20676c7ffd19d30b460"
   }
 ]

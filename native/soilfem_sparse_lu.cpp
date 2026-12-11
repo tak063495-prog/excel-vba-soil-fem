@@ -10,6 +10,13 @@
 #include <vector>
 #include <limits>
 #include "sparse_lu_budget_expand.h"
+#include "sparse_lm_budget_symbolic.h"
+
+extern "C" __declspec(dllexport) int __cdecl sfslm_budget_diagnostics(double* output) noexcept {
+    if(!output) return 100;
+    for(int i=0;i<8;++i) output[i]=soilfem_lm_budget::last[i];
+    return 0;
+}
 
 extern "C" __declspec(dllexport) int __cdecl sfslu_budget_diagnostics(double* output) noexcept {
     if(!output) return 100;
@@ -102,6 +109,7 @@ extern "C" __declspec(dllexport) int __cdecl sfslu_regularized_csr(
     int n, int nnz, const int* rows, const int* columns, const double* values,
     const int* locked, const double* force, double damping, double tolerance,
     double limitBytes, double* output, double* metrics) noexcept {
+    soilfem_lm_budget::last.fill(0);
     if (n<1 || nnz<1 || !rows || !columns || !values || !locked || !force ||
         !output || !metrics || !std::isfinite(damping) || damping<=0 ||
         !std::isfinite(tolerance) || tolerance<=0 || tolerance>1e-3 ||
@@ -112,7 +120,7 @@ extern "C" __declspec(dllexport) int __cdecl sfslu_regularized_csr(
         using Clock=std::chrono::steady_clock;
         if (rows[0]!=0 || rows[n]!=nnz) return 2;
         const double inputBytes=64.0*nnz+256.0*n;
-        if (inputBytes>limitBytes) return 7;
+        if (!soilfem_lm_budget::approve(inputBytes,limitBytes)) {metrics[3]=inputBytes;return 7;}
         Eigen::VectorXd scale=Eigen::VectorXd::Zero(n);
         double potential=0;
         for (int i=0;i<n;++i) {
@@ -130,8 +138,10 @@ extern "C" __declspec(dllexport) int __cdecl sfslu_regularized_csr(
                 }
             }
             potential+=static_cast<double>(count)*count;
+            const double construction=soilfem_lm_budget::construction_bytes(inputBytes,potential);
+            soilfem_lm_budget::last[0]=construction;
             if (potential>std::numeric_limits<int>::max() ||
-                inputBytes+16.0*potential>limitBytes) return 7;
+                !soilfem_lm_budget::approve(construction,limitBytes)) {metrics[3]=construction;return 7;}
         }
         for (int i=0;i<n;++i) {
             scale[i]=std::sqrt(scale[i]);
@@ -165,12 +175,20 @@ extern "C" __declspec(dllexport) int __cdecl sfslu_regularized_csr(
         metrics[2]=static_cast<double>(normal.nonZeros());
         metrics[3]=inputBytes+24.0*normal.nonZeros();
         if (metrics[3]>limitBytes) return 7;
-        Eigen::SimplicialLDLT<Sparse,Eigen::Lower,Eigen::AMDOrdering<int>> solver;
-        auto start=Clock::now();solver.compute(normal);
+        Eigen::SoilFemBudgetLDLT solver;
+        const double symbolic=soilfem_lm_budget::symbolic_bytes(n,nnz,normal.nonZeros());
+        soilfem_lm_budget::last[1]=symbolic;
+        if (!soilfem_lm_budget::approve(symbolic,limitBytes)) {metrics[3]=symbolic;return 7;}
+        soilfem_lm_budget::scope quota(limitBytes,symbolic,metrics[3]);
+        auto start=Clock::now();soilfem_lm_budget::last[4]=1;
+        solver.analyzePattern(normal);
+        if(solver.info()!=Eigen::Success) return 3;
+        soilfem_lm_budget::last[5]=1;solver.factorize(normal);
         metrics[4]=std::chrono::duration<double>(Clock::now()-start).count();
         if (solver.info()!=Eigen::Success || !solver.vectorD().allFinite() ||
             (solver.vectorD().array()<=0).any()) return 3;
         metrics[1]=1;
+        soilfem_lm_budget::last[7]=1;
         metrics[2]+=static_cast<double>(solver.matrixL().nestedExpression().nonZeros());
         metrics[3]=inputBytes+24.0*metrics[2];
         if (metrics[3]>limitBytes) return 7;
@@ -211,6 +229,7 @@ extern "C" __declspec(dllexport) int __cdecl sfslu_regularized_csr(
         for (int i=0;i<n;++i) if (locked[i]) result[i]=0;
         Eigen::Map<Eigen::VectorXd>(output,n)=result;
         return 0;
-    } catch (const std::bad_alloc&) { return 7; }
+    } catch (const soilfem_lm_budget::exceeded&) {metrics[3]=soilfem_lm_budget::last[3];return 7;}
+      catch (const std::bad_alloc&) { return 7; }
       catch (...) { return 100; }
 }
