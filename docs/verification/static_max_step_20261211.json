@@ -1,0 +1,246 @@
+{
+  "scope": "Generic static stepping and checkpoint resume on the public elastic face-support fixture; not a slope safety-factor verification.",
+  "input_policy": {
+    "status": "PASS",
+    "cases": [
+      {
+        "keep": 0,
+        "iterations": 2,
+        "next_step": 0.15000000000000002,
+        "action": "GROW_1_5"
+      },
+      {
+        "keep": 0,
+        "iterations": 3,
+        "next_step": 0.1,
+        "action": "KEEP"
+      },
+      {
+        "keep": 0,
+        "iterations": 5,
+        "next_step": 0.1,
+        "action": "KEEP"
+      },
+      {
+        "keep": 0,
+        "iterations": 6,
+        "next_step": 0.06999999999999999,
+        "action": "SHRINK_0_7"
+      },
+      {
+        "keep": 0,
+        "iterations": 8,
+        "next_step": 0.06999999999999999,
+        "action": "SHRINK_0_7"
+      },
+      {
+        "keep": 0,
+        "iterations": 9,
+        "next_step": 0.05,
+        "action": "SHRINK_0_5"
+      },
+      {
+        "keep": 0,
+        "iterations": 1000,
+        "next_step": 0.05,
+        "action": "SHRINK_0_5"
+      },
+      {
+        "keep": 1,
+        "iterations": 2,
+        "next_step": 0.15000000000000002,
+        "action": "GROW_1_5"
+      },
+      {
+        "keep": 1,
+        "iterations": 3,
+        "next_step": 0.1,
+        "action": "KEEP"
+      },
+      {
+        "keep": 1,
+        "iterations": 5,
+        "next_step": 0.1,
+        "action": "KEEP"
+      },
+      {
+        "keep": 1,
+        "iterations": 6,
+        "next_step": 0.1,
+        "action": "KEEP_CONVERGED"
+      },
+      {
+        "keep": 1,
+        "iterations": 8,
+        "next_step": 0.1,
+        "action": "KEEP_CONVERGED"
+      },
+      {
+        "keep": 1,
+        "iterations": 9,
+        "next_step": 0.1,
+        "action": "KEEP_CONVERGED"
+      },
+      {
+        "keep": 1,
+        "iterations": 1000,
+        "next_step": 0.1,
+        "action": "KEEP_CONVERGED"
+      },
+      {
+        "initial_steps": 0,
+        "value": 0.05
+      },
+      {
+        "initial_steps": 1,
+        "value": 1.0
+      },
+      {
+        "initial_steps": 10,
+        "value": 0.1
+      },
+      {
+        "initial_steps": 20,
+        "value": 0.05
+      },
+      {
+        "initial_steps": 100000,
+        "value": 1e-05
+      },
+      {
+        "initial_steps": -1,
+        "value": "ERROR|-2147218233"
+      },
+      {
+        "initial_steps": 0.5,
+        "value": "ERROR|-2147218233"
+      },
+      {
+        "initial_steps": 100001,
+        "value": "ERROR|-2147218233"
+      },
+      {
+        "maximum_step": 1e-06,
+        "value": 1e-06
+      },
+      {
+        "maximum_step": 0.05,
+        "value": 0.05
+      },
+      {
+        "maximum_step": 0.2,
+        "value": 0.2
+      },
+      {
+        "maximum_step": 1.0,
+        "value": 1.0
+      },
+      {
+        "maximum_step": 0.0,
+        "value": "ERROR|-2147218232"
+      },
+      {
+        "maximum_step": -1.0,
+        "value": "ERROR|-2147218232"
+      },
+      {
+        "maximum_step": 1.01,
+        "value": "ERROR|-2147218232"
+      },
+      {
+        "maximum_step": 1e-07,
+        "value": "ERROR|-2147218232"
+      }
+    ]
+  },
+  "actual_load_step_integration": {
+    "passed": true,
+    "cases": [
+      {
+        "policy": "default",
+        "configured_maximum": null,
+        "accepted_load_factors": {
+          "1": [
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1.0
+          ],
+          "2": [
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1.0
+          ]
+        },
+        "forward_pass": true,
+        "resume_pass": true,
+        "max_displacement_difference": 0.0,
+        "max_stress_difference": 0.0,
+        "trace": "default/initial_run_logs/static_max_default_out/solver_events.csv"
+      },
+      {
+        "policy": "full",
+        "configured_maximum": 1.0,
+        "accepted_load_factors": {
+          "1": [
+            1.0
+          ],
+          "2": [
+            1.0
+          ]
+        },
+        "forward_pass": true,
+        "resume_pass": true,
+        "max_displacement_difference": 1.2059034563830558e-11,
+        "max_stress_difference": 2.4038056238850913e-06,
+        "trace": "full/initial_run_logs/static_max_full_out/solver_events.csv"
+      },
+      {
+        "policy": "tenth",
+        "configured_maximum": 0.1,
+        "accepted_load_factors": {
+          "1": [
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "2": [
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ]
+        },
+        "forward_pass": true,
+        "resume_pass": true,
+        "max_displacement_difference": 3.5860436121233283e-13,
+        "max_stress_difference": 2.24342073806838e-08,
+        "trace": "tenth/initial_run_logs/static_max_tenth_out/solver_events.csv"
+      }
+    ]
+  },
+  "source_sha256": {
+    "src/vba/FEMEngine.bas": "cae05138b4404de083f33a4bc69240d8beb0637bf12199c27d5e5b98f3d99d01",
+    "src/vba/FEMIo.bas": "ebd57ef9b3a2385d3871a3d77e225673718f70b92eeb6bce3f0ab27660fa56c4",
+    "src/vba/FEMUiValidation.bas": "48c7700b08e219201937f270b3930d7bdb74a4785faea5c5b788067e41a15f11",
+    "docs/static_step_policy.md": "b485874b596b720b9bc73b95a75b412d137406c4a0d5acdc08825851c96357c6",
+    "tests/check_static_step_policy.py": "680a19e1ef499bfe1b388dfc9466dca4149f165e2cf986f8415778486c6e61d9",
+    "tests/check_static_max_step_excel.py": "bcc1bd5ba0133c7ccc36bbabb17879716a72e70c2878e585bc5fea329eb1237e"
+  }
+}
