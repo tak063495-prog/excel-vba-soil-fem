@@ -2325,7 +2325,11 @@ Private Function FEMIoCheckpointSrmRequest() As String
   Dim fixedFs As Double
   fixedFs = P6ReadSetting("SRM_FIXED_FS", 0#)
   If fixedFs <= 0# Then fixedFs = 0#
-  FEMIoCheckpointSrmRequest = "SRM_REQUEST_V1;fixed_fs=" & Format$(fixedFs, "0.00000000000000000E+00")
+  FEMIoCheckpointSrmRequest = "SRM_REQUEST_V2;fixed_fs=" & Format$(fixedFs, "0.00000000000000000E+00") & _
+    ";psi=" & P3EffectiveSrmPsiPolicy()
+  If fixedFs = 0# Then
+    FEMIoCheckpointSrmRequest = FEMIoCheckpointSrmRequest & ";tol=" & Format$(P3EffectiveSrmTolerance(), "0.00000000000000000E+00")
+  End If
 End Function
 
 Private Function FEMIoContentHash() As String
@@ -3153,12 +3157,12 @@ ReadSelectedCheckpoint:
     SetAnalysisFailure RESULT_INPUT_ERROR, "ステージ番号が重複しているため再開できません。STAGE=" & CStr(metaStage), vbObjectError + 3095, -1, -1, 0, 0
     Exit Function
   End If
-  ' Only an executed SRM depends on the requested fixed factor. Keep a
+  ' Only an executed SRM depends on the requested verification. Keep a
   ' pre-SRM parent compatible so the changed verification can run from it.
   For stageIndex = 1 To femIoResumeIndex
     If P3StageOn(stageIndex) And P3StageKind(stageIndex) = "SRM" Then
       If metaSrmRequest <> FEMIoCheckpointSrmRequest() Then
-        SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントのSRM固定Fs・探索モードが現在と一致しないか、保存条件を確認できません。SRM前の親状態から再開するか、現在の条件で再計算してください。", vbObjectError + 3092, -1, -1, 0, 0
+        SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントのSRM固定Fs・探索モード、ψの扱い、探索時の許容幅が現在と一致しないか、保存条件を確認できません。SRM前の親状態から再開するか、現在の条件で再計算してください。", vbObjectError + 3092, -1, -1, 0, 0
         Exit Function
       End If
       Exit For

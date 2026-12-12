@@ -27,11 +27,12 @@ def fresh(f,label,resume=False):
  expected=f",FIXED,Fs={f['settings']['SRM_FIXED_FS']:.3f}"
  assert any(expected in log.read_text(encoding='cp932') for log in dest.rglob('run.log')),expected
  return dest,result
-f=fixture();f['settings'].update(SRM_FIXED_FS=1.2,MC_ZERO_PSI_C0_TENSION_APEX=1,SRM_GLOBAL_FS_UPPER=0,SRM_GLOBAL_DAVIS0_FS_UPPER=-1,SRM_ANALYTIC_UPPER_INTERVAL=0)
+f=fixture();f['checkResumeAgainstSolverTolerance']=True;f['settings'].update(SRM_PSI_POLICY='CAP',SRM_FIXED_FS=1.2,MC_ZERO_PSI_C0_TENSION_APEX=1,SRM_GLOBAL_FS_UPPER=0,SRM_GLOBAL_DAVIS0_FS_UPPER=-1,SRM_ANALYTIC_UPPER_INTERVAL=0)
 base,saved=fresh(f,'saved_120',True)
 frames=[p.parent for p in base.rglob('meta.txt') if p.parent.name.startswith('stg')];final=[p for p in frames if 'KIND=SRM' in (p/'meta.txt').read_text(encoding='cp932')];assert len(final)==1;final=final[0]
 parent=max([p for p in frames if p!=final],key=lambda p:p.name)
-assert 'SRM_REQUEST=SRM_REQUEST_V1;' in (final/'meta.txt').read_text(encoding='cp932')
+request=next(s for s in (final/'meta.txt').read_text(encoding='cp932').splitlines() if s.startswith('SRM_REQUEST='))
+assert request.startswith('SRM_REQUEST=SRM_REQUEST_V2;fixed_fs=') and request.endswith(';psi=CAP') and ';tol=' not in request
 f['settings']['SRM_FIXED_FS']=1.1;_,new=fresh(f,'fresh_110')
 win32com.client.gencache.GetClassForCLSID=lambda _:None
 for label,value,frame,reject,legacy in [('changed_fixed',1.1,final,True,False),('fixed_to_search',0,final,True,False),('unchanged',1.2,final,False,False),('parent_changed',1.1,parent,False,False),('legacy_final',1.2,final,True,True),('legacy_parent_changed',1.1,parent,False,True)]:

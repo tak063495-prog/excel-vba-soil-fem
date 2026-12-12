@@ -1,6 +1,6 @@
 # 操作説明書
 
-**最新　[12月版 PDF・245ページ](2DSoilFEM_Manual_20261212.pdf?raw=true)**　／　[原稿](2DSoilFEM_Manual_20261212.md)　／　[実行ブック](../../workbook/2DSoilFEM_GUI_20261212.xlsm?raw=true)
+**最新　[12月版 PDF・246ページ](2DSoilFEM_Manual_20261212.pdf?raw=true)**　／　[原稿](2DSoilFEM_Manual_20261212.md)　／　[DLLなし版](../../workbook/2DSoilFEM_VBA_P6_20261212.xlsm?raw=true)　／　[DLL版](../../delivery/2DSoilFEM_DLL_P6_20261212.zip?raw=true)
 
 保存メッシュを使う手順は5ページ、7画面とショートカットは6～10ページです。第4章以降の例題には当時の画面と数値を残しています。配布モデルと例題は入力が異なります。
 
