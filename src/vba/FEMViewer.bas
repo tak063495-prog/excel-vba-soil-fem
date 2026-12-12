@@ -586,7 +586,10 @@ NextDrawElement:
     svg = Join(parts, vbNullString)
     Set ws = ThisWorkbook.Worksheets("図")
     viewPhase = "Excel標準図形への描画"
-    Set picture = FEMNativeFigureCreate(ws, svg, canvasW, canvasH)
+    ' A mesh preview can contain thousands of polygons. Embed one picture
+    ' instead of repeatedly grouping and deleting those Excel objects.
+    If mode = "ALL" Then Set picture = MeshPreviewPicture(ws, svg, canvasW, canvasH)
+    If picture Is Nothing Then Set picture = FEMNativeFigureCreate(ws, svg, canvasW, canvasH)
     ' 新しい図が作成できた後だけ旧図を消す。表示失敗時には旧図を保持する。
     P1ClearViewerLayers
     picture.name = "P1Agg_ViewSVG"
@@ -648,4 +651,33 @@ End Function
 
 Private Function ViewerT6Row(ByRef elements As Variant, ByVal r As Long) As Boolean
     ViewerT6Row = (elements(r, 4) = elements(r, 5) And elements(r, 4) = elements(r, 8))
+End Function
+
+Private Function MeshPreviewPicture(ByVal ws As Worksheet, ByVal svg As String, _
+                                    ByVal w As Double, ByVal h As Double) As Shape
+    Dim files As Object, stream As Object, path As String, created As Boolean
+    Dim candidate As Shape
+    ' Older Excel builds can silently insert a placeholder instead of SVG.
+    If Val(Application.Version) < 16 Then Exit Function
+    If Val(Application.Build) < 10000 Then Exit Function
+    On Error GoTo Cleanup
+    Set files = CreateObject("Scripting.FileSystemObject")
+    path = files.BuildPath(files.GetSpecialFolder(2).Path, files.GetTempName & ".svg")
+    Set stream = CreateObject("ADODB.Stream")
+    stream.Type = 2
+    stream.Open
+    stream.Charset = "utf-8"
+    stream.WriteText svg
+    stream.SaveToFile path, 1
+    created = True
+    Set candidate = ws.Shapes.AddPicture(path, msoFalse, msoTrue, 10, 10, CSng(w), CSng(h))
+    If candidate.Type = 28 Then ' msoGraphic
+        Set MeshPreviewPicture = candidate
+    Else
+        candidate.Delete
+    End If
+Cleanup:
+    On Error Resume Next
+    If Not stream Is Nothing Then stream.Close
+    If created Then files.DeleteFile path
 End Function

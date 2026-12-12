@@ -255,9 +255,9 @@ Public Sub MeshT6PatchCurrentSheet()
             For e = 4 To 14: coords(j, e) = ns(j, e): Next e
         End If
     Next j
-    wn.Range(wn.Cells(2, 1), wn.Cells(wn.Rows.Count, 14)).ClearContents
+    Application.Intersect(wn.UsedRange, wn.Range(wn.Cells(2, 1), wn.Cells(wn.Rows.Count, 14))).ClearContents
     wn.Range(wn.Cells(2, 1), wn.Cells(n + 1, 14)).Value2 = coords
-    we.Range(we.Cells(2, 1), we.Cells(we.Rows.Count, 11)).ClearContents
+    Application.Intersect(we.UsedRange, we.Range(we.Cells(2, 1), we.Cells(we.Rows.Count, 11))).ClearContents
     we.Range(we.Cells(2, 1), we.Cells(ne + 1, 11)).Value2 = rs
     FEMInvalidateRemeshedModel
     FEMWriteTextSetting "MESH_GEN_LAST_T6_PATCH", MeshT6PatchLastDetail

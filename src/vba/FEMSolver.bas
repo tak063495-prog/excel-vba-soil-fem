@@ -1799,8 +1799,8 @@ Private Function P6BandFactor2D(ByRef mat() As Double, ByRef akj() As Double, By
 End Function
 
 Private Function P6BandFactor1D(ByRef packed() As Double, ByRef rowOff() As Long, ByRef akj() As Double, ByRef aik() As Double, ByVal n As Long, ByVal bw As Long, ByVal tol As Double) As Boolean
-  Dim k As Long, i As Long, j As Long, t As Long
-  Dim m As Long, m1 As Long, lim As Long, nBand As Long
+  Dim k As Long, i As Long, j As Long
+  Dim m As Long, m1 As Long, nBand As Long
   Dim rowK As Long, rowIt As Long, idx As Long
   Dim pivot As Double, aikv As Double
   P6BandFactor1D = False
@@ -1816,18 +1816,25 @@ Private Function P6BandFactor1D(ByRef packed() As Double, ByRef rowOff() As Long
       P6BandFactorFailK = k
       Exit Function
     End If
+    ' Only exact zeros can be omitted. Keep the pivot and update order.
+    Do While m1 > 0
+      If packed(rowK + m1) <> 0# Then Exit Do
+      m1 = m1 - 1
+    Loop
     For j = 1 To m1
-      akj(j) = packed(rowK + j) / pivot
-      aik(j) = packed(rowK + j)
+      aikv = packed(rowK + j)
+      akj(j) = aikv / pivot
+      aik(j) = aikv
     Next j
     For i = 1 To m1
-      rowIt = rowOff(k + i)
       aikv = aik(i)
-      lim = m1 - i
-      For t = 0 To lim
-        idx = rowIt + t
-        packed(idx) = packed(idx) - aikv * akj(t + i)
-      Next t
+      If aikv <> 0# Then
+        rowIt = rowOff(k + i) - i
+        For j = i To m1
+          idx = rowIt + j
+          packed(idx) = packed(idx) - aikv * akj(j)
+        Next j
+      End If
     Next i
   Next k
   P6BandFactor1D = True
@@ -1881,12 +1888,13 @@ Private Function P6BandSolve1D(ByRef packed() As Double, ByRef rowOff() As Long,
       P6BandSolveFailK = k
       Exit Function
     End If
-    rhs(k) = rhs(k) / piv
+    s = rhs(k) / piv
+    rhs(k) = s
     m = nBand + 1
     If (k + nBand + 1) > n Then m = n - k
     For i = 1 To m - 1
       it = i + k
-      rhs(it) = rhs(it) - packed(rowK + i) * rhs(k)
+      rhs(it) = rhs(it) - packed(rowK + i) * s
     Next i
   Next k
   rowK = rowOff(n - 1)

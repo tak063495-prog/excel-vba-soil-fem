@@ -278,6 +278,21 @@ Public Sub P0_RunAnalysis()
 End Sub
 
 Private Sub CreateMeshFromGeometryDefinition()
+    Static meshBusy As Boolean
+    If meshBusy Then Exit Sub
+    meshBusy = True
+    Dim code As Long, origin As String, detail As String
+    On Error GoTo Failed
+    CreateMeshCore
+    meshBusy = False
+    Exit Sub
+Failed:
+    code = Err.Number: origin = Err.Source: detail = Err.Description
+    meshBusy = False
+    Err.Raise code, origin, detail
+End Sub
+
+Private Sub CreateMeshCore()
     MeshPerfEnter "CONTROL.CreateMeshFromGeometryDefinition"
     Dim errorNumber As Long
     Dim errorDescription As String
