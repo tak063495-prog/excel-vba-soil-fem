@@ -7,11 +7,13 @@ $Book=(Resolve-Path -LiteralPath $Book).Path;$Fixture=(Resolve-Path -LiteralPath
 $Out=[IO.Path]::GetFullPath($Out);New-Item -ItemType Directory -Path $Out | Out-Null
 $data=Get-Content -LiteralPath $Fixture -Raw -Encoding UTF8 | ConvertFrom-Json
 $copy=Join-Path $Out ($data.name+'.xlsm');Copy-Item -LiteralPath $Book -Destination $copy
-Copy-Item -LiteralPath (Join-Path (Split-Path $Book) 'soilfem_native_x64.dll') -Destination $Out
-$sparseDll=Join-Path (Split-Path $Book) 'soilfem_sparse_x64.dll'
-if(Test-Path -LiteralPath $sparseDll){Copy-Item -LiteralPath $sparseDll -Destination $Out}
-$bandFastDll=Join-Path (Split-Path $Book) 'soilfem_band_fast_x64.dll'
-if(Test-Path -LiteralPath $bandFastDll){Copy-Item -LiteralPath $bandFastDll -Destination $Out}
+if($Native -ne 'OFF'){
+ Copy-Item -LiteralPath (Join-Path (Split-Path $Book) 'soilfem_native_x64.dll') -Destination $Out
+ $sparseDll=Join-Path (Split-Path $Book) 'soilfem_sparse_x64.dll'
+ if(Test-Path -LiteralPath $sparseDll){Copy-Item -LiteralPath $sparseDll -Destination $Out}
+ $bandFastDll=Join-Path (Split-Path $Book) 'soilfem_band_fast_x64.dll'
+ if(Test-Path -LiteralPath $bandFastDll){Copy-Item -LiteralPath $bandFastDll -Destination $Out}
+}
 $xl=New-Object -ComObject Excel.Application
 [uint32]$fixtureExcelPid=0
 [void][SoilFEMFixtureOwner]::GetWindowThreadProcessId([IntPtr]$xl.Hwnd,[ref]$fixtureExcelPid)

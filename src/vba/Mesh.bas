@@ -692,9 +692,16 @@ End Sub
 
 Public Sub P5EvaluateCurrentSheet(ByVal routeName As String)
     Dim localNodeCount As Long, localElementCount As Long
+    Dim code As Long, origin As String, detail As String
+    On Error GoTo Failed
     SQINPUT localNodeCount, localElementCount, mtj, px, py, ifix
     P5WriteMeshQualitySettings routeName, "NONE", localNodeCount, localElementCount, 0, 0
     P5ReleaseQ8RepairWorkspace
+    Exit Sub
+Failed:
+    code = Err.Number: origin = Err.Source: detail = Err.Description
+    P5ReleaseQ8RepairWorkspace
+    Err.Raise code, origin, detail
 End Sub
 
 ' Build the opt-in fallback mask after repair/smoothing.  A positive but
@@ -773,7 +780,7 @@ Public Sub P5ApplyT6FallbackCurrentSheet()
     ReDim ci(1 To outCount, 1 To 8)
     For i = 1 To outCount: For j = 1 To 8: ci(i, j) = CLng(result(i, j + 1)): Next j: Next i
     P5ValidateMeshQuality UBound(x), outCount, ci, x, y
-    wsN.Range(wsN.Cells(2, 1), wsN.Cells(wsN.Rows.Count, 14)).ClearContents
+    Erase ci: Erase conn: Erase es: Erase mixed
     ReDim nr(1 To UBound(x), 1 To 14)
     For i = 1 To UBound(x)
         nr(i, 1) = i: nr(i, 2) = x(i): nr(i, 3) = y(i)
@@ -781,8 +788,10 @@ Public Sub P5ApplyT6FallbackCurrentSheet()
             For j = 4 To 14: nr(i, j) = ns(i, j): Next j
         End If
     Next i
+    ' Allocate and validate both outputs before modifying either sheet.
+    Application.Intersect(wsN.UsedRange, wsN.Range(wsN.Cells(2, 1), wsN.Cells(wsN.Rows.Count, 14))).ClearContents
     wsN.Range(wsN.Cells(2, 1), wsN.Cells(UBound(x) + 1, 14)).Value2 = nr
-    wsE.Range(wsE.Cells(2, 1), wsE.Cells(wsE.Rows.Count, 11)).ClearContents
+    Application.Intersect(wsE.UsedRange, wsE.Range(wsE.Cells(2, 1), wsE.Cells(wsE.Rows.Count, 11))).ClearContents
     wsE.Range(wsE.Cells(2, 1), wsE.Cells(outCount + 1, 11)).Value2 = result
     FEMInvalidateRemeshedModel
     FEMWriteTextSetting "MESH_GEN_LAST_T6_DETAIL", detail
