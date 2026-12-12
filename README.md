@@ -1,5 +1,11 @@
 # VBA版 2D Soil FEM
 
+## EXSSAS 1m・別PCでの再開用（2026-12-13）
+
+[再開用Excel・自重保存データ・実行ログ一式](delivery/EXSSAS_1m_VBA_resume_F130_20261213.zip?raw=true) ／ [手順と試行結果](docs/EXSSAS_1M_RESUME_20261213.md)
+
+PR #145 のマージ時点（`ab80be2`）でDLLを使わず、自重とFs=1.200まで収束しました。Fs=1.300は中断のため未判定です。ZIP内のブックは自重完了時点を読み込み、Fs=1.300だけを再試行する設定です。
+
 ## 2026年12月版　入力から結果までの7画面
 
 **[DLL版をダウンロード（ZIP）](delivery/2DSoilFEM_DLL_P6_20261212.zip?raw=true)**　／　**[DLLなし版をダウンロード（Excel）](workbook/2DSoilFEM_VBA_P6_20261212.xlsm?raw=true)**　／　**[操作説明書 PDF（246ページ）](docs/manuals/2DSoilFEM_Manual_20261212.pdf?raw=true)**
