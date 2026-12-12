@@ -57,7 +57,28 @@ def render(toc):
     body=re.sub(r'(<p>\s*<img\b[^>]*>\s*</p>)\s*(<p>図[^<]*(?:<(?!/?p\b)[^>]*>[^<]*)*</p>)',r'<div class="figure">\1\2</div>',body)
     body=public_document_links(body)
     open(tmp,'w',encoding='utf8').write(f"<html><head><meta charset=utf-8><style>{css}</style></head><body>{body}</body></html>")
-    subprocess.run([chrome,'--headless=new','--no-sandbox','--disable-gpu','--no-pdf-header-footer','--print-to-pdf='+os.path.abspath(out),Path(tmp).as_uri()],check=True,capture_output=True,timeout=300)
+    # Edge can return before its printing process has closed the output file.
+    # Use a fresh path for each pass so a previous TOC cannot be read by mistake.
+    import time
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile, tempfile.TemporaryDirectory(dir=here) as folder:
+        target = Path(folder).resolve() / 'render.pdf'
+        subprocess.run([chrome, '--headless=new', '--user-data-dir='+profile,
+                        '--no-first-run', '--disable-gpu', '--no-pdf-header-footer',
+                        '--print-to-pdf='+str(target), Path(tmp).as_uri()], check=True, timeout=300)
+        deadline = time.monotonic() + 300
+        while time.monotonic() < deadline:
+            try:
+                if target.stat().st_size > 16:
+                    with target.open('rb') as stream:
+                        stream.seek(-16, 2)
+                        ready = b'%%EOF' in stream.read()
+                    if ready:
+                        os.replace(target, out)
+                        return
+            except (FileNotFoundError, PermissionError):
+                pass
+            time.sleep(0.25)
+        raise TimeoutError('PDF was not completed by the browser')
 def toc_of(pages): return '<table class="toc"><tr><th>目次</th><th>ページ</th></tr>'+''.join(f'<tr><td>{x}</td><td style="text-align:right">{p}</td></tr>' for x,p in zip(heads,pages))+'</table>'
 def find_pages():
     # Explicit UTF-8 prevents Japanese heading/bookmark corruption on Windows.

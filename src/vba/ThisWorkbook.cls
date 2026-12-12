@@ -91,5 +91,5 @@ Private Sub Workbook_SheetChange(ByVal sh As Object, ByVal target As range)
 End Sub
 
 Private Sub Workbook_SheetActivate(ByVal sh As Object)
-  If FEM24Installed() Then FEM24Refresh sh
+  If FEM24Installed() Then FEM24Navigate sh
 End Sub

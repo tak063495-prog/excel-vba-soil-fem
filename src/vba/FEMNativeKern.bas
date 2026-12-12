@@ -4,6 +4,10 @@ Option Explicit
 ' Each wrapper returns False (or -1) when it did not handle the request; the
 ' caller then runs the unchanged VBA code, so logs/failures stay identical.
 #If Win64 Then
+Private Declare PtrSafe Function SfmBandRefresh Lib "soilfem_native_x64.dll" Alias "sfm_band_refresh" ( _
+    ByVal n As Long, ByVal r As LongPtr, ByVal c As LongPtr, ByVal e As LongPtr, ByVal li As LongPtr, ByVal lj As LongPtr, _
+    ByVal band As LongPtr, ByVal ld As Long, ByVal bw As Long, ByVal elemBase As LongPtr, ByVal ne As Long, _
+    ByVal stride As LongLong, ByVal kmatOff As LongLong, ByVal plan As LongPtr, ByVal capacity As Long, ByVal build As Long) As Long
 Private Declare PtrSafe Function SfmBandScatter Lib "soilfem_native_x64.dll" Alias "sfm_band_scatter" (ByVal n As Long, ByVal r As LongPtr, ByVal c As LongPtr, ByVal e As LongPtr, ByVal li As LongPtr, ByVal lj As LongPtr, ByVal band As LongPtr, ByVal ld As LongLong, ByVal elemBase As LongPtr, ByVal stride As LongLong, ByVal kmatOff As LongLong) As Long
 Private Declare PtrSafe Function SfmBandScatterZero Lib "soilfem_native_x64.dll" Alias "sfm_band_scatter_zero" (ByVal n As Long, ByVal r As LongPtr, ByVal c As LongPtr, ByVal band As LongPtr, ByVal ld As LongLong, ByVal nDof As Long) As Long
 Private Declare PtrSafe Function SfmCsrScatter Lib "soilfem_native_x64.dll" Alias "sfm_csr_scatter" (ByVal params As LongPtr, ByVal nnz As Long, ByVal st As LongPtr, ByVal pos As LongPtr, ByVal lr As LongPtr, ByVal lc As LongPtr, ByVal vals As LongPtr, ByVal kmatOff As LongLong) As Long
@@ -25,7 +29,15 @@ Private mHgDone() As Integer, mUnsym() As Integer, mHgOK As Boolean
 Public FEMKernHgCalls As Long, FEMKernHgApplied As Long
 Private mWork() As Double, mEv() As Double, mVec() As Double, mBand() As Double
 
+Private mRowPlan() As Long, mPlanReady As Boolean
+
+Public Sub FEMKernResetRowPlan()
+  mPlanReady = False
+  Erase mRowPlan
+End Sub
+
 Public Sub FEMKernResetCounts()
+  FEMKernResetRowPlan
   FEMKernScatterCalls = 0: FEMKernGmresCalls = 0: FEMKernIluCalls = 0: FEMKernRegCalls = 0
   FEMKernResidualCalls = 0: FEMKernRcmCalls = 0: FEMKernResNormCalls = 0: FEMKernDeclines = 0
   FEMKernHgCalls = 0: FEMKernHgApplied = 0
@@ -45,6 +57,36 @@ Public Function FEMKernStatusText() As String
   Else
     FEMKernStatusText = "KERN(OFF)"
   End If
+End Function
+
+' Only for the clean, unchanged band pattern validated by SetTotalMat.
+Public Function FEMKernBandRefresh() As Boolean
+#If Win64 Then
+  Dim n As Long, ld As Long, capacity As Long, build As Long
+  n = P6ScatterN: ld = lastDof + 1
+  If n < 32768 Or Not FEMKernOn(True) Then Exit Function
+  If Not FEMMatHasExport("sfm_band_refresh") Then Exit Function
+  On Error GoTo FailedRefresh
+  capacity = 2 * n + ld + BandWidth + 2
+  If Not mPlanReady Then
+    If P6SolverMemoryLimitBytes > 0# Then
+      If P6EstimatedWorkMemoryBytes + 4# * capacity > P6SolverMemoryLimitBytes Then Exit Function
+    End If
+    ReDim mRowPlan(0 To capacity - 1)
+    build = 1
+  End If
+  If SfmBandRefresh(n, VarPtr(P6ScatterRow(0)), VarPtr(P6ScatterCol(0)), VarPtr(P6ScatterElem(0)), _
+      VarPtr(P6ScatterI(0)), VarPtr(P6ScatterJ(0)), VarPtr(OriginalMat(0, 0)), ld, BandWidth, VarPtr(Elem(0)), _
+      NumberOfElement, FEMMatOffset(0), FEMMatOffset(17), VarPtr(mRowPlan(0)), capacity, build) <> 0 Then GoTo FailedRefresh
+  mPlanReady = True
+  FEMKernScatterCalls = FEMKernScatterCalls + 1
+  FEMKernBandRefresh = True
+  Exit Function
+FailedRefresh:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+  FEMKernResetRowPlan
+#End If
 End Function
 
 ' SetTotalMat: OriginalMat(row,col) += kmat over the scatter list (same order).
