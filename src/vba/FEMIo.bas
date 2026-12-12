@@ -2321,7 +2321,7 @@ Private Function FEMIoCheckpointPolicy() As String
     ";analytic_interval=" & IIf(P6ReadSetting("SRM_ANALYTIC_UPPER_INTERVAL", 0#) = 1#, "1", "0")
 End Function
 
-Private Function FEMIoCheckpointSrmRequest() As String
+Private Function FEMIoCheckpointSrmRequest(Optional ByVal legacySearchView As Boolean = False) As String
   Dim fixedFs As Double
   fixedFs = P6ReadSetting("SRM_FIXED_FS", 0#)
   Const fmt As String = "0.00000000000000000E+00"
@@ -2330,10 +2330,22 @@ Private Function FEMIoCheckpointSrmRequest() As String
     FEMIoCheckpointSrmRequest = "SRM_REQUEST_V2;fixed_fs=" & Format$(fixedFs, fmt) & _
       ";psi=" & P3EffectiveSrmPsiPolicy()
   Else
-    FEMIoCheckpointSrmRequest = "SRM_REQUEST_V3;fixed_fs=" & Format$(0#, fmt) & _
-      ";psi=" & P3EffectiveSrmPsiPolicy() & ";tol=" & Format$(P3EffectiveSrmTolerance(), fmt) & _
-      ";fmax=" & Format$(P3EffectiveSrmFmax(), fmt)
+    FEMIoCheckpointSrmRequest = IIf(legacySearchView, "SRM_REQUEST_V2", "SRM_REQUEST_V3") & _
+      ";fixed_fs=" & Format$(0#, fmt) & ";psi=" & P3EffectiveSrmPsiPolicy() & _
+      ";tol=" & Format$(P3EffectiveSrmTolerance(), fmt)
+    If Not legacySearchView Then FEMIoCheckpointSrmRequest = FEMIoCheckpointSrmRequest & ";fmax=" & Format$(P3EffectiveSrmFmax(), fmt)
   End If
+End Function
+
+Private Function FEMIoSrmRequestMatches(ByVal saved As String, ByVal viewing As Boolean, _
+    ByVal folder As String, ByVal kind As String, ByVal hydraulics As String) As Boolean
+  FEMIoSrmRequestMatches = (saved = FEMIoCheckpointSrmRequest())
+  If FEMIoSrmRequestMatches Or Not viewing Then Exit Function
+  ' Only a historical coupled SRM branch may lack the V3 search ceiling.
+  ' Compare the complete V2 request so no other field can be omitted.
+  If kind <> "SRM" Or hydraulics <> "FIXED_STRESS" Then Exit Function
+  If Dir$(folder & Application.PathSeparator & "branch_only.txt") = "" Then Exit Function
+  FEMIoSrmRequestMatches = (saved = FEMIoCheckpointSrmRequest(True))
 End Function
 
 Private Function FEMIoContentHash() As String
@@ -3165,7 +3177,7 @@ ReadSelectedCheckpoint:
   ' pre-SRM parent compatible so the changed verification can run from it.
   For stageIndex = 1 To femIoResumeIndex
     If P3StageOn(stageIndex) And P3StageKind(stageIndex) = "SRM" Then
-      If metaSrmRequest <> FEMIoCheckpointSrmRequest() Then
+      If Not FEMIoSrmRequestMatches(metaSrmRequest, viewing, stageFolder, metaKind, metaHydraulics) Then
         SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントのSRM固定Fs・探索モード、ψの扱い、探索時の許容幅・上限Fsが現在と一致しないか、保存条件を確認できません。SRM前の親状態から再開するか、現在の条件で再計算してください。", vbObjectError + 3092, -1, -1, 0, 0
         Exit Function
       End If
