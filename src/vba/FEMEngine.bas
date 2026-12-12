@@ -1,6 +1,7 @@
 Option Explicit
 
 Private mAccelAttemptFailure As String
+Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean
 Private mAcceptedStaticResume As Boolean
 Private mSrmWaterState As Object
 Private mLineSearchFailure As String, mLineSearchTries As Long, mLineSearchMaterialRejects As Long
@@ -3164,7 +3165,34 @@ Private Sub P3AcceptedNewtonStep(ByRef stepSize As Double, ByVal iterations As L
   End If
 End Sub
 
+' BEGIN_P7_PROBE
+' Return the total number of halvings from the second failed step.
+' A predicted residual only chooses a target. It never accepts or rejects Fs.
+Private Function P7ProbeDepth(ByVal firstBest As Double, ByVal firstEnd As Double, _
+                              ByVal best As Double, ByVal last As Double, ByVal h As Double) As Long
+  Dim depth As Long, projected As Double
+  P7ProbeDepth = 1
+  If Not P2IsFinite(firstBest) Or Not P2IsFinite(firstEnd) Then Exit Function
+  If Not P2IsFinite(best) Or Not P2IsFinite(last) Then Exit Function
+  If firstBest <= 0# Or firstEnd <= 0# Or best <= 4# * P3_ENGINEERING_RESIDUAL Then Exit Function
+  If last < 2# * best Or firstEnd < 2# * firstBest Then Exit Function
+  ' Require the minima AND endpoints to scale with the halved load (within 5%).
+  If Abs(best - firstBest * 0.5) > firstBest * 0.025 Then Exit Function
+  If Abs(last - firstEnd * 0.5) > firstEnd * 0.025 Then Exit Function
+  projected = best
+  Do While depth < P3_MAX_STEP_RETRIES - 1 And projected > P3_ENGINEERING_RESIDUAL
+    If h * 0.5 < P3_MIN_STEP_FACTOR Then Exit Do
+    h = h * 0.5
+    projected = projected * 0.5
+    depth = depth + 1
+  Loop
+  If depth > 1 Then P7ProbeDepth = depth
+End Function
+' END_P7_PROBE
+
 Private Function P3RunLoadStages() As Boolean
+  Dim probeStage As Boolean, probeDepth As Long
+  Dim firstBest As Double, firstEnd As Double, attemptBest As Double
   Dim targetForce() As Double, incrementBase() As Double, internalForce() As Double
   Dim i As Long, stageId As Long, stageSteps As Long, localIteration As Long
   Dim stageFactor As Double, targetFactor As Double, stepSize As Double, baseStepSize As Double, correctionRatio As Double
@@ -3269,6 +3297,8 @@ Private Function P3RunLoadStages() As Boolean
     baseStepSize = stepSize
     StepRecoveryResetStage baseStepSize
     retryCount = 0
+    probeStage = mP7ProbeEnabled And Not mP7ProbeUsed And P3SrmTrialRunning And stageId = 1 And Not hasPrescribedDisp
+    firstBest = 0#: firstEnd = 0#
     Do While stageFactor < 1# - 0.000000000001
       targetFactor = stageFactor + stepSize
       If targetFactor > 1# Then targetFactor = 1#
@@ -3285,6 +3315,7 @@ Private Function P3RunLoadStages() As Boolean
       If P3IncoElasticCorrection Then P6SolverEvent "ELASTIC_CORRECTION_CARRY", "lambda_start=" & Format$(stageFactor, "0.000000000000") & ";lambda_target=" & Format$(targetFactor, "0.000000000000")
       AdaptiveBeginIncrement stageFactor, targetFactor
 P3RetrySameIncrement:
+      attemptBest = 1E+100
       StepRecoveryBeginAttempt
       IncrementLogBegin P3SuccessfulIncrementCount + 1, stageFactor, targetFactor, stepSize, retryCount, AccelBaselineRetry
       P3AccelResetAA
@@ -3342,6 +3373,10 @@ P3RetrySameIncrement:
         End If
         P3UpdateResidualMetrics targetForce, internalForce
         NewtonProgressRecord localIteration, RelativeResidualFree
+        If probeStage Then
+          If Not P2IsFinite(RelativeResidualFree) Then probeStage = False
+          If RelativeResidualFree < attemptBest Then attemptBest = RelativeResidualFree
+        End If
         P3UpdateBoundaryDispError prescribedFactor
         boundaryOk = P3BoundaryDispSatisfied()
         If RelativeResidualFree <= P3_ENGINEERING_RESIDUAL And boundaryOk Then
@@ -3535,6 +3570,7 @@ P3NextGlobalIteration:
         End If
         If stageId = 2 Then P3LastConvergedLoadFactor = targetFactor
         stageFactor = targetFactor
+        probeStage = False
         retryCount = 0
         If P3IncoElasticCorrection Then
           ' Elastic relaxation needs many cheap iterations even when stable;
@@ -3665,6 +3701,25 @@ P3NextGlobalIteration:
             SetAnalysisFailure RESULT_NONCONVERGED, failedMessage, vbObjectError + 3203, failedElement, failedGauss, failedIncrement, failedIteration
           End If
           Exit Function
+        End If
+        If probeStage And stageFactor = 0# And retryCount <= 2 Then
+          If failedStatus <> RESULT_NONCONVERGED Or failedError <> vbObjectError + 3207 Or _
+             localIteration <> P3_MAX_GLOBAL_ITERATIONS Or accelerationRetried Or predictorUsed Then
+            probeStage = False
+          ElseIf retryCount = 1 Then
+            firstBest = attemptBest
+            firstEnd = P3FailureResidual
+          Else
+            probeDepth = P7ProbeDepth(firstBest, firstEnd, attemptBest, P3FailureResidual, stepSize)
+            probeStage = False
+            If probeDepth > 1 Then
+              mP7ProbeUsed = True
+              P6SolverEvent "P7_PROBE", "halvings=" & CStr(probeDepth) & ";best=" & Format$(attemptBest, "0.000E+00") & ";step=" & Format$(stepSize / (2# ^ probeDepth), "0.000E+00")
+              stepSize = stepSize / (2# ^ (probeDepth - 1))
+              ' Keep the original depth limit. Performance counters count actual work.
+              retryCount = retryCount + probeDepth - 1
+            End If
+          End If
         End If
         stepSize = stepSize * 0.5
         StepRecoveryCutback stepSize
@@ -4786,6 +4841,30 @@ Public Function P3VerifiedFailureReuseCount() As Long
 End Function
 ' END_VERIFIED_FAILURE_REUSE
 
+Private Function P7ReplayFixedTrial(ByVal strengthFactor As Double) As Boolean
+  Dim priorStep As Double
+  mP7ProbeEnabled = False: mP7ProbeUsed = False
+  If UCase$(Trim$(P6ReadTextSetting("SRM_CUTBACK_MODE", "OFF"))) = "PROBE" Then
+    If P6ReadSetting("SRM_FIXED_FS", 0#) > 0# And P3FlowPolicyIsDavis() And Not FSActive And _
+       Not P6MixedUP And Not P6ConsolActive And Not P3HasJointElements And P3SrmReplayStart = 0 And P3SrmReplayLimit = 1 Then
+      mP7ProbeEnabled = P3StageOn(1) And P3StageKind(1) = "GRAVITY" And Not GWNeedsRamp()
+    End If
+  End If
+  priorStep = P3LastSuccessStepSize
+  P7ReplayFixedTrial = P3ReplayStages(P3SrmReplayLimit)
+  mP7ProbeEnabled = False
+  If mP7ProbeUsed And Not P7ReplayFixedTrial And ResultStatus = RESULT_NONCONVERGED Then
+    If Not P3IsFatalFailure() Then
+      ' Rebuild the complete trial, including every skipped target, before classification.
+      P6SolverEvent "P7_BASELINE_REPLAY", "reason=PROBE_NONCONVERGENCE"
+      P3ClearTransientFailure
+      P3SrmTrialFailNote = vbNullString
+      P3LastSuccessStepSize = priorStep
+      If P3SetMaterialForStrengthFactor(strengthFactor) Then P7ReplayFixedTrial = P3ReplayStages(P3SrmReplayLimit)
+    End If
+  End If
+End Function
+
 Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
   Dim coupledSuccess As Boolean, reusedFailure As Boolean
   P3TryStrengthFactor = False
@@ -4813,7 +4892,7 @@ Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
   If FSActive And FSSrmBranch Then
     coupledSuccess = FSRunSrmTrial()
   Else
-    coupledSuccess = P3ReplayStages(P3SrmReplayLimit)
+    coupledSuccess = P7ReplayFixedTrial(strengthFactor)
   End If
   End If
   If coupledSuccess Then coupledSuccess = P3SurfaceBoundAllows(strengthFactor)
