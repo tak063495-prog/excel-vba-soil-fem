@@ -653,7 +653,7 @@ Private Function ViewerT6Row(ByRef elements As Variant, ByVal r As Long) As Bool
     ViewerT6Row = (elements(r, 4) = elements(r, 5) And elements(r, 4) = elements(r, 8))
 End Function
 
-Private Function MeshPreviewPicture(ByVal ws As Worksheet, ByVal svg As String, _
+Public Function MeshPreviewPicture(ByVal ws As Worksheet, ByVal svg As String, _
                                     ByVal w As Double, ByVal h As Double) As Shape
     Dim files As Object, stream As Object, path As String, created As Boolean
     Dim candidate As Shape
