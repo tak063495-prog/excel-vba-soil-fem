@@ -32,6 +32,30 @@ Public Function Trial(ByVal n As Long, ByVal bw As Long, ByVal width As Long, By
     Next j
     a(1) = 0#
   End If
+  If kind = 5 Or kind = 6 Then
+    ' Force a zero third or fourth pivot after the two-row prefix.
+    i = kind - 3
+    For j = 0 To i
+      a(off(j)+i-j) = 0#
+    Next j
+  End If
+  If kind = 7 Or kind = 8 Then
+    ' Shorten just the third or fourth row, leaving its diagonal intact.
+    i = kind - 5
+    For j = 0 To i-1
+      a(off(j)+i-j) = 0#
+    Next j
+    For j = 1 To bw
+      a(off(i)+j) = 0#
+    Next j
+  End If
+  If kind = 9 Then
+    For i = 0 To n-1
+      For j = 1 To width
+        If ((i*17+j*13) Mod 11) < 4 Then a(off(i)+j) = 0#
+      Next j
+    Next i
+  End If
   t = Timer
   ok = P6BandFactor1D(a,off,u,v,n,bw,0.000000000000001)
   Trial = Array(Timer-t,ok,P6BandFactorFailK,a)
@@ -58,19 +82,23 @@ def run(ref):
             code = kernel(module).replace("Trial", f"Trial{i}").replace("P6BandFactor1D", f"Band{i}")
             w.VBProject.VBComponents.Add(1).CodeModule.AddFromString(code)
         cases = [(131, bw, bw, mode) for bw in (1, 31, 32, 33, 64, 95) for mode in range(5)]
-        for case in cases + [(2000, 128, 128, 0), (2000, 128, 48, 0)]:
+        cases += [(171, bw, width, kind) for bw, width in
+                  [(64, 64), (65, 65), (128, 63), (128, 64), (128, 65), (128, 128)]
+                  for kind in range(5, 10)]
+        timings_cases = [(2000, 128, 128, 0), (2000, 128, 48, 0), (720, 531, 531, 0)]
+        for case in cases + timings_cases:
             timings = [[], []]
             seen = None
-            for i in ([0, 1, 1, 0]*3 if case[0] == 2000 else [0, 1]):
+            for i in ([0, 1, 1, 0]*3 if case in timings_cases else [0, 1]):
                 sec, ok, fail, a = xl.Run(f"Trial{i}", *case)
                 result = ok, fail, hashlib.sha256(struct.pack(f"<{len(a)}d", *a)).hexdigest()
                 if seen is not None:
                     assert seen == result, (case, seen, result)
                 seen = result
                 timings[i].append(sec)
-            if case[0] == 2000:
+            if case in timings_cases:
                 print(case, [median(t) for t in timings], seen, timings, flush=True)
-        print(len(cases)+2, "cases matched")
+        print(len(cases)+len(timings_cases), "cases matched")
         w.Close(False)
     finally:
         xl.Quit()

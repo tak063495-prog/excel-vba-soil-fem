@@ -1808,6 +1808,12 @@ Private Function P6BandFactor1D(ByRef packed() As Double, ByRef rowOff() As Long
   Dim pivot As Double, aikv As Double
   Dim m2 As Long, firstRow As Long, partial As Double, a2 As Double
   Dim upper2() As Double, lower2() As Double
+  Dim upper3() As Double, lower3() As Double, upper4() As Double, lower4() As Double
+  Dim m3 As Long, m4 As Long, base3 As Long, base4 As Long, a3 As Double, a4 As Double
+  If bw >= 64 Then
+    ReDim upper3(0 To bw + 2): ReDim lower3(0 To bw + 2)
+    ReDim upper4(0 To bw + 3): ReDim lower4(0 To bw + 3)
+  End If
   If bw >= 32 Then
     ReDim upper2(0 To bw + 1)
     ReDim lower2(0 To bw + 1)
@@ -1862,6 +1868,109 @@ Private Function P6BandFactor1D(ByRef packed() As Double, ByRef rowOff() As Long
           lower2(j) = packed(rowIt + j)
           upper2(j) = lower2(j) / pivot
         Next j
+        ' On wide bands prepare the next two rows in scratch space. Do not
+        ' modify either row until both pivots pass and the overlap is useful.
+        If m1 < 64 Then GoTo PairOnly
+        m3 = bw + 2
+        If m3 >= n - k Then m3 = n - k - 1
+        base3 = rowOff(k + 2) - 2
+        For j = 2 To m3
+          lower3(j) = packed(base3 + j)
+        Next j
+        If aik(2) <> 0# Then
+          For j = 2 To m1
+            lower3(j) = lower3(j) - aik(2) * akj(j)
+          Next j
+        End If
+        If lower2(2) <> 0# Then
+          For j = 2 To m2
+            lower3(j) = lower3(j) - lower2(2) * upper2(j)
+          Next j
+        End If
+        If Abs(lower3(2)) <= tol Then GoTo PairOnly
+        Do While lower3(m3) = 0#
+          m3 = m3 - 1
+          If m3 < m2 Then GoTo PairOnly
+        Loop
+        For j = 3 To m3
+          upper3(j) = lower3(j) / lower3(2)
+        Next j
+        m4 = bw + 3
+        If m4 >= n - k Then m4 = n - k - 1
+        base4 = rowOff(k + 3) - 3
+        For j = 3 To m4
+          lower4(j) = packed(base4 + j)
+        Next j
+        If aik(3) <> 0# Then
+          For j = 3 To m1
+            lower4(j) = lower4(j) - aik(3) * akj(j)
+          Next j
+        End If
+        If lower2(3) <> 0# Then
+          For j = 3 To m2
+            lower4(j) = lower4(j) - lower2(3) * upper2(j)
+          Next j
+        End If
+        If lower3(3) <> 0# Then
+          For j = 3 To m3
+            lower4(j) = lower4(j) - lower3(3) * upper3(j)
+          Next j
+        End If
+        If Abs(lower4(3)) <= tol Then GoTo PairOnly
+        Do While lower4(m4) = 0#
+          m4 = m4 - 1
+          If m4 < m3 Then GoTo PairOnly
+        Loop
+        For j = 4 To m4
+          upper4(j) = lower4(j) / lower4(3)
+        Next j
+        For j = 2 To m2
+          packed(base3 + j) = lower3(j)
+        Next j
+        For j = 3 To m3
+          packed(base4 + j) = lower4(j)
+        Next j
+        For i = 4 To m4
+          rowIt = rowOff(k + i) - i
+          aikv = 0#: a2 = 0#: a3 = 0#: a4 = lower4(i)
+          If i <= m1 Then aikv = aik(i)
+          If i <= m2 Then a2 = lower2(i)
+          If i <= m3 Then a3 = lower3(i)
+          j = i
+          If aikv <> 0# And a2 <> 0# And a3 <> 0# And a4 <> 0# Then
+            ' Store every intermediate as Double, as in four separate passes.
+            For j = i To m1
+              idx = rowIt + j
+              partial = packed(idx) - aikv * akj(j)
+              partial = partial - a2 * upper2(j)
+              partial = partial - a3 * upper3(j)
+              packed(idx) = partial - a4 * upper4(j)
+            Next j
+          ElseIf aikv <> 0# Then
+            For idx = i To m1
+              packed(rowIt + idx) = packed(rowIt + idx) - aikv * akj(idx)
+            Next idx
+          End If
+          ' Different nonzero patterns and the tails outside the common span.
+          If a2 <> 0# Then
+            For idx = j To m2
+              packed(rowIt + idx) = packed(rowIt + idx) - a2 * upper2(idx)
+            Next idx
+          End If
+          If a3 <> 0# Then
+            For idx = j To m3
+              packed(rowIt + idx) = packed(rowIt + idx) - a3 * upper3(idx)
+            Next idx
+          End If
+          If a4 <> 0# Then
+            For idx = j To m4
+              packed(rowIt + idx) = packed(rowIt + idx) - a4 * upper4(idx)
+            Next idx
+          End If
+        Next i
+        k = k + 3
+        GoTo NextPivot
+PairOnly:
         For i = 2 To m2
           rowIt = rowOff(k + i) - i
           aikv = 0#
