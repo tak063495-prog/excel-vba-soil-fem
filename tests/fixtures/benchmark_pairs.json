@@ -25,7 +25,7 @@
       "book_sha256": "ecb32b73849ca7cc8404f66c582f90be624c4ee5728939f21e74edf09b17adc2",
       "vba_sha256": "c3090950f4d39d2b49508b0790915c236653d0bf6e9e18bfcee45fef06469d9a",
       "dll_sha256": {
-        "soilfem_native_x64.dll": "b9eca0753aa9403abe6685c666061306e5320d8818527bd09170e96d50d60cc0",
+        "soilfem_native_x64.dll": "a8ca283f5a8fe057aba8b335e2e7b859fb428b5ccd8b96932c7567ffebd5938a",
         "soilfem_sparse_x64.dll": "490c7d375a78427a46d3800b94755dd5c4824616071923a5dd9b54c1c0bb0712",
         "soilfem_band_fast_x64.dll": "5608e5b3c895162fbbb57b5ed4722e17e8c936a28d70679f02526658720d151f"
       }

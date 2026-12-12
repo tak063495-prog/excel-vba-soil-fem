@@ -607,14 +607,14 @@ __declspec(dllexport) int32_t __stdcall sfm_eval_window_bytes(void) {
 
 __declspec(dllexport) int32_t __stdcall sfm_eval_window(const int64_t *P, int32_t kStart,
     sfm_eval_window_t *w, int32_t bytes, int32_t resume) {
-  int32_t n, nt, i, k, end;
+  int32_t n, nt, i, k, end, reuseSlots;
   int64_t *out;
   if (!g_ready || !P || !w || bytes < (int32_t)sizeof(*w) || !P[13] ||
       kStart < 0 || P[2] <= kStart || P[2] > INT32_MAX) return -1;
   n = (int32_t)P[2];
   out = (int64_t *)(intptr_t)P[13];
   if (resume && w->next == kStart && w->first >= 0 && w->first < kStart &&
-      w->end > kStart && w->end <= n && w->end - w->first <= SFM_WINDOW_CAP) {
+      w->end >= kStart && w->end <= n && w->end - w->first <= SFM_WINDOW_CAP) {
     for (i = 0; i < 16; ++i) if (w->params[i] != P[i]) break;
     if (i != 16) resume = 0;
   } else resume = 0;
@@ -622,11 +622,14 @@ __declspec(dllexport) int32_t __stdcall sfm_eval_window(const int64_t *P, int32_
    * compute time under contention. Compare ticks per element, then stay
    * serial for this pass if dispatching does not pay off. */
   if (!resume) w->serialTicks = 0;
+  /* A point decline at the last slot continues this pass's timing policy
+   * but leaves no computed slots to publish in the next call. */
+  reuseSlots = resume && kStart < w->end;
   w->next = -1;
   nt = sfn_pool_threads();
   if (nt > 4) nt = 4;
   for (k = kStart; k < n; k = end) {
-    if (!resume) {
+    if (!reuseSlots) {
       sfm_eval_batch_ctx b;
       b.P = P; b.kBatch = k; b.slots = w->slots;
       b.count = n - k < SFM_WINDOW_CAP ? n - k : SFM_WINDOW_CAP;
@@ -649,7 +652,7 @@ __declspec(dllexport) int32_t __stdcall sfm_eval_window(const int64_t *P, int32_
       out[10] += b.count;
     } else {
       out[11] += w->end - k;
-      resume = 0;
+      reuseSlots = 0;
     }
     end = w->end;
     for (i = k; i < end; ++i) {
@@ -657,7 +660,7 @@ __declspec(dllexport) int32_t __stdcall sfm_eval_window(const int64_t *P, int32_
       if (slot->skipped) continue;
       if (slot->decline) {
         out[9] = slot->decline;
-        if (slot->decline == 5 && i + 1 < end) {
+        if (slot->decline == 5 && i + 1 < n) {
           int j;
           for (j = 0; j < 16; ++j) w->params[j] = P[j];
           w->next = i + 1;

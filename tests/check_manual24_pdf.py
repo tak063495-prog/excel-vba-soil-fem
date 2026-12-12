@@ -18,8 +18,15 @@ for i,pg in enumerate(d):
  if re.search(r'(?m)^図\d+(?:-[\dA-Za-z]+)*[　 ]',pg.get_text()) and not pg.get_images():caption_without_image.append(i+1)
 if args.edition=="20261212":
  pages=[re.sub(r'\s+','',pg.get_text()) for pg in d]
+ assert "Phase6（SRM再開修正版）" in pages[0] and "ab80be2" not in pages[0]
+ example=next(page for page in pages if "groundwater_cutoff.xlsm" in page)
+ old,new=example.split("現行ブックに転記して再計算")
+ assert "「水条件」の「水圧プレビュー」" in old and "「操作パネル」の「解析前：メッシュを確認」" in old
+ assert "「このメッシュで解析を開始」" in old and "「確認したメッシュで解析」" not in old
+ assert "再メッシュしません" in new and "「確認したメッシュで解析」" in new
  for group in [("配布時は方式3","保存メッシュ"),("「材料データ」A:N","「載荷」A:K","「接合」A:G"),
                ("配布時の生成方式は3","生成ボタンを押しません"),("解析後「7結果」C4","水圧を確認（指定・定常）","元の結果表を開く"),
+               ("旧形式（V1以前）","SRM前の成功状態","D13を空欄にして先頭から再計算","run.log"),
                ("材料データA:N","ステージA:F")]:
   assert any(all(t in page for t in group) for page in pages),group
 assert not blank and not overflow and not orphans,(blank,overflow,orphans)
