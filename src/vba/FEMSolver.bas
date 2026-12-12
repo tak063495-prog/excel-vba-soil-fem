@@ -654,6 +654,7 @@ Private Sub P6EnsureBandScatter()
     Exit Sub
   End If
   P6OriginalMatScatterClean = False
+  FEMKernResetRowPlan
   n = 0
   For k = 0 To NumberOfElement - 1
     If P3IsElementActive(k) Then
@@ -790,6 +791,7 @@ Else
     On Error Resume Next
     If LBound(OriginalMat, 1) = 0 And UBound(OriginalMat, 1) = lastDof And LBound(OriginalMat, 2) = 0 And UBound(OriginalMat, 2) = BandWidth And Err.number = 0 Then
       On Error GoTo AssembleFail
+      If FEMKernBandRefresh() Then GoTo BandAssembled
       sparseZeroDone = FEMKernBandScatterZero(OriginalMat, lastDof + 1, P6ScatterN, P6ScatterRow, P6ScatterCol, lastDof + 1)
     Else
       Err.Clear
@@ -802,6 +804,7 @@ Else
   For s = s To P6ScatterN - 1
     OriginalMat(P6ScatterRow(s), P6ScatterCol(s)) = OriginalMat(P6ScatterRow(s), P6ScatterCol(s)) + Elem(P6ScatterElem(s)).kmat(P6ScatterI(s), P6ScatterJ(s))
   Next s
+BandAssembled:
   FaceSupportAddBand
   If P6PrepareBiotMixed() Then
     If P6MixedUP Then
@@ -1803,6 +1806,12 @@ Private Function P6BandFactor1D(ByRef packed() As Double, ByRef rowOff() As Long
   Dim m As Long, m1 As Long, nBand As Long
   Dim rowK As Long, rowIt As Long, idx As Long
   Dim pivot As Double, aikv As Double
+  Dim m2 As Long, firstRow As Long, partial As Double, a2 As Double
+  Dim upper2() As Double, lower2() As Double
+  If bw >= 32 Then
+    ReDim upper2(0 To bw + 1)
+    ReDim lower2(0 To bw + 1)
+  End If
   P6BandFactor1D = False
   P6BandFactorFailK = -1
   nBand = bw
@@ -1826,7 +1835,70 @@ Private Function P6BandFactor1D(ByRef packed() As Double, ByRef rowOff() As Long
       akj(j) = aikv / pivot
       aik(j) = aikv
     Next j
-    For i = 1 To m1
+    ' Finish row k+1 first. Its pivot can now be used to stream the two
+    ' trailing updates together. Keep each intermediate rounded to Double.
+    If m1 >= 32 Then
+      rowIt = rowOff(k + 1) - 1
+      aikv = aik(1)
+      If aikv <> 0# Then
+        For j = 1 To m1
+          idx = rowIt + j
+          packed(idx) = packed(idx) - aikv * akj(j)
+        Next j
+      End If
+      pivot = packed(rowIt + 1)
+      m2 = 1
+      If Abs(pivot) > tol Then
+        m2 = bw + 1
+        If m2 >= n - k Then m2 = n - k - 1
+        Do While m2 > 1
+          If packed(rowIt + m2) <> 0# Then Exit Do
+          m2 = m2 - 1
+        Loop
+      End If
+      If m2 >= m1 Then
+        ' Use the same column indices as row k, shifted by one.
+        For j = 2 To m2
+          lower2(j) = packed(rowIt + j)
+          upper2(j) = lower2(j) / pivot
+        Next j
+        For i = 2 To m2
+          rowIt = rowOff(k + i) - i
+          aikv = 0#
+          If i <= m1 Then aikv = aik(i)
+          a2 = lower2(i)
+          If aikv <> 0# Then
+            If a2 <> 0# Then
+              For j = i To m1
+                idx = rowIt + j
+                partial = packed(idx) - aikv * akj(j)
+                packed(idx) = partial - a2 * upper2(j)
+              Next j
+            Else
+              For j = i To m1
+                idx = rowIt + j
+                packed(idx) = packed(idx) - aikv * akj(j)
+              Next j
+            End If
+          Else
+            j = i
+          End If
+          If a2 <> 0# Then
+            For j = j To m2
+              idx = rowIt + j
+              packed(idx) = packed(idx) - a2 * upper2(j)
+            Next j
+          End If
+        Next i
+        k = k + 1
+        GoTo NextPivot
+      End If
+      ' Shorter next row or failed pivot. Finish only the current pivot.
+      firstRow = 2
+    Else
+      firstRow = 1
+    End If
+    For i = firstRow To m1
       aikv = aik(i)
       If aikv <> 0# Then
         rowIt = rowOff(k + i) - i
@@ -1836,6 +1908,7 @@ Private Function P6BandFactor1D(ByRef packed() As Double, ByRef rowOff() As Long
         Next j
       End If
     Next i
+NextPivot:
   Next k
   P6BandFactor1D = True
 End Function

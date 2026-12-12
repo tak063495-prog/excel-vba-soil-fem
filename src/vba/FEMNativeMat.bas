@@ -34,6 +34,7 @@ Private Const SFM_MAT_STRIDE As Long = 16
 Private mChecked As Boolean, mAvailable As Boolean, mReason As String
 Private mMat() As Double
 Private mMatCap As Long, mMatTableFresh As Boolean
+Private mEvalVbaIndex As Long
 Private mEvalDeclineCount As Long, mEvalSerialAfterDecline As Boolean, mEvalAttemptsAvailable As Boolean
 Private mDone() As Integer
 Private mTangentOK As Boolean, mDoneReady As Boolean
@@ -62,6 +63,7 @@ End Sub
 Public Sub FEMMatBeginEvalPass()
   mMatTableFresh = False
   mEvalDeclineCount = 0: mEvalSerialAfterDecline = False
+  mEvalVbaIndex = -1
 End Sub
 
 Public Function FEMMatStatusText() As String
@@ -264,10 +266,19 @@ Public Function FEMMatEval(ByVal kStart As Long, ByRef incrementBase() As Double
   FEMMatEval = kStart
   If Not FEMMatEvaluationAvailable() Then Exit Function
   If kStart < 0 Or kStart >= NumberOfElement Then Exit Function
+  ' The caller advances to the first uncommitted element after a successful
+  ' prefix. Route an already declined element directly to its VBA update.
+  If mEvalSerialAfterDecline And mEvalVbaIndex = kStart Then
+    mEvalVbaIndex = -1
+    Exit Function
+  End If
   runEnd = NumberOfElement
-  ' After two declines in this force evaluation, use one-element DLL calls.
-  ' This bounds discarded parallel work without changing commit/force order.
-  If mEvalSerialAfterDecline Then runEnd = kStart + 1
+  ' Below sfm_eval's parallel threshold (128) the DLL commits in order
+  ' and stops at the first decline without computing any later elements.
+  ' Keep wet scans single-element so a rejected dry prefix is never rescanned.
+  If mEvalSerialAfterDecline Then
+    If runEnd - kStart > 127 Then runEnd = kStart + 127
+  End If
   If GWActive Then
     If Not GWNativeDryElement(kStart) Then Exit Function
     runEnd = kStart + 1
@@ -316,6 +327,7 @@ Public Function FEMMatEval(ByVal kStart As Long, ByRef incrementBase() As Double
   End If
   If mOut(8) >= 0 Then FailureElement = CLng(mOut(8))
   If r < runEnd Then
+    If mEvalSerialAfterDecline And r > kStart Then mEvalVbaIndex = r
     mEvalDeclineCount = mEvalDeclineCount + 1
     If mEvalDeclineCount >= 2 Then mEvalSerialAfterDecline = True
     FEMMatDeclines = FEMMatDeclines + 1

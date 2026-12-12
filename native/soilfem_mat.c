@@ -709,6 +709,77 @@ __declspec(dllexport) int32_t __stdcall sfm_band_scatter(int32_t n, const int32_
   return 0;
 }
 
+/* Repeated BAND assembly. The caller owns a plan for one scatter generation.
+ * Group by row, stably, so each address has a single writer and its additions
+ * retain the original element order. Mark the first write by complementing
+ * its destination. The scratch column markers are used only during build. */
+typedef struct {
+  const int32_t *offset, *dst, *src;
+  double *band;
+  const char *base;
+  int64_t stride;
+  int32_t ld;
+} sfm_band_ctx;
+
+static void sfm_band_rows(int32_t tid, int32_t nt, void *arg) {
+  sfm_band_ctx *c = (sfm_band_ctx *)arg;
+  int32_t r0 = (int64_t)c->ld * tid / nt, r1 = (int64_t)c->ld * (tid + 1) / nt;
+  int32_t s, end = c->offset[r1];
+  /* Boundary conditions can also touch diagonals absent from the list. */
+  for (s = r0; s < r1; ++s) c->band[s] = 0.0;
+  for (s = c->offset[r0]; s < end; ++s) {
+    int32_t d = c->dst[s], u = c->src[s];
+    const double *K = (const double *)(c->base + c->stride * (u >> 8));
+    /* +0.0 rather than assignment preserves the original signed-zero rule. */
+    if (d < 0) c->band[~d] = (xd)0.0 + K[u & 255];
+    else c->band[d] = (xd)c->band[d] + K[u & 255];
+  }
+}
+
+__declspec(dllexport) int32_t __stdcall sfm_band_refresh(
+    int32_t n, const int32_t *row, const int32_t *col, const int32_t *el,
+    const int32_t *li, const int32_t *lj, double *band, int32_t ld, int32_t bw,
+    const char *elemBase, int32_t ne, int64_t stride, int64_t kmatOff,
+    int32_t *plan, int32_t capacity, int32_t build) {
+  int32_t *offset, *dst, *src, *mark, s, r, nt;
+  sfm_band_ctx ctx;
+  if (!plan || !band || !elemBase || n < 1 || ld < 1 || bw < 0 ||
+      (int64_t)ld * (bw + 1LL) > INT32_MAX || 2LL*n + ld + bw + 2 > capacity ||
+      ne < 1 || ne > INT32_MAX / 256 || stride < 2048 || kmatOff < 0 ||
+      kmatOff > stride - 2048 || stride > INT64_MAX / ne) return 1;
+  offset = plan; dst = offset + ld + 1; src = dst + n; mark = src + n;
+  if (build) {
+    if (!row || !col || !el || !li || !lj) return 1;
+    for (r = 0; r <= ld; ++r) offset[r] = 0;
+    for (s = 0; s < n; ++s) {
+      if ((uint32_t)row[s] >= (uint32_t)ld || (uint32_t)col[s] > (uint32_t)bw ||
+          (uint32_t)el[s] >= (uint32_t)ne || (uint32_t)li[s] > 15 ||
+          (uint32_t)lj[s] > 15) return 1;
+      ++offset[row[s]];
+    }
+    for (r = 1; r <= ld; ++r) offset[r] += offset[r-1];
+    for (s = n-1; s >= 0; --s) {
+      int32_t pos = --offset[row[s]];
+      dst[pos] = col[s];
+      src[pos] = 256*el[s] + li[s] + 16*lj[s];
+    }
+    for (s = 0; s <= bw; ++s) mark[s] = -1;
+    for (r = 0; r < ld; ++r) {
+      for (s = offset[r]; s < offset[r+1]; ++s) {
+        int32_t j = dst[s], d = r + j*ld;
+        dst[s] = mark[j] == r ? d : ~d;
+        mark[j] = r;
+      }
+    }
+  } else if (offset[0] != 0 || offset[ld] != n) return 1;
+  ctx.offset = offset; ctx.dst = dst; ctx.src = src;
+  ctx.band = band; ctx.base = elemBase + kmatOff; ctx.stride = stride; ctx.ld = ld;
+  nt = n >= 32768 ? sfn_pool_threads() : 1;
+  if (nt > 1) sfn_pool_run(nt, 1, sfm_band_rows, &ctx);
+  else sfm_band_rows(0, 1, &ctx);
+  return 0;
+}
+
 /* P6AssembleCSRValuesDetailed */
 __declspec(dllexport) int32_t __stdcall sfm_csr_scatter(const int64_t *P, int32_t nnz, const int32_t *scStart,
     const int32_t *scPos, const int32_t *scRow, const int32_t *scCol, double *vals, int64_t kmatOff) {

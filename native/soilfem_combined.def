@@ -4,6 +4,7 @@ EXPORTS
     sfm_c0_normalization
     sfm_eval
     sfm_tangent
+    sfm_band_refresh
     sfm_band_scatter
     sfm_csr_scatter
     sfm_csr_resnorm
