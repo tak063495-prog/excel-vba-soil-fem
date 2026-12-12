@@ -32,6 +32,15 @@ Private P6KernelNew As Boolean
 Private P6PackN As Long
 Private P6PackBw As Long
 Private P6Packed() As Double
+Private Type P7FactorEntry
+  band() As Double
+  packed() As Double
+  tolerance As Double
+  n As Long
+  bw As Long
+End Type
+Private mP7Cache(0 To P3_MAX_GLOBAL_ITERATIONS - 1) As P7FactorEntry
+Private mP7Remaining As Double, mP7CacheOn As Boolean, mP7Attempt As Boolean
 Private P6PackRowOff() As Long
 Private P6BandFactorFailK As Long
 Private P6BandSolveFailK As Long
@@ -1661,12 +1670,80 @@ Private Sub P6EnsurePackStorage(ByVal n As Long, ByVal bw As Long)
 End Sub
 
 ' Factor the already penalized unfactored band. Does not run the 2D loop.
+Public Sub P7CacheReset(ByVal enabled As Boolean)
+  Dim budget As Double
+  mP7CacheOn = False: mP7Attempt = False
+  Erase mP7Cache
+#If Win64 Then
+  If Not enabled Then Exit Sub
+  If UCase$(Trim$(P6ReadTextSetting("NATIVE_DLL", "AUTO"))) <> "OFF" Then Exit Sub
+  budget = P6ReadSetting("SRM_CACHE_MIB", 512#)
+  If budget <= 0# Or budget > 12288# Then Exit Sub
+  mP7Remaining = budget * 1048576#
+  mP7CacheOn = True
+#End If
+End Sub
+
+Public Sub P7CacheAttempt(ByVal active As Boolean)
+  mP7Attempt = active And mP7CacheOn
+End Sub
+
+' The iteration index selects a candidate only. Check every penalized coefficient
+' before reusing a packed LU. The right hand side is always solved afresh.
+Private Function P7LoadFactor(ByVal slot As Long, ByVal n As Long, ByVal bw As Long, ByVal tol As Double) As Boolean
+  Dim i As Long, j As Long
+  If Not mP7Attempt Or slot < 0 Or slot >= P3_MAX_GLOBAL_ITERATIONS Then Exit Function
+  On Error GoTo CacheMiss
+  With mP7Cache(slot)
+    If .n <> n Or .bw <> bw Or .tolerance <> tol Then Exit Function
+    For j = 0 To bw
+      For i = 0 To n - 1
+        If .band(i, j) <> P6FactoredBand(i, j) Then Exit Function
+      Next i
+    Next j
+    P6Packed = .packed
+  End With
+  P7LoadFactor = True
+  Exit Function
+CacheMiss:
+  Err.Clear
+  P7CacheReset False
+  P6PackN = 0: P6EnsurePackStorage n, bw
+End Function
+
+Private Sub P7StoreFactor(ByVal slot As Long, ByVal n As Long, ByVal bw As Long, ByVal tol As Double)
+  Dim bytes As Double
+  If Not mP7Attempt Or slot < 0 Or slot >= P3_MAX_GLOBAL_ITERATIONS Then Exit Sub
+  If mP7Cache(slot).n <> 0 Then Exit Sub
+  bytes = 16# * n * (bw + 1#)
+  If bytes > mP7Remaining Then Exit Sub
+  On Error GoTo NoCache
+  With mP7Cache(slot)
+    .band = P6FactoredBand
+    .packed = P6Packed
+    .tolerance = tol: .bw = bw: .n = n
+  End With
+  mP7Remaining = mP7Remaining - bytes
+  On Error GoTo 0
+  If slot = 0 Then P6SolverEvent "P7_FACTOR_STORE", "n=" & CStr(n) & ";bw=" & CStr(bw) & ";bytes=" & CStr(bytes)
+  Exit Sub
+NoCache:
+  Err.Clear
+  P7CacheReset False
+  P6SolverEvent "P7_FACTOR_DISABLED", "allocation_failed"
+End Sub
+
 Private Function P6FactorPackedProduction(ByVal n2 As Long, ByVal pivotTolerance As Double, ByVal t0 As Double, ByVal benchMs As Double) As Boolean
   Dim k As Long
   Dim FactorMs As Double
   P6FactorPackedProduction = False
   Dim nativeRc As Long, nativeFailK As Long
+  Dim p7Hit As Boolean
   P6EnsurePackStorage n2, BandWidth
+  If mP7Attempt And P3SrmTrialRunning Then
+    p7Hit = P7LoadFactor(CurrentIteration, n2, BandWidth, pivotTolerance)
+    If p7Hit Then GoTo PackedFactorOk
+  End If
   ' Native: pack + factor in one DLL call (bit-identical loop order).
   nativeRc = FEMNativeBandFactor(P6FactoredBand, P6Packed, P6BandWorkAkj, n2, BandWidth, pivotTolerance, nativeFailK)
   If nativeRc = 1 Then P6BandFactorFailK = nativeFailK: GoTo PackedFactorFailed
@@ -1690,7 +1767,13 @@ PackedFactorOk:
     If NodeCond(k) = 0 Then P6RecordPivot P6Packed(P6PackRowOff(k)), False
   Next k
   P6FactorPivotTolerance = pivotTolerance
-  P6FactorizationCount = P6FactorizationCount + 1
+  If p7Hit Then
+    P6FactorizationReuseCount = P6FactorizationReuseCount + 1
+    P6SolverEvent "P7_FACTOR_REUSE", "iteration=" & CStr(CurrentIteration)
+  Else
+    P6FactorizationCount = P6FactorizationCount + 1
+    If mP7Attempt And P3SrmTrialRunning Then P7StoreFactor CurrentIteration, n2, BandWidth, pivotTolerance
+  End If
   P6RememberFactorKeys
   P6FactorReady = True
   P6FactorPackedProduction = True

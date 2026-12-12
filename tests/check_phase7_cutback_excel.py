@@ -22,6 +22,8 @@ Private P3HasJointElements As Boolean, P3SrmReplayStart As Long, P3SrmReplayLimi
 Private P3LastSuccessStepSize As Double, ResultStatus As String, P3SrmTrialFailNote As String
 Private Const RESULT_NONCONVERGED As String = "NONCONVERGED"
 Private mode As String, fixed As Double, calls As String, scenario As String
+Private Sub P7CacheReset(ByVal enabled As Boolean)
+End Sub
 Private Function P2IsFinite(ByVal x As Double) As Boolean
   P2IsFinite = Abs(x) <= 1E+300
 End Function
@@ -80,9 +82,11 @@ End Function
 
 def main():
     constants = [next(line for line in CORE.splitlines() if line.startswith("Public Const " + key + " "))
-                 for key in ("P3_ENGINEERING_RESIDUAL", "P3_MAX_STEP_RETRIES", "P3_MIN_STEP_FACTOR")]
+                 for key in ("P3_MAX_GLOBAL_ITERATIONS", "P3_ENGINEERING_RESIDUAL", "P3_MAX_STEP_RETRIES", "P3_MIN_STEP_FACTOR")]
     src = "\n".join(["Option Explicit", *constants, STUB,
                      function("P7ProbeDepth").replace("Private Function", "Public Function"),
+                     function("P7SeedDepth").replace("Private Function", "Public Function"),
+                     function("P7EarlyDepth").replace("Private Function", "Public Function"),
                      function("P7ReplayFixedTrial")])
     app = win32com.client.DispatchEx("Excel.Application")
     app.DisplayAlerts = False
@@ -99,6 +103,16 @@ def main():
         ]:
             got = app.Run(prefix + "P7ProbeDepth", 0.00163, 0.03978, best, end, h)
             assert got == expected, (best, end, h, got)
+        for hint, exp in [(0.0, 0), (0.05, 1), (0.1, 0), (0.0000001, 0)]:
+            assert app.Run(prefix + "P7SeedDepth", 0.1, hint) == exp
+        for it, count, best_at, current, prev, expected in [
+            (21, 19, 14, 0.004, 0.003, 7), (19, 17, 12, 0.004, 0.003, 0),
+            (22, 11, 13, 0.004, 0.003, 0), (23, 19, 19, 0.004, 0.003, 0),
+            (25, 22, 16, 0.002, 0.003, 0), (46, 42, 31, 0.004, 0.003, 0),
+        ]:
+            got = app.Run(prefix + "P7EarlyDepth", it, count, best_at, 0.00163,
+                          0.03978, 0.000815, current, prev, 0.05)
+            assert got == expected, (it, count, best_at, current, prev, got)
         for selection, kind, expected in [
             ("", "PASS", "B+"), ("OFF", "PASS", "B+"), ("PROBE", "SEARCH", "B+"),
             ("PROBE", "INCO", "B+"), ("PROBE", "WATER", "B+"), ("PROBE", "PASS", "P+"),
@@ -107,7 +121,7 @@ def main():
         ]:
             got = app.Run(prefix + "ReplayCase", selection, kind)
             assert got == expected, (selection, kind, got)
-        print("PASS: 6 cutback decisions, 11 replay scenarios", flush=True)
+        print("PASS: 4 seed cases, 6 cutback decisions, 6 early exits/guards, 11 replay scenarios", flush=True)
     finally:
         if book is not None:
             book.Close(False)
