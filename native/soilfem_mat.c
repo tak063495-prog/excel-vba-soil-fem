@@ -470,13 +470,14 @@ typedef struct {
   const int64_t *P;
   int kBatch;
   int count;
+  sfm_eval_slot *slots;
 } sfm_eval_batch_ctx;
 
 static void sfm_eval_batch_worker(int32_t tid, int32_t nthreads, void *arg) {
   const sfm_eval_batch_ctx *c = (const sfm_eval_batch_ctx *)arg;
   int idx;
   for (idx = tid; idx < c->count; idx += nthreads) {
-    eval_one_compute(c->P, c->kBatch + idx, &g_eval_slots[idx]);
+    eval_one_compute(c->P, c->kBatch + idx, &c->slots[idx]);
   }
 }
 
@@ -554,7 +555,7 @@ __declspec(dllexport) int32_t __stdcall sfm_eval(const int64_t *P, int32_t kStar
       int idx;
       if (cnt >= 16) {
         sfm_eval_batch_ctx bctx;
-        bctx.P = P; bctx.kBatch = k; bctx.count = cnt;
+        bctx.P = P; bctx.kBatch = k; bctx.count = cnt; bctx.slots = g_eval_slots;
         sfn_pool_run(nt, 1, sfm_eval_batch_worker, &bctx);
       } else {
         for (idx = 0; idx < cnt; idx++) eval_one_compute(P, k + idx, &g_eval_slots[idx]);
@@ -584,6 +585,92 @@ __declspec(dllexport) int32_t __stdcall sfm_eval(const int64_t *P, int32_t kStar
   }
   out[9] = 0;
   return nElem;
+}
+
+/* The dry force pass reads immutable inputs for each uncommitted element.
+ * Compute one batch in parallel. Only publish the prefix preceding a decline.
+ * A VBA point return changes that element and force sums, neither of which
+ * is read by eval_one_compute for later elements. Discard all pending slots
+ * on a different pass, unexpected cursor, or any non-point decline. */
+#define SFM_WINDOW_CAP 1024
+#define SFM_SAMPLE 256
+typedef struct {
+  int32_t first, end, next;
+  int64_t serialTicks;
+  int64_t params[16];
+  sfm_eval_slot slots[SFM_WINDOW_CAP];
+} sfm_eval_window_t;
+
+__declspec(dllexport) int32_t __stdcall sfm_eval_window_bytes(void) {
+  return (int32_t)sizeof(sfm_eval_window_t);
+}
+
+__declspec(dllexport) int32_t __stdcall sfm_eval_window(const int64_t *P, int32_t kStart,
+    sfm_eval_window_t *w, int32_t bytes, int32_t resume) {
+  int32_t n, nt, i, k, end;
+  int64_t *out;
+  if (!g_ready || !P || !w || bytes < (int32_t)sizeof(*w) || !P[13] ||
+      kStart < 0 || P[2] <= kStart || P[2] > INT32_MAX) return -1;
+  n = (int32_t)P[2];
+  out = (int64_t *)(intptr_t)P[13];
+  if (resume && w->next == kStart && w->first >= 0 && w->first < kStart &&
+      w->end > kStart && w->end <= n && w->end - w->first <= SFM_WINDOW_CAP) {
+    for (i = 0; i < 16; ++i) if (w->params[i] != P[i]) break;
+    if (i != 16) resume = 0;
+  } else resume = 0;
+  /* Sample one serial block per pass. Parallel scheduling can dominate the
+   * compute time under contention. Compare ticks per element, then stay
+   * serial for this pass if dispatching does not pay off. */
+  if (!resume) w->serialTicks = 0;
+  w->next = -1;
+  nt = sfn_pool_threads();
+  if (nt > 4) nt = 4;
+  for (k = kStart; k < n; k = end) {
+    if (!resume) {
+      sfm_eval_batch_ctx b;
+      b.P = P; b.kBatch = k; b.slots = w->slots;
+      b.count = n - k < SFM_WINDOW_CAP ? n - k : SFM_WINDOW_CAP;
+      if (nt > 1 && w->serialTicks >= 0 && b.count >= SFM_SAMPLE) {
+        LARGE_INTEGER t0, t1;
+        QueryPerformanceCounter(&t0);
+        if (w->serialTicks == 0) {
+          b.count = SFM_SAMPLE;
+          sfm_eval_batch_worker(0, 1, &b);
+          QueryPerformanceCounter(&t1);
+          w->serialTicks = t1.QuadPart - t0.QuadPart;
+        } else {
+          sfn_pool_run(nt, 1, sfm_eval_batch_worker, &b);
+          QueryPerformanceCounter(&t1);
+          if ((t1.QuadPart - t0.QuadPart) * SFM_SAMPLE >= w->serialTicks * b.count)
+            w->serialTicks = -1;
+        }
+      } else sfm_eval_batch_worker(0, 1, &b);
+      w->first = k; w->end = k + b.count;
+      out[10] += b.count;
+    } else {
+      out[11] += w->end - k;
+      resume = 0;
+    }
+    end = w->end;
+    for (i = k; i < end; ++i) {
+      const sfm_eval_slot *slot = &w->slots[i - w->first];
+      if (slot->skipped) continue;
+      if (slot->decline) {
+        out[9] = slot->decline;
+        if (slot->decline == 5 && i + 1 < end) {
+          int j;
+          for (j = 0; j < 16; ++j) w->params[j] = P[j];
+          w->next = i + 1;
+        }
+        fp_clear();
+        return i;
+      }
+      eval_one_commit(P, i, slot);
+    }
+  }
+  fp_clear();
+  out[9] = 0;
+  return n;
 }
 
 /* Element tangents (SpmatValid repair + SetElmStiffness) for every active,

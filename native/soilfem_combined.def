@@ -3,6 +3,8 @@ EXPORTS
     sfm_init
     sfm_c0_normalization
     sfm_eval
+    sfm_eval_window_bytes
+    sfm_eval_window
     sfm_tangent
     sfm_band_refresh
     sfm_band_scatter

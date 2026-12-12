@@ -14,6 +14,8 @@ Private Declare PtrSafe Function GetLastError Lib "kernel32" () As Long
 Private Declare PtrSafe Function GetModuleHandleW Lib "kernel32" (ByVal name As LongPtr) As LongPtr
 Private Declare PtrSafe Function GetModuleFileNameW Lib "kernel32" (ByVal module As LongPtr, ByVal buffer As LongPtr, ByVal size As Long) As Long
 Private Declare PtrSafe Function SfmInit Lib "soilfem_native_x64.dll" Alias "sfm_init" () As Long
+Private Declare PtrSafe Function SfmEvalWindowBytes Lib "soilfem_native_x64.dll" Alias "sfm_eval_window_bytes" () As Long
+Private Declare PtrSafe Function SfmEvalWindow Lib "soilfem_native_x64.dll" Alias "sfm_eval_window" (ByVal params As LongPtr, ByVal kStart As Long, ByVal buffer As LongPtr, ByVal capacity As Long, ByVal continuing As Long) As Long
 Private Declare PtrSafe Function SfmEval Lib "soilfem_native_x64.dll" Alias "sfm_eval" (ByVal params As LongPtr, ByVal kStart As Long) As Long
 Private Declare PtrSafe Function SfmTangent Lib "soilfem_native_x64.dll" Alias "sfm_tangent" (ByVal params As LongPtr, ByVal doneFlags As LongPtr) As Long
 Private Declare PtrSafe Function SfmIncPot Lib "soilfem_native_x64.dll" Alias "sfm_increment_potential" (ByVal params As LongPtr, ByVal matAssoc As LongPtr, ByVal targetForce As LongPtr, ByVal tDisp As LongPtr, ByVal incBase As LongPtr, ByVal nodeCond As LongPtr, ByVal disp As LongPtr, ByVal nDof As Long, ByRef outPot As Double) As Long
@@ -35,6 +37,9 @@ Private mChecked As Boolean, mAvailable As Boolean, mReason As String
 Private mMat() As Double
 Private mMatCap As Long, mMatTableFresh As Boolean
 Private mEvalVbaIndex As Long
+Private mWindow() As Double, mWindowBytes As Long
+Private mWindowActive As Boolean, mWindowContinue As Long
+Private mWindowCalls As Long, mWindowHits As Long
 Private mEvalDeclineCount As Long, mEvalSerialAfterDecline As Boolean, mEvalAttemptsAvailable As Boolean
 Private mDone() As Integer
 Private mTangentOK As Boolean, mDoneReady As Boolean
@@ -48,6 +53,9 @@ Public Sub FEMMatResetCounts()
   Dim i As Long
   FEMMatEvalCalls = 0: FEMMatEvalElements = 0: FEMMatDeclines = 0
   FEMMatDryWaterElements = 0
+  mWindowCalls = 0: mWindowHits = 0
+  mWindowActive = False: mWindowContinue = 0
+  mWindowBytes = 0: Erase mWindow
   FEMMatSerialAfterDeclineCalls = 0: FEMMatEvalAttemptedElements = 0#: mEvalAttemptsAvailable = False
   FEMMatTangentCalls = 0: FEMMatTangentElements = 0: FEMMatFallbacks = 0
   FEMKernResetCounts
@@ -64,7 +72,32 @@ Public Sub FEMMatBeginEvalPass()
   mMatTableFresh = False
   mEvalDeclineCount = 0: mEvalSerialAfterDecline = False
   mEvalVbaIndex = -1
+  mWindowActive = False: mWindowContinue = 0
 End Sub
+
+' A new force pass must never see results from an earlier displacement vector.
+' Retain the allocation, but only resume inside one dry pass after a point return.
+Private Function FEMMatStartWindow() As Boolean
+#If Win64 Then
+  Dim bytes As Long
+  If GWActive Or FEMGroundActive Or NumberOfElement < 512 Then Exit Function
+  On Error GoTo Unavailable
+  If mWindowBytes = 0 Then
+    If Not FEMMatHasExport("sfm_eval_window_bytes") Then Exit Function
+    If Not FEMMatHasExport("sfm_eval_window") Then Exit Function
+    bytes = SfmEvalWindowBytes()
+    If bytes <= 0 Or bytes > 4194304 Then Exit Function
+    ReDim mWindow(0 To (bytes - 1) \ 8)
+    mWindowBytes = bytes
+  End If
+  mWindowContinue = 0
+  FEMMatStartWindow = True
+  Exit Function
+Unavailable:
+  If Err.number = 18 Then Err.Raise 18
+  Err.Clear
+#End If
+End Function
 
 Public Function FEMMatStatusText() As String
   If FEMMatEvaluationAvailable() Then
@@ -74,6 +107,7 @@ Public Function FEMMatStatusText() As String
       ",dof=" & CStr(FEMMatDeclineReason(7)) & "];tangent_calls=" & CStr(FEMMatTangentCalls) & ";tangent_elements=" & CStr(FEMMatTangentElements) & _
       ";fallback=" & CStr(FEMMatFallbacks) & ";dry_water_elements=" & CStr(FEMMatDryWaterElements) & ")"
     FEMMatStatusText = FEMMatStatusText & ";serial_after_decline=" & CStr(FEMMatSerialAfterDeclineCalls)
+    If mWindowCalls > 0 Then FEMMatStatusText = FEMMatStatusText & ";window_calls=" & CStr(mWindowCalls) & ";window_resumes=" & CStr(mWindowHits)
     If mEvalAttemptsAvailable Then
       FEMMatStatusText = FEMMatStatusText & ";attempted_elements=" & CStr(FEMMatEvalAttemptedElements)
     Else
@@ -276,7 +310,7 @@ Public Function FEMMatEval(ByVal kStart As Long, ByRef incrementBase() As Double
   ' Below sfm_eval's parallel threshold (128) the DLL commits in order
   ' and stops at the first decline without computing any later elements.
   ' Keep wet scans single-element so a rejected dry prefix is never rescanned.
-  If mEvalSerialAfterDecline Then
+  If mEvalSerialAfterDecline And Not mWindowActive Then
     If runEnd - kStart > 127 Then runEnd = kStart + 127
   End If
   If GWActive Then
@@ -305,10 +339,23 @@ Public Function FEMMatEval(ByVal kStart As Long, ByRef incrementBase() As Double
   mPar(15) = UBound(TDisp)
   If UBound(incrementBase) < mPar(15) Then mPar(15) = UBound(incrementBase)
   If UBound(iNForce) < mPar(15) Then mPar(15) = UBound(iNForce)
-  r = SfmEval(VarPtr(mPar(0)), kStart)
+  If mWindowActive Then
+    r = SfmEvalWindow(VarPtr(mPar(0)), kStart, VarPtr(mWindow(0)), mWindowBytes, mWindowContinue)
+    If r < 0 Then
+      ' A rejected buffer has committed nothing. Use the old bounded call.
+      mWindowActive = False
+      If runEnd - kStart > 127 Then runEnd = kStart + 127
+      mPar(2) = runEnd
+    Else
+      mWindowContinue = 1
+      mWindowCalls = mWindowCalls + 1
+      If mOut(11) > 0 Then mWindowHits = mWindowHits + 1
+    End If
+  End If
+  If Not mWindowActive Then r = SfmEval(VarPtr(mPar(0)), kStart)
   If r < kStart Or r > runEnd Then FEMMatDisable "EVAL_RC_" & CStr(r): Exit Function
   FEMMatEvalCalls = FEMMatEvalCalls + 1
-  If mEvalSerialAfterDecline Then FEMMatSerialAfterDeclineCalls = FEMMatSerialAfterDeclineCalls + 1
+  If mEvalSerialAfterDecline And Not mWindowActive Then FEMMatSerialAfterDeclineCalls = FEMMatSerialAfterDeclineCalls + 1
   ' Optional API-4 diagnostic slot; older DLLs leave it zero.
   If mOut(10) > 0 Then
     mEvalAttemptsAvailable = True
@@ -332,6 +379,11 @@ Public Function FEMMatEval(ByVal kStart As Long, ByRef incrementBase() As Double
     If mEvalDeclineCount >= 2 Then mEvalSerialAfterDecline = True
     FEMMatDeclines = FEMMatDeclines + 1
     reason = CLng(mOut(9))
+    If reason <> 5 Then
+      mWindowActive = False
+    ElseIf mEvalDeclineCount = 2 And mEvalSerialAfterDecline Then
+      mWindowActive = FEMMatStartWindow()
+    End If
     If reason >= 0 And reason <= 7 Then FEMMatDeclineReason(reason) = FEMMatDeclineReason(reason) + 1
   End If
   FEMMatEval = r
