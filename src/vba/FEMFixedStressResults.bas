@@ -93,6 +93,7 @@ Public Sub FSShowTimeFrame()
   caption = CStr(ws.cells(match, 10).value2) & " / 工程=" & CStr(ws.cells(match, 2).value2) & " / t=" & CStr(ws.cells(match, 3).value2) & " s / Fs=" & CStr(ws.cells(match, 13).value2)
   Application.EnableEvents = False: SuppressUserMessages = True
   P3LoadTimeFrame folder
+  If FSSrmBranch Then caption = "保存済み結果（現在の設定での再照査なし） / " & caption
   FSFrameCaption = caption: FSStoreCaption
   FEMViewerMarkClean
   FEM24Plot
