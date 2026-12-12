@@ -7,16 +7,17 @@ which is tried once before reporting nonconvergence at that floor. An analytic
 upper bound below 0.2 rejects search mode with an explicit range error. Fixed-Fs
 verification remains available independently of this search-range check.
 
-Checkpoints record `SRM_REQUEST=SRM_REQUEST_V2;fixed_fs=...;psi=...`.
-The saved policy is the effective CAP, KEEP or REDUCE value. Search mode
-also records `;tol=...` with the same 0.001 minimum as the solver.
-Fixed verification ignores the unused search tolerance. Nonpositive
-fixed-Fs values normalize to search mode, zero. Before reading any mechanical
-state, resume checks this request whenever the executed, enabled stage prefix
-contains an SRM. Changed, missing or V1 requests invalidate the completed result.
-Recalculate from a compatible pre-SRM parent or from the start.
-An unchanged completed SRM remains resumable. A pre-SRM parent remains compatible
-with a changed fixed factor and runs the newly requested verification.
+Fixed verification keeps `SRM_REQUEST_V2;fixed_fs=...;psi=...`. It does not
+use the search tolerance or ceiling. Search requests use
+`SRM_REQUEST_V3;fixed_fs=...;psi=...;tol=...;fmax=...` with a zero fixed
+factor. Both the solver and the request use CAP, KEEP or REDUCE, a minimum
+tolerance of 0.001 and an effective SRM_FMAX of 3 for values at or below 1.
+
+Before reading any mechanical state, resume checks this request whenever the
+executed, enabled stage prefix contains an SRM. A missing request, a V1 request
+or a V2 search result cannot establish all required settings. Recalculate
+from a compatible pre-SRM parent or from the start. A V2 fixed result with
+matching fixed factor and policy remains usable.
 
 The request is deliberately separate from the mechanical model signature:
 changing a future SRM request must not invalidate a compatible static parent.
@@ -45,6 +46,12 @@ Run both scripts with `--book <compiled.xlsm> --out <new-folder>`. Use
 For the additional Excel cases run
 `python tests/check_completed_srm_excel.py <new-folder>/saved_120 <second-new-folder>`.
 This checks a dry plastic rectangle at Fs 1.50, a 0.004 search interval,
-a pre-SRM parent, a V1 result and the manual's load/material reset steps.
+a pre-SRM parent, legacy requests and the manual's load/material reset steps.
+For the ceiling regression (#154), the model reaches a lower bound of 1.50
+without an analytic upper bound. Identical requests restore that result.
+Changing only SRM_FMAX to 1.20 or 2.00 requires a new search. The test
+compares each search from the pre-SRM parent with its fresh counterpart,
+including displacements, stresses, the reported factor and interpretation.
+It also checks normalization of 1 to 3 and fixed-factor compatibility.
 The hydrostatic resume uses the existing solver residual limit and also
 requires the change in residual to be at most 1e-9.

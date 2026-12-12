@@ -2324,11 +2324,15 @@ End Function
 Private Function FEMIoCheckpointSrmRequest() As String
   Dim fixedFs As Double
   fixedFs = P6ReadSetting("SRM_FIXED_FS", 0#)
-  If fixedFs <= 0# Then fixedFs = 0#
-  FEMIoCheckpointSrmRequest = "SRM_REQUEST_V2;fixed_fs=" & Format$(fixedFs, "0.00000000000000000E+00") & _
-    ";psi=" & P3EffectiveSrmPsiPolicy()
-  If fixedFs = 0# Then
-    FEMIoCheckpointSrmRequest = FEMIoCheckpointSrmRequest & ";tol=" & Format$(P3EffectiveSrmTolerance(), "0.00000000000000000E+00")
+  Const fmt As String = "0.00000000000000000E+00"
+  If fixedFs > 0# Then
+    ' Fixed verification does not use search settings. Preserve V2 compatibility.
+    FEMIoCheckpointSrmRequest = "SRM_REQUEST_V2;fixed_fs=" & Format$(fixedFs, fmt) & _
+      ";psi=" & P3EffectiveSrmPsiPolicy()
+  Else
+    FEMIoCheckpointSrmRequest = "SRM_REQUEST_V3;fixed_fs=" & Format$(0#, fmt) & _
+      ";psi=" & P3EffectiveSrmPsiPolicy() & ";tol=" & Format$(P3EffectiveSrmTolerance(), fmt) & _
+      ";fmax=" & Format$(P3EffectiveSrmFmax(), fmt)
   End If
 End Function
 
@@ -3162,7 +3166,7 @@ ReadSelectedCheckpoint:
   For stageIndex = 1 To femIoResumeIndex
     If P3StageOn(stageIndex) And P3StageKind(stageIndex) = "SRM" Then
       If metaSrmRequest <> FEMIoCheckpointSrmRequest() Then
-        SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントのSRM固定Fs・探索モード、ψの扱い、探索時の許容幅が現在と一致しないか、保存条件を確認できません。SRM前の親状態から再開するか、現在の条件で再計算してください。", vbObjectError + 3092, -1, -1, 0, 0
+        SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントのSRM固定Fs・探索モード、ψの扱い、探索時の許容幅・上限Fsが現在と一致しないか、保存条件を確認できません。SRM前の親状態から再開するか、現在の条件で再計算してください。", vbObjectError + 3092, -1, -1, 0, 0
         Exit Function
       End If
       Exit For

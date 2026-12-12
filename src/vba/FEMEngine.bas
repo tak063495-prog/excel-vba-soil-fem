@@ -868,6 +868,13 @@ Public Function P3EffectiveSrmPsiPolicy() As String
   End Select
 End Function
 
+Public Function P3EffectiveSrmFmax() As Double
+  Dim upper As Double
+  upper = P6ReadSetting("SRM_FMAX", 3#)
+  If upper <= 1# Then upper = 3#
+  P3EffectiveSrmFmax = upper
+End Function
+
 Public Function P3EffectiveSrmTolerance() As Double
   Dim width As Double
   width = P6ReadSetting("SRM_TOL", 0.025)
@@ -4938,13 +4945,12 @@ Private Function P3RunStrengthReduction() As Boolean
   V3BracketStep = 0
   V3LastPassCostSec = 0#: V3LastFailCostSec = 0#
   V3PassCostSamples = 0: V3FailCostSamples = 0
-  fMax = P6ReadSetting("SRM_FMAX", 3#)
+  fMax = P3EffectiveSrmFmax()
   fTol = P3EffectiveSrmTolerance()
   If P6ReadSetting("SRM_ANALYTIC_UPPER_INTERVAL", 0#) = 1# And P3IntervalKnownUpper() <= 0# Then
     SetAnalysisFailure RESULT_INPUT_ERROR, "解析上限を併用するには正の既知上限が必要です。", vbObjectError + 3250, -1, -1, 0, 0
     Exit Function
   End If
-  If fMax <= 1# Then fMax = 3#
   fsValue = P6ReadSetting("SRM_FIXED_FS", 0#)
   If fsValue > 0# Then
     If Abs(fsValue - 1#) <= 0.000000000001 And P3CanReuseStaticPrefixForFs1() Then
