@@ -2,9 +2,11 @@
 
 ## 2026年12月版　入力から結果までの7画面
 
-**[DLL版をダウンロード（ZIP）](delivery/2DSoilFEM_DLL_P6_20261212.zip?raw=true)**　／　**[DLLなし版をダウンロード（Excel）](workbook/2DSoilFEM_VBA_P6_20261212.xlsm?raw=true)**　／　**[操作説明書 PDF（245ページ）](docs/manuals/2DSoilFEM_Manual_20261212.pdf?raw=true)**
+**[DLL版をダウンロード（ZIP）](delivery/2DSoilFEM_DLL_P6_20261212.zip?raw=true)**　／　**[DLLなし版をダウンロード（Excel）](workbook/2DSoilFEM_VBA_P6_20261212.xlsm?raw=true)**　／　**[操作説明書 PDF（246ページ）](docs/manuals/2DSoilFEM_Manual_20261212.pdf?raw=true)**
 
 Windows 64ビット版ExcelでDLL版を使う場合は、ZIPを展開してブックと3個のDLLを同じフォルダーに置きます。専用DLLを使わない場合はDLLなし版を開いてください。[高速化の内容と検証結果](docs/PERF_PHASE6_20261212.md)と[画面の変更点](docs/GUI_20261212.md)を掲載しています。
+
+**旧版から再開する場合**　旧版でSRMまで完了した保存データには、ダイレイタンシー方針や探索の許容幅の記録がありません。SRM前の互換な親状態から再開するか、先頭から再計算してください。
 
 付属する1 mモデルは24,568節点・12,117要素の再解析用入力です。初めての方は説明書の5～10ページをご覧ください。
 
@@ -240,7 +242,7 @@ Excel上で2次元地盤FEM、強度低減法（SRM）、ジョイント、施�
 
 ## 説明書
 
-**[12月版 操作説明書（PDF・245ページ）](docs/manuals/2DSoilFEM_Manual_20261212.pdf?raw=true)**　／　[原稿](docs/manuals/2DSoilFEM_Manual_20261212.md)　／　[説明書と計算例の一覧](docs/manuals/README.md)
+**[12月版 操作説明書（PDF・246ページ）](docs/manuals/2DSoilFEM_Manual_20261212.pdf?raw=true)**　／　[原稿](docs/manuals/2DSoilFEM_Manual_20261212.md)　／　[説明書と計算例の一覧](docs/manuals/README.md)
 
 第2・3章が現行の7画面の手順です。第4章以降は既存の解析例と当時の画面、理論、用語集を収録しています。以下は履歴資料です。
 

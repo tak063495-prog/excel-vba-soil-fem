@@ -16,6 +16,12 @@ for i,pg in enumerate(d):
  for b in pg.get_text('blocks'):
   if b[6]==0 and (b[0]<-1 or b[1]<-1 or b[2]>pg.rect.width+1 or b[3]>pg.rect.height+1):overflow.append((i+1,b[:5]))
  if re.search(r'(?m)^図\d+(?:-[\dA-Za-z]+)*[　 ]',pg.get_text()) and not pg.get_images():caption_without_image.append(i+1)
+if args.edition=="20261212":
+ pages=[re.sub(r'\s+','',pg.get_text()) for pg in d]
+ for group in [("配布時は方式3","保存メッシュ"),("「材料データ」A:N","「載荷」A:K","「接合」A:G"),
+               ("配布時の生成方式は3","生成ボタンを押しません"),("解析後「7結果」C4","水圧を確認（指定・定常）","元の結果表を開く"),
+               ("材料データA:N","ステージA:F")]:
+  assert any(all(t in page for t in group) for page in pages),group
 assert not blank and not overflow and not orphans,(blank,overflow,orphans)
 out={'status':'PASS','link_object_ref':args.ref,'pdf_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'pages':len(d),'main_file_links_checked':repo,'unique_external_links':len(links),'out_of_page_text_blocks':overflow,'orphan_heading_pages':orphans,'blank_pages':blank,'caption_pages_without_image_for_review':caption_without_image,'source_sha256':hashlib.sha256(Path(f'docs/manuals/2DSoilFEM_Manual_{args.edition}.md').read_bytes()).hexdigest()}
 report_dir=Path('tests/tmp/manual24' if args.edition=='20261024' else 'tests/tmp/manual1212')

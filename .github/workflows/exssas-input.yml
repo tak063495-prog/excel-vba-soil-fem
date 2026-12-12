@@ -20,4 +20,4 @@ jobs:
           cache: pip
           cache-dependency-path: tools/requirements-exssas.txt
       - run: python -m pip install -r tools/requirements-exssas.txt pytest
-      - run: python -m pytest tests/test_exssas_ground.py tests/test_exssas_soil.py -q
+      - run: python -m pytest tests/test_exssas_ground.py tests/test_exssas_soil.py tests/test_benchmark_pair.py -q

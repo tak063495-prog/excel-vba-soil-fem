@@ -859,6 +859,22 @@ Public Function P3SetMaterialForStrengthFactor(ByVal strengthFactor As Double) A
    P3SetMaterialForStrengthFactor = True
 End Function
 
+' Shared by the solver and the completed-SRM checkpoint request.
+Public Function P3EffectiveSrmPsiPolicy() As String
+  Select Case UCase$(Trim$(P6ReadTextSetting("SRM_PSI_POLICY", "CAP")))
+    Case "REDUCE": P3EffectiveSrmPsiPolicy = "REDUCE"
+    Case "KEEP": P3EffectiveSrmPsiPolicy = "KEEP"
+    Case Else: P3EffectiveSrmPsiPolicy = "CAP"
+  End Select
+End Function
+
+Public Function P3EffectiveSrmTolerance() As Double
+  Dim width As Double
+  width = P6ReadSetting("SRM_TOL", 0.025)
+  If width < 0.001 Then width = 0.001
+  P3EffectiveSrmTolerance = width
+End Function
+
 Public Sub P3EnsurePolicyCache()
   Dim flowText As String, psiText As String, weightText As String
   If P3PolicyCacheReady Then Exit Sub
@@ -868,7 +884,7 @@ Public Sub P3EnsurePolicyCache()
   Else
     P3FlowPolicyMode = 0
   End If
-  psiText = UCase$(Trim$(P6ReadTextSetting("SRM_PSI_POLICY", "CAP")))
+  psiText = P3EffectiveSrmPsiPolicy()
   If psiText = "REDUCE" Then
     P3SrmPsiMode = 1
   ElseIf psiText = "KEEP" Then
@@ -4923,13 +4939,12 @@ Private Function P3RunStrengthReduction() As Boolean
   V3LastPassCostSec = 0#: V3LastFailCostSec = 0#
   V3PassCostSamples = 0: V3FailCostSamples = 0
   fMax = P6ReadSetting("SRM_FMAX", 3#)
-  fTol = P6ReadSetting("SRM_TOL", 0.025)
+  fTol = P3EffectiveSrmTolerance()
   If P6ReadSetting("SRM_ANALYTIC_UPPER_INTERVAL", 0#) = 1# And P3IntervalKnownUpper() <= 0# Then
     SetAnalysisFailure RESULT_INPUT_ERROR, "解析上限を併用するには正の既知上限が必要です。", vbObjectError + 3250, -1, -1, 0, 0
     Exit Function
   End If
   If fMax <= 1# Then fMax = 3#
-  If fTol < 0.001 Then fTol = 0.001
   fsValue = P6ReadSetting("SRM_FIXED_FS", 0#)
   If fsValue > 0# Then
     If Abs(fsValue - 1#) <= 0.000000000001 And P3CanReuseStaticPrefixForFs1() Then

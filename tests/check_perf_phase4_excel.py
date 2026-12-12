@@ -49,14 +49,17 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def run_one(source: Path, dest_dir: Path, use_sparse: int, prec_mode: str, io_fast: int = 1):
+def run_one(source: Path, dest_dir: Path, use_sparse: int, prec_mode: str, io_fast: int = 1, *, pinned=None):
     dest_dir.mkdir(parents=True, exist_ok=False)
     book = dest_dir / 'model_1m.xlsm'
     shutil.copy2(source, book)
     dll_hashes = {}
-    for dll in sorted(source.parent.glob('*.dll')):
+    libraries = (source.parent / name for name in pinned['dll_sha256']) if pinned else source.parent.glob('*.dll')
+    for dll in sorted(libraries):
         shutil.copy2(dll, dest_dir / dll.name)
-        dll_hashes[dll.name] = sha256_file(dll)
+        dll_hashes[dll.name] = sha256_file(dest_dir / dll.name)
+    if pinned and (sha256_file(book) != pinned['book_sha256'] or dll_hashes != pinned['dll_sha256']):
+        raise ValueError("Workbook or DLL changed after validation")
     t_excel0 = time.perf_counter()
     app = win32com.client.gencache.EnsureDispatch(win32com.client.DispatchEx('Excel.Application'))
     app.Visible = False

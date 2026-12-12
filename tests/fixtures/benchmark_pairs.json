@@ -1,0 +1,34 @@
+{
+  "vba": {
+    "baseline": {
+      "book_sha256": "400a9feefc41b870abe3da5c2a03a995429ef3314c040a5adfc1aa52e6d58d55",
+      "vba_sha256": "87cfb19e156f23c265fc077eea696d53255f6afe358e4167e13b84aa9bf418d5",
+      "dll_sha256": {}
+    },
+    "candidate": {
+      "book_sha256": "9b821ffdd0d78680ce58bddb9efaca5c18ca4a41236110478918593262afe115",
+      "vba_sha256": "96f48047c93f3c4db0c8fb894cbc633305fbe080c752cc57ea1306e0857875da",
+      "dll_sha256": {}
+    }
+  },
+  "dll": {
+    "baseline": {
+      "book_sha256": "ae268f5d27273a237e3593982773eafda0eee075ec9beee540643bda7de1d1c0",
+      "vba_sha256": "26d2e1436e5c36699647f25f1ee22104fada94de4f7759643d0594a68e7308fd",
+      "dll_sha256": {
+        "soilfem_native_x64.dll": "f76f3f82e77b4ef2d7b02ad2fade7644749a2da07d0409c61f3a5681d2685efc",
+        "soilfem_sparse_x64.dll": "490c7d375a78427a46d3800b94755dd5c4824616071923a5dd9b54c1c0bb0712",
+        "soilfem_band_fast_x64.dll": "5608e5b3c895162fbbb57b5ed4722e17e8c936a28d70679f02526658720d151f"
+      }
+    },
+    "candidate": {
+      "book_sha256": "ecb32b73849ca7cc8404f66c582f90be624c4ee5728939f21e74edf09b17adc2",
+      "vba_sha256": "c3090950f4d39d2b49508b0790915c236653d0bf6e9e18bfcee45fef06469d9a",
+      "dll_sha256": {
+        "soilfem_native_x64.dll": "b9eca0753aa9403abe6685c666061306e5320d8818527bd09170e96d50d60cc0",
+        "soilfem_sparse_x64.dll": "490c7d375a78427a46d3800b94755dd5c4824616071923a5dd9b54c1c0bb0712",
+        "soilfem_band_fast_x64.dll": "5608e5b3c895162fbbb57b5ed4722e17e8c936a28d70679f02526658720d151f"
+      }
+    }
+  }
+}
