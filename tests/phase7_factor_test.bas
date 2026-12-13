@@ -1,0 +1,40 @@
+Public Function P7CacheSelfTest() As String
+  Dim r(0 To 2) As Double, sol(0 To 2) As Double, a(0 To 1) As Double, c(0 To 1) As Double
+  Dim i As Long, tol As Double
+  P7CacheSelfTest = "init"
+  P7CacheReset True
+  P7CacheAttempt True
+  If Not mP7Attempt Then Exit Function
+  tol = 0.000000000001
+  ReDim P6FactoredBand(0 To 2, 0 To 1)
+  P6FactoredBand(0, 0) = 4#: P6FactoredBand(1, 0) = 4#: P6FactoredBand(2, 0) = 4#
+  P6FactoredBand(0, 1) = 1#: P6FactoredBand(1, 1) = 1#
+  P6EnsurePackStorage 3, 1
+  P6PackBand P6FactoredBand, P6Packed, P6PackRowOff, 3, 1
+  P7CacheSelfTest = "factor"
+  If Not P6BandFactor1D(P6Packed, P6PackRowOff, a, c, 3, 1, tol) Then Exit Function
+  P7StoreFactor 1, 3, 1, tol
+  P6Packed(0) = 123#
+  P7CacheSelfTest = "reject"
+  If P7LoadFactor(1, 3, 1, 2# * tol) Then Exit Function
+  If P7LoadFactor(1, 3, 0, tol) Then Exit Function
+  If P7LoadFactor(1, 2, 1, tol) Then Exit Function
+  If P7LoadFactor(2, 3, 1, tol) Then Exit Function
+  P6FactoredBand(1, 1) = 1.000000000001
+  If P7LoadFactor(1, 3, 1, tol) Then Exit Function
+  P6FactoredBand(1, 1) = 1#
+  P7CacheSelfTest = "restore"
+  If Not P7LoadFactor(1, 3, 1, tol) Then Exit Function
+  If P6Packed(0) <> 4# Then Exit Function
+  r(0) = 6#: r(1) = 12#: r(2) = 14#
+  P7CacheSelfTest = "solve"
+  If Not P6BandSolve1D(P6Packed, P6PackRowOff, r, sol, 3, 1, tol) Then Exit Function
+  For i = 0 To 2
+    If Abs(sol(i) - i - 1#) > 0.000000000001 Then Exit Function
+  Next i
+  P7CacheSelfTest = "reset"
+  P7CacheReset False
+  P7CacheAttempt True
+  If P7LoadFactor(1, 3, 1, tol) Then Exit Function
+  P7CacheSelfTest = "PASS"
+End Function
