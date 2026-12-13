@@ -19,7 +19,8 @@ STUB = """
 Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean
 Private FSActive As Boolean, P6MixedUP As Boolean, P6ConsolActive As Boolean
 Private P3HasJointElements As Boolean, P3SrmReplayStart As Long, P3SrmReplayLimit As Long
-Private P3LastSuccessStepSize As Double, ResultStatus As String, P3SrmTrialFailNote As String
+Private ResultStatus As String, AnalysisErrorNumber As Long, P3FailureKind As String
+Private P3FailureResidual As Double, P3FailureLinearResidual As Double, P3FailurePlasticPoints As Long
 Private Const RESULT_NONCONVERGED As String = "NONCONVERGED"
 Private mode As String, fixed As Double, calls As String, scenario As String
 Private Sub P7CacheReset(ByVal enabled As Boolean)
@@ -48,20 +49,11 @@ End Function
 Private Function P3IsFatalFailure()
   P3IsFatalFailure = scenario = "CANCEL"
 End Function
-Private Sub P6SolverEvent(k, v)
-  calls = calls & "E"
-End Sub
-Private Sub P3ClearTransientFailure()
-  calls = calls & "C"
-End Sub
-Private Function P3SetMaterialForStrengthFactor(fs)
-  P3SetMaterialForStrengthFactor = fs = 1.3 And P3LastSuccessStepSize = 0.1
-End Function
 Private Function P3ReplayStages(n)
   If mP7ProbeEnabled Then
     calls = calls & "P"
     mP7ProbeUsed = scenario <> "NO_JUMP"
-    P3LastSuccessStepSize = 0.2
+    If scenario = "CANCEL" Then AnalysisErrorNumber = 18
     ResultStatus = RESULT_NONCONVERGED
     If scenario = "ERROR" Then ResultStatus = "RUNTIME"
     P3ReplayStages = scenario = "PASS"
@@ -73,8 +65,16 @@ End Function
 Public Function ReplayCase(ByVal selection As String, ByVal kind As String) As String
   mode = selection: scenario = kind: calls = ""
   fixed = 1.3: If kind = "SEARCH" Then fixed = 0#
-  P3SrmReplayLimit = 1: P3LastSuccessStepSize = 0.1
-  If P7ReplayFixedTrial(1.3) Then calls = calls & "+"
+  Dim shortened As Boolean
+  P3SrmReplayLimit = 1: AnalysisErrorNumber = 0
+  P3FailureKind = "GLOBAL_ITERATION_LIMIT": P3FailurePlasticPoints = 1
+  If scenario = "NO_PLASTIC" Then P3FailurePlasticPoints = 0
+  ResultStatus = RESULT_NONCONVERGED
+  If P7ReplayFixedTrial(shortened) Then
+    calls = calls & "+"
+  Else
+    calls = calls & "/" & P3SrmFailureClass(shortened)
+  End If
   ReplayCase = calls
 End Function
 """
@@ -87,7 +87,8 @@ def main():
                      function("P7ProbeDepth").replace("Private Function", "Public Function"),
                      function("P7SeedDepth").replace("Private Function", "Public Function"),
                      function("P7EarlyDepth").replace("Private Function", "Public Function"),
-                     function("P7ReplayFixedTrial")])
+                     function("P7ReplayFixedTrial"),
+                     ENGINE[ENGINE.index("Public Function P3SrmFailureClass("):].split("End Function", 1)[0] + "End Function"])
     app = win32com.client.DispatchEx("Excel.Application")
     app.DisplayAlerts = False
     book = None
@@ -116,12 +117,16 @@ def main():
         for selection, kind, expected in [
             ("", "PASS", "B+"), ("OFF", "PASS", "B+"), ("PROBE", "SEARCH", "B+"),
             ("PROBE", "INCO", "B+"), ("PROBE", "WATER", "B+"), ("PROBE", "PASS", "P+"),
-            ("PROBE", "RETRY", "PECB+"), ("PROBE", "FAIL", "PECB"),
-            ("PROBE", "CANCEL", "P"), ("PROBE", "ERROR", "P"), ("PROBE", "NO_JUMP", "P"),
+            ("OFF", "FAIL", "B/NONCONVERGENCE_BOUNDARY"),
+            ("PROBE", "FAIL", "P/PROBE_NONCONVERGED"),
+            ("PROBE", "CANCEL", "P/NUMERICAL_FAILURE"),
+            ("PROBE", "ERROR", "P/NUMERICAL_FAILURE"),
+            ("PROBE", "NO_PLASTIC", "P/NUMERICAL_FAILURE"),
+            ("PROBE", "NO_JUMP", "P/NONCONVERGENCE_BOUNDARY"),
         ]:
             got = app.Run(prefix + "ReplayCase", selection, kind)
             assert got == expected, (selection, kind, got)
-        print("PASS: 4 seed cases, 6 cutback decisions, 6 early exits/guards, 11 replay scenarios", flush=True)
+        print("PASS: 4 seed cases, 6 cutback decisions, 6 early exits/guards, 12 single-pass scenarios", flush=True)
     finally:
         if book is not None:
             book.Close(False)

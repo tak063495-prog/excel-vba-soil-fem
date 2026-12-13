@@ -676,13 +676,17 @@ Private Sub P3RecordRejectedAttempt(ByVal lambdaTarget As Double, ByVal correcti
     ";plastic_points=" & CStr(P3FailurePlasticPoints) & ";umax=" & Format$(P3FailureMaxDisp, "0.000E+00")
 End Sub
 
-Public Function P3SrmFailureClass() As String
+Public Function P3SrmFailureClass(Optional ByVal shortened As Boolean = False) As String
   ' A solver/material/capacity failure is not evidence of a physical SRM limit.
   If ResultStatus = RESULT_NONCONVERGED And AnalysisErrorNumber <> 18 And _
      P2IsFinite(P3FailureResidual) And P2IsFinite(P3FailureLinearResidual) And _
      (P3FailureKind = "GLOBAL_ITERATION_LIMIT" Or P3FailureKind = "LINE_SEARCH") And _
      P3FailurePlasticPoints > 0 Then
-    P3SrmFailureClass = "NONCONVERGENCE_BOUNDARY"
+    If shortened Then
+      P3SrmFailureClass = "PROBE_NONCONVERGED"
+    Else
+      P3SrmFailureClass = "NONCONVERGENCE_BOUNDARY"
+    End If
   Else
     P3SrmFailureClass = "NUMERICAL_FAILURE"
   End If
@@ -4901,8 +4905,8 @@ Public Function P3VerifiedFailureReuseCount() As Long
 End Function
 ' END_VERIFIED_FAILURE_REUSE
 
-Private Function P7ReplayFixedTrial(ByVal strengthFactor As Double) As Boolean
-  Dim priorStep As Double
+Private Function P7ReplayFixedTrial(ByRef shortened As Boolean) As Boolean
+  shortened = False
   mP7ProbeEnabled = False: mP7ProbeUsed = False
   If UCase$(Trim$(P6ReadTextSetting("SRM_CUTBACK_MODE", "OFF"))) = "PROBE" Then
     If P6ReadSetting("SRM_FIXED_FS", 0#) > 0# And P3FlowPolicyIsDavis() And Not FSActive And _
@@ -4911,24 +4915,18 @@ Private Function P7ReplayFixedTrial(ByVal strengthFactor As Double) As Boolean
     End If
   End If
   P7CacheReset mP7ProbeEnabled
-  priorStep = P3LastSuccessStepSize
   P7ReplayFixedTrial = P3ReplayStages(P3SrmReplayLimit)
   P7CacheReset False
   mP7ProbeEnabled = False
+  ' Do not run a second gravity history to recheck a shortened trial.
+  ' An omitted attempt might have converged. Keep its verdict separate.
   If mP7ProbeUsed And Not P7ReplayFixedTrial And ResultStatus = RESULT_NONCONVERGED Then
-    If Not P3IsFatalFailure() Then
-      ' Rebuild the complete trial, including every skipped target, before classification.
-      P6SolverEvent "P7_BASELINE_REPLAY", "reason=PROBE_NONCONVERGENCE"
-      P3ClearTransientFailure
-      P3SrmTrialFailNote = vbNullString
-      P3LastSuccessStepSize = priorStep
-      If P3SetMaterialForStrengthFactor(strengthFactor) Then P7ReplayFixedTrial = P3ReplayStages(P3SrmReplayLimit)
-    End If
+    If Not P3IsFatalFailure() Then shortened = True
   End If
 End Function
 
 Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
-  Dim coupledSuccess As Boolean, reusedFailure As Boolean
+  Dim coupledSuccess As Boolean, reusedFailure As Boolean, shortened As Boolean
   P3TryStrengthFactor = False
   If V3CostSearchEnabled Then V3BeginTrialCost
   P3ClearTransientFailure
@@ -4954,7 +4952,7 @@ Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
   If FSActive And FSSrmBranch Then
     coupledSuccess = FSRunSrmTrial()
   Else
-    coupledSuccess = P7ReplayFixedTrial(strengthFactor)
+    coupledSuccess = P7ReplayFixedTrial(shortened)
   End If
   End If
   If coupledSuccess Then coupledSuccess = P3SurfaceBoundAllows(strengthFactor)
@@ -4971,7 +4969,11 @@ Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
     P6PerfEmit "SRM試行", "PASS"
     If V3CostSearchEnabled Then V3RecordTrialCost True
   Else
-    P3SrmTrialClassification = P3SrmFailureClass()
+    P3SrmTrialClassification = P3SrmFailureClass(shortened)
+    If P3SrmTrialClassification = "PROBE_NONCONVERGED" Then
+      P3SrmTrialFailNote = "短縮経路で未収束。通常経路の収束境界は未判定。最終相対残差=" & Format$(P3FailureResidual, "0.000E+00")
+      P6SolverEvent "P7_PROBE_NONCONVERGED", "baseline_replay=0;boundary=UNDETERMINED;cause=" & P3FailureKind
+    End If
     If Len(P3SrmTrialFailNote) = 0 Then P3SrmTrialFailNote = AnalysisMessage
     If P3SrmLogStageNo > 0 Then
       P3RunLogStageNo = P3SrmLogStageNo
@@ -5120,7 +5122,12 @@ Private Function P3RunStrengthReduction() As Boolean
       FSS = 0#: P3FosPass = 0#: P3FosFail = 0#: P3FosMid = 0#: P3FosWidth = 0#: P3FosBracket = False
       P3FosInterpretation = "UNDETERMINED"
       P3SrmNote = "固定Fs=" & Format$(fsValue, "0.000") & " の検証に失敗。設計安全率は未確定。class=" & P3SrmTrialClassification & ";cause=" & P3FailureKind
-      P6SolverEvent "FIXED_FS_REJECT", P3SrmNote
+      If P3SrmTrialClassification = "PROBE_NONCONVERGED" Then
+        P3SrmNote = "固定Fs=" & Format$(fsValue, "0.000") & " " & P3SrmTrialFailNote
+        P6SolverEvent "FIXED_FS_PROBE_ONLY", P3SrmNote
+      Else
+        P6SolverEvent "FIXED_FS_REJECT", P3SrmNote
+      End If
     End If
     Exit Function
   End If
