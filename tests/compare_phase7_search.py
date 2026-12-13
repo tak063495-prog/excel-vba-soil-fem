@@ -24,7 +24,7 @@ def match(a, b):
     return math.isclose(float(a), float(b), rel_tol=0, abs_tol=1e-10)
 
 
-def check(folder, expect=None):
+def check(folder, expect=None, *, full=False):
     meta = settings(folder / "stg02_SRM/meta.txt")
     info = settings(folder / "perf_summary.txt")
     assert meta["STATUS"] == "SUCCESS" and meta["SRM_REQUEST"].startswith("SRM_REQUEST_V5;")
@@ -34,10 +34,22 @@ def check(folder, expect=None):
     assert info["NativeDLL"] == "VBA(OFF_SELECTED);band_fast=VBA(OFF_SELECTED)"
     assert info["NativeMat"] == "VBA(OFF_SELECTED)"
     log = read_csv(folder / "run.log", named=False)
-    assert any(len(r) > 10 and r[9] == "LOAD" and "STG01_GRAVITY" in r[10].upper() for r in log)
     trials = [r for r in log if len(r) > 10 and r[2] == "SRM試行" and r[9] in {"TRY", "PASS", "FAIL"}]
     perf = read_csv(folder / "perf_summary.csv")
     groups = [list(rows) for _, rows in groupby(read_csv(folder / "increment_summary.csv"), lambda x: x["trial_id"])]
+    assert trials
+    search_start = trials[0]
+    results, passed, failed = [], [], []
+    if full:
+        if __package__:
+            from .compare_phase7_full import prepare_full
+        else:
+            from compare_phase7_full import prepare_full
+        trials, perf, groups, gravity, reuse = prepare_full(folder, log, trials, perf, groups, info)
+        results.append(reuse)
+        passed.append(1.0)
+    else:
+        assert any(len(r) > 10 and r[9] == "LOAD" and "STG01_GRAVITY" in r[10].upper() for r in log)
     events = []
     for event in read_csv(folder / "solver_events.csv"):
         name = event["event"]
@@ -49,7 +61,6 @@ def check(folder, expect=None):
             events[-1].append(event)
     assert len(trials) == 2 * len(perf) and len(groups) == len(perf) == len(events) > 0
     assert len(set(g[0]["trial_id"] for g in groups)) == len(groups)
-    results, passed, failed = [], [], []
     for index, (attempts, stream, row) in enumerate(zip(groups, events, perf)):
         start, end = trials[2*index:2*index+2]
         fs = float(attempts[0]["fs"])
@@ -79,6 +90,9 @@ def check(folder, expect=None):
         deferred = stop and plan["defer"] == "True"
         assert names.count("P7_SEARCH_DEFER") == names.count("P7_PROGRESS_STOP") == int(deferred)
         assert names.count("P7_SEARCH_CONFIRM") == int(stop and not deferred)
+        if deferred:
+            assert index + 1 < len(groups)
+            assert passed and max(passed) < float(groups[index+1][0]["fs"]) < fs
         classification = row["trial_classification"]
         load = steps[-1][0] if steps else 0.
         assert (end[9] == "PASS") == match(load, 1) == (classification == "CONVERGED")
@@ -98,6 +112,8 @@ def check(folder, expect=None):
         assert int(row["newton"]) == newton and int(row["inc"]) == len(steps) and int(row["factor"]) == factors
         results.append(dict(fs=fs, classification=classification, seconds=seconds, accepted=len(steps),
                             load_pct=100*load, newton=newton, factorizations=factors, candidate=candidate,
+                            deferred=deferred, continued=stop and not deferred,
+                            next_fs=float(groups[index+1][0]["fs"]) if index+1 < len(groups) else None,
                             windows=len(windows), relative_residual=float(attempts[-1]["relative_residual"]),
                             cutbacks=sum(x["outcome"] == "CUTBACK" for x in attempts)))
     low, high, mid, width, flag, kind, count = meta["FOS"].split(",")
@@ -113,8 +129,11 @@ def check(folder, expect=None):
         assert kind == "LOWER_BOUND" and flag == "0" and not failed and match(low, policy["fmax"])
     if expect is not None:
         assert kind == "NUMERICAL_BRACKET" and match(low, expect[0]) and match(high, expect[1]), meta["FOS"]
-    return dict(mode=mode, interpretation=kind, lower=float(low), upper=float(high) if flag == "1" else None,
-                seconds=elapsed_seconds(trials[0], trials[-1]), trials=results)
+    report = dict(mode=mode, interpretation=kind, lower=float(low), upper=float(high) if flag == "1" else None,
+                  seconds=elapsed_seconds(search_start, trials[-1]), trials=results)
+    if full:
+        report["gravity"] = gravity
+    return report
 
 
 if __name__ == "__main__":

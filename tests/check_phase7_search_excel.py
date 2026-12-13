@@ -11,6 +11,7 @@ import tempfile
 
 import win32com.client
 from check_embedded_sources import normalize
+from compare_phase7_full import check as audit_full
 from compare_phase7_search import check as audit_search
 
 VBA = Path(__file__).resolve().parents[1] / "src/vba"
@@ -126,6 +127,13 @@ def run(fixture, folder):
         ]:
             r, events, tries = trial(mode, frame=frame, scan=scan)
             assert r[0] == expected and not tries, r
+
+        # Empty EXPORT_LOAD must compute gravity here, even with old output present.
+        r, events, tries = trial("STOP", "FRESH", frame="")
+        assert r[:2] == ["PASS", "LOWER_BOUND"] and tries == [1., 1.1, 1.2, 1.3], r
+        full = audit_full(out)
+        assert full["gravity"]["load_pct"] == 100 and full["trials"][0]["classification"] == "PASS_REUSED"
+        assert full["mode"] == "STOP" and full["upper"] is None and len(full["trials"]) == len(tries)
 
         # Replace only the input to the detector and the final solver verdict.
         needle = "  P7ReplayFixedTrial = P3ReplayStages(P3SrmReplayLimit)"
