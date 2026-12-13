@@ -2,6 +2,7 @@ Option Explicit
 
 Private mAccelAttemptFailure As String
 Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean
+Private mP7History(1 To 19) As Double, mP7HistoryCount As Long, mP7Collect As Boolean
 Private mAcceptedStaticResume As Boolean
 Private mSrmWaterState As Object
 Private mLineSearchFailure As String, mLineSearchTries As Long, mLineSearchMaterialRejects As Long
@@ -3005,7 +3006,14 @@ Private Function P3ApplyLineSearch(ByRef incrementBase() As Double, ByRef target
       correctionAccepted = False
       If P3IncrementPotential(incrementBase, targetForce, potentialTrial) Then
         correctionAccepted = (potentialTrial <= potentialBefore + 0.0001 * alpha * potentialSlope)
-        If correctionAccepted Then P6SolverEvent "INCREMENT_POTENTIAL_DESCENT", "alpha=" & CStr(alpha) & ";dpotential=" & CStr(potentialTrial - potentialBefore) & ";slope=" & CStr(potentialSlope) & ";relative_residual=" & CStr(RelativeResidualFree)
+        If correctionAccepted Then
+          ' Match the event stream: no initial state, rejected directions or duplicate recovery events.
+          If mP7Collect And mP7HistoryCount < 19 Then
+            mP7HistoryCount = mP7HistoryCount + 1
+            mP7History(mP7HistoryCount) = RelativeResidualFree
+          End If
+          P6SolverEvent "INCREMENT_POTENTIAL_DESCENT", "alpha=" & CStr(alpha) & ";dpotential=" & CStr(potentialTrial - potentialBefore) & ";slope=" & CStr(potentialSlope) & ";relative_residual=" & CStr(RelativeResidualFree)
+        End If
       End If
     End If
     If correctionAccepted Then
@@ -3200,10 +3208,38 @@ Private Function P7ProbeDepth(ByVal firstBest As Double, ByVal firstEnd As Doubl
   Loop
   If depth > 1 Then P7ProbeDepth = depth
 End Function
+Private Function P7Median5(ByRef history() As Double, ByVal startAt As Long) As Double
+  Dim v(0 To 4) As Double, i As Long, j As Long, temp As Double
+  For i = 0 To 4
+    v(i) = history(startAt + i)
+    For j = i To 1 Step -1
+      If v(j - 1) <= v(j) Then Exit For
+      temp = v(j): v(j) = v(j - 1): v(j - 1) = temp
+    Next j
+  Next i
+  P7Median5 = v(2)
+End Function
+
+' A missing/invalid history must never authorize a shortcut.
+Private Function P7MedianRatio(ByRef history() As Double, ByVal n As Long) As Double
+  Dim i As Long, refMedian As Double, recentMedian As Double
+  If n < 19 Then Exit Function
+  For i = 1 To 19
+    If Not P2IsFinite(history(i)) Or history(i) <= 0# Then Exit Function
+  Next i
+  refMedian = P7Median5(history, 6)
+  recentMedian = P7Median5(history, 15)
+  If refMedian < 1# Then
+    If recentMedian > refMedian * 1E+300 Then Exit Function
+  End If
+  P7MedianRatio = recentMedian / refMedian
+End Function
+
 ' A shortened retry can only schedule a smaller load, never decide the Fs result.
 Private Function P7EarlyDepth(ByVal iter As Long, ByVal matches As Long, ByVal lastBest As Long, _
     ByVal firstBest As Double, ByVal firstEnd As Double, ByVal best As Double, _
-    ByVal residual As Double, ByVal previous As Double, ByVal h As Double) As Long
+    ByVal residual As Double, ByVal previous As Double, ByVal h As Double, ByVal medianRatio As Double) As Long
+  If Not P2IsFinite(medianRatio) Or medianRatio < 1# Then Exit Function
   If iter < 20 Or iter >= P3_MAX_GLOBAL_ITERATIONS - 5 Then Exit Function
   If matches < 12 Or iter - lastBest < 6 Or residual < previous Then Exit Function
   If best <= 4# * P3_ENGINEERING_RESIDUAL Or residual < 2# * best Then Exit Function
@@ -3216,6 +3252,7 @@ Private Function P3RunLoadStages() As Boolean
   Dim probeStage As Boolean, probeDepth As Long, earlyDepth As Long
   Dim samples(0 To P3_MAX_GLOBAL_ITERATIONS) As Double, matched As Long
   Dim bestIter As Long, prevSample As Double, prefixOk As Boolean
+  Dim medianRatio As Double, medianLogged As Boolean
   Dim seedDepth As Long
   Dim firstBest As Double, firstEnd As Double, attemptBest As Double
   Dim targetForce() As Double, incrementBase() As Double, internalForce() As Double
@@ -3333,7 +3370,7 @@ Private Function P3RunLoadStages() As Boolean
     StepRecoveryResetStage baseStepSize
     retryCount = 0
     firstBest = 0#: firstEnd = 0#
-    If probeStage Then P6SolverEvent "P7_ACTIVE", "policy=PROBE;early=ON;factor=EXACT;fs=" & CStr(P3CurrentStrengthFactor)
+    If probeStage Then P6SolverEvent "P7_ACTIVE", "policy=PROBE;early=ON;factor=EXACT;median=15-19/6-10;fs=" & CStr(P3CurrentStrengthFactor)
     Do While stageFactor < 1# - 0.000000000001
       targetFactor = stageFactor + stepSize
       If targetFactor > 1# Then targetFactor = 1#
@@ -3351,6 +3388,8 @@ Private Function P3RunLoadStages() As Boolean
       AdaptiveBeginIncrement stageFactor, targetFactor
 P3RetrySameIncrement:
       attemptBest = 1E+100
+      mP7Collect = probeStage: mP7HistoryCount = 0
+      medianRatio = 0#: medianLogged = False: probeDepth = 1
       earlyDepth = 0: matched = 0: bestIter = 0: prevSample = 0#: prefixOk = True
       If mP7ProbeEnabled Then P7CacheAttempt (stageId = 1 And stageFactor = 0# And Not hasPrescribedDisp)
       StepRecoveryBeginAttempt
@@ -3439,12 +3478,19 @@ P3RetrySameIncrement:
             Exit Do
           End If
         End If
+        If probeStage And Not medianLogged And mP7HistoryCount = 19 Then
+          medianRatio = P7MedianRatio(mP7History, mP7HistoryCount)
+          medianLogged = True
+          P6SolverEvent "P7_MEDIAN", "iteration=" & CStr(localIteration) & ";retry=" & CStr(retryCount) & _
+              ";D=" & CStr(medianRatio) & ";prefix=" & CStr(Abs(CLng(prefixOk))) & ";matched=" & CStr(matched)
+        End If
         If probeStage And retryCount = 1 And prefixOk And Not predictorUsed And Not accelerationRetried Then
           If boundaryOk And Not P3UserCancel And Not P3SearchFatal And Not NewtonProgressReduction(RelativeResidualFree, prevSample) Then
-            earlyDepth = P7EarlyDepth(localIteration, matched, bestIter, firstBest, firstEnd, attemptBest, RelativeResidualFree, prevSample, stepSize)
+            earlyDepth = P7EarlyDepth(localIteration, matched, bestIter, firstBest, firstEnd, attemptBest, RelativeResidualFree, prevSample, stepSize, medianRatio)
             If earlyDepth > 1 Then
               mAccelAttemptFailure = "P7_EARLY_CUTBACK"
-              P6SolverEvent "P7_EARLY_CUTBACK", "iteration=" & CStr(localIteration) & ";matched=" & CStr(matched) & ";best=" & CStr(attemptBest)
+              P6SolverEvent "P7_EARLY_CUTBACK", "iteration=" & CStr(localIteration) & ";matched=" & CStr(matched) & ";best=" & CStr(attemptBest) & _
+                  ";D=" & CStr(medianRatio) & ";since_best=" & CStr(localIteration - bestIter) & ";rebound=" & CStr(RelativeResidualFree / attemptBest)
               SetAnalysisFailure RESULT_NONCONVERGED, "P7 provisional cutback", vbObjectError + 3202, -1, -1, CurrentIncrement, CurrentIteration
               Exit Do
             End If
@@ -3597,6 +3643,7 @@ P3NextGlobalIteration:
           P6SolverEvent "TENSION_APEX_ITERATION", "relative_residual=" & CStr(RelativeResidualFree) & ";correction=" & CStr(correctionRatio) & ";lambda=" & CStr(targetFactor) & ";elastic_correction=" & CStr(P3IncoElasticCorrection)
         End If
       Loop
+      mP7Collect = False
       IncrementLogCorrectionRatio correctionRatio, (localIteration > 0)
       If converged Then
         recoveryRatio = StepRecoveryAccepted(localIteration, targetFactor - stageFactor, stepSize, targetFactor, _
@@ -3770,7 +3817,8 @@ P3NextGlobalIteration:
           ElseIf retryCount = 1 Then
             firstBest = attemptBest
             firstEnd = P3FailureResidual
-          Else
+          ElseIf prefixOk And matched >= 12 And medianRatio >= 1# And localIteration - bestIter >= 6 Then
+            ' A full-budget failure must not bypass the history or median guards.
             probeDepth = P7ProbeDepth(firstBest, firstEnd, attemptBest, P3FailureResidual, stepSize)
           End If
           If retryCount = 2 Then
@@ -4907,7 +4955,7 @@ End Function
 
 Private Function P7ReplayFixedTrial(ByRef shortened As Boolean) As Boolean
   shortened = False
-  mP7ProbeEnabled = False: mP7ProbeUsed = False
+  mP7ProbeEnabled = False: mP7ProbeUsed = False: mP7Collect = False
   If UCase$(Trim$(P6ReadTextSetting("SRM_CUTBACK_MODE", "OFF"))) = "PROBE" Then
     If P6ReadSetting("SRM_FIXED_FS", 0#) > 0# And P3FlowPolicyIsDavis() And Not FSActive And _
        Not P6MixedUP And Not P6ConsolActive And Not P3HasJointElements And P3SrmReplayStart = 0 And P3SrmReplayLimit = 1 Then
@@ -4917,7 +4965,7 @@ Private Function P7ReplayFixedTrial(ByRef shortened As Boolean) As Boolean
   P7CacheReset mP7ProbeEnabled
   P7ReplayFixedTrial = P3ReplayStages(P3SrmReplayLimit)
   P7CacheReset False
-  mP7ProbeEnabled = False
+  mP7ProbeEnabled = False: mP7Collect = False
   ' Do not run a second gravity history to recheck a shortened trial.
   ' An omitted attempt might have converged. Keep its verdict separate.
   If mP7ProbeUsed And Not P7ReplayFixedTrial And ResultStatus = RESULT_NONCONVERGED Then

@@ -13,10 +13,14 @@ def function(name):
     return ENGINE[start:ENGINE.index("End Function", start) + len("End Function")]
 
 
+def public_function(name):
+    return function(name).replace("Private Function", "Public Function", 1)
+
+
 # The stage stub simulates a failed probe, successful probe, fatal exit or
 # baseline result. Track execution order and prohibit a second probe.
 STUB = """
-Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean
+Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean, mP7Collect As Boolean
 Private FSActive As Boolean, P6MixedUP As Boolean, P6ConsolActive As Boolean
 Private P3HasJointElements As Boolean, P3SrmReplayStart As Long, P3SrmReplayLimit As Long
 Private ResultStatus As String, AnalysisErrorNumber As Long, P3FailureKind As String
@@ -77,6 +81,36 @@ Public Function ReplayCase(ByVal selection As String, ByVal kind As String) As S
   End If
   ReplayCase = calls
 End Function
+
+Public Function MedianCase(ByVal kind As Long) As Double
+  Dim a(1 To 19) As Double, i As Long
+  For i = 1 To 19: a(i) = i: Next i
+  If kind = 1 Then a(19) = 0#
+  If kind = 2 Then a(10) = 0#
+  If kind = 6 Then
+    MedianCase = P7MedianRatio(a, 18)
+    Exit Function
+  End If
+  If kind = 7 Then a(16) = -1#
+  If kind = 8 Then a(9) = 1E+301
+  If kind = 3 Then
+    For i = 15 To 19: a(i) = 7.992: Next i
+  End If
+  If kind = 4 Then
+    For i = 15 To 19: a(i) = 8#: Next i
+  End If
+  If kind = 5 Then
+    For i = 15 To 19: a(i) = 8.008: Next i
+  End If
+  MedianCase = P7MedianRatio(a, 19)
+End Function
+
+Public Function WindowCase() As Double
+  Dim a(1 To 19) As Double, i As Long
+  For i = 1 To 19: a(i) = i: Next i
+  a(6) = 5#: a(7) = 1#: a(8) = 4#: a(9) = 2#: a(10) = 3#
+  WindowCase = P7Median5(a, 6)
+End Function
 """
 
 
@@ -85,8 +119,10 @@ def main():
                  for key in ("P3_MAX_GLOBAL_ITERATIONS", "P3_ENGINEERING_RESIDUAL", "P3_MAX_STEP_RETRIES", "P3_MIN_STEP_FACTOR")]
     src = "\n".join(["Option Explicit", *constants, STUB,
                      function("P7ProbeDepth").replace("Private Function", "Public Function"),
-                     function("P7SeedDepth").replace("Private Function", "Public Function"),
-                     function("P7EarlyDepth").replace("Private Function", "Public Function"),
+                     public_function("P7SeedDepth"),
+                     public_function("P7Median5"),
+                     public_function("P7MedianRatio"),
+                     public_function("P7EarlyDepth"),
                      function("P7ReplayFixedTrial"),
                      ENGINE[ENGINE.index("Public Function P3SrmFailureClass("):].split("End Function", 1)[0] + "End Function"])
     app = win32com.client.DispatchEx("Excel.Application")
@@ -106,14 +142,25 @@ def main():
             assert got == expected, (best, end, h, got)
         for hint, exp in [(0.0, 0), (0.05, 1), (0.1, 0), (0.0000001, 0)]:
             assert app.Run(prefix + "P7SeedDepth", 0.1, hint) == exp
+        assert app.Run(prefix + "WindowCase") == 3.0
+        assert abs(app.Run(prefix + "MedianCase", 0) - 2.125) < 1e-12
+        for kind in (1, 2, 6, 7, 8):
+            assert app.Run(prefix + "MedianCase", kind) == 0.0
+        assert app.Run(prefix + "MedianCase", 3) < 1.0
+        assert app.Run(prefix + "MedianCase", 4) == 1.0
+        assert app.Run(prefix + "MedianCase", 5) > 1.0
         for it, count, best_at, current, prev, expected in [
             (21, 19, 14, 0.004, 0.003, 7), (19, 17, 12, 0.004, 0.003, 0),
             (22, 11, 13, 0.004, 0.003, 0), (23, 19, 19, 0.004, 0.003, 0),
             (25, 22, 16, 0.002, 0.003, 0), (46, 42, 31, 0.004, 0.003, 0),
         ]:
             got = app.Run(prefix + "P7EarlyDepth", it, count, best_at, 0.00163,
-                          0.03978, 0.000815, current, prev, 0.05)
+                          0.03978, 0.000815, current, prev, 0.05, 1.0)
             assert got == expected, (it, count, best_at, current, prev, got)
+        for median_ratio, expected in ((0, 0), (0.999, 0), (1.0, 7), (1.001, 7), (1e301, 0)):
+            got = app.Run(prefix + "P7EarlyDepth", 21, 19, 14, 0.00163,
+                          0.03978, 0.000815, 0.004, 0.003, 0.05, median_ratio)
+            assert got == expected, (median_ratio, got)
         for selection, kind, expected in [
             ("", "PASS", "B+"), ("OFF", "PASS", "B+"), ("PROBE", "SEARCH", "B+"),
             ("PROBE", "INCO", "B+"), ("PROBE", "WATER", "B+"), ("PROBE", "PASS", "P+"),
@@ -126,7 +173,7 @@ def main():
         ]:
             got = app.Run(prefix + "ReplayCase", selection, kind)
             assert got == expected, (selection, kind, got)
-        print("PASS: 4 seed cases, 6 cutback decisions, 6 early exits/guards, 12 single-pass scenarios", flush=True)
+        print("PASS: 4 seed cases, median windows/ratios, 6 cutback decisions, 6 early exits/guards, 12 single-pass scenarios", flush=True)
     finally:
         if book is not None:
             book.Close(False)
