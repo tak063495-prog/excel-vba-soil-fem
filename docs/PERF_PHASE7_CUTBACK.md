@@ -9,11 +9,68 @@
 |---|---|---|
 | SRM_CUTBACK_MODE | OFF | PROBE のときだけ以下の機能を使う |
 | SRM_PREV_ACCEPTED_STEP | 0 | 先行Fsの初回受理増分を荷重比で与える。5%なら0.05 |
+| SRM_PROGRESS_MODE | OFF | 受理後の荷重停滞を監視する。OBSERVE は記録のみ、STOP は低荷重での停止を許可する |
 | SRM_CACHE_MIB | 512 | 64ビットのVBA版で保持する行列と分解結果の合計上限。0で停止、上限12288 MiB |
 
 固定Fs、DAVIS、先行ステージが自重1つだけの再載荷が対象。探索、固定応力連成、
 混合u-p、圧密、ジョイント、強制変位、水の段階載荷、途中の原点からの再生を除く。
-初回の増分が受理された後は新しい試行を短縮しない。
+初回増分の短縮と、受理後の進捗監視は別々に制御する。SRM_PROGRESS_MODE が未指定・
+OFF・未知の値なら、初回受理後は従来どおり最後まで計算する。
+
+## 受理後の荷重停滞監視
+
+`SRM_CUTBACK_MODE=PROBE` の対象ステージでのみ使用できる。「設定」シートが非表示の場合、
+対象ブックでVBAのイミディエイトウィンドウから次の2行で設定できる。
+固定Fsなど、上記の適用条件も満たす必要がある。
+
+~~~vb
+FEMWriteTextSetting "SRM_CUTBACK_MODE", "PROBE"
+FEMWriteTextSetting "SRM_PROGRESS_MODE", "OBSERVE"
+~~~
+
+### 実行順序
+
+1. 初回受理時の荷重幅 h₁ を基準にし、それまでの反復を除く。第2～9、10～17、18～25
+   増分のように、重複しない8受理増分で評価する。直前の受理から今回の受理までの
+   Newtonカウンタの差には、棄却試行と同一目標での再試行を含める。進捗は受理した荷重差だけを足す。
+2. 区間荷重差 G ≤ 0.001、Newton回数 N > 0、G/N ≤ 0.00001、
+   後半4件の幅の中央値 ≤ h₁/8、かつ8件中6件以上で受理残差が
+   P3_ENGINEERING_RESIDUAL の1/4以上なら停滞候補。λ＝1が全荷重である。
+3. 末尾2件で幅がともに h₁/4 以上、または受理残差がともに許容値の1/10以下なら
+   回復を優先する。いずれかの条件が外れた区間でも連続数と反復数の集計を解除する。
+   不正値、荷重の非増加、カウンタの逆転を検出したらそのステージの監視を無効化する。
+4. 最初の該当区間で WATCH、連続2区間で CONFIRM。3区間以上連続し、直近3区間で
+   100反復以上なら初めて停止候補となる。λ ≤ 0.01 で WOULD_STOP、
+   0.01 < λ < 0.99 では SIGNAL_ONLY とする。λ ≥ 0.99、全荷重到達、中断、致命エラーを優先する。
+5. OBSERVE では WOULD_STOP でも計算を継続する。STOP では WOULD_STOP を検出した
+   受理増分を保存した直後に試行を終了する。候補は1回だけ通知し、継続する場合は PERSIST を出す。
+   比較のために増分を強制的に半減したり通常経路を再実行したりしない。
+
+### ログと判定
+
+solver_events.csv の P7_PROGRESS_ACTIVE にモードと元のFsを、P7_PROGRESS_WINDOW に
+判定、受理番号の範囲、累積荷重、G、N、G/N、幅比、残差該当数、回復有無、連続数と直近の反復数を記録する。
+Fsの小数第4位以降は increment_summary.csv の fs または ACTIVE の詳細で確認する。
+run.log の Fs 表示は小数第3位までに丸められる。
+
+早期終了時は P7_PROGRESS_STOP と FIXED_FS_PROGRESS_STOP を記録する。
+run.log の FAIL は全荷重に到達していない試行の終了を示す。
+`trial_classification=LOW_LOAD_PROGRESS`、`failure_kind=ACCEPTED_PROGRESS_STALL` の場合は
+最後の増分自体は ACCEPT で、後続の収束可否は未判定。物理破壊や安全率の上限として扱わず、
+未収束試行の再利用からも除く。全荷重の結果が必要な場合は OBSERVE または OFF を使う。
+このしきい値は EXSSAS 1m 向けの実験値で、長い停滞の後に回復する可能性がある。
+
+### 回帰確認
+
+- `py tests/check_phase7_progress_excel.py` で本体の監視部分を一時ブックに読み込み、
+  無効値、回復、カウンタ、負荷範囲、各モードを検証する。
+  `--replay <設計版のCSVフォルダ>` を加えると attempts.csv、windows.csv、results.csv
+  を使い、過去の履歴から再計算したVBAの判定と指標を比較する。
+- `py tests/check_phase7_cutback_excel.py` と `py tests/check_phase7_factor_excel.py` で
+  初回経路、終了分類、分解の再利用を検証する。
+- `py tests/compare_phase7_progress.py <解析出力フォルダ> --mode OBSERVE --fs 1.275`
+  で、1回の固定Fs試行について増分履歴から判定を再計算し、ログと照合する。
+  モードは OFF、OBSERVE、STOP に対応する。
 
 ## 増分選択と再確認
 

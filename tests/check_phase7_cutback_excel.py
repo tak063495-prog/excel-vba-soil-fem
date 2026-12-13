@@ -59,6 +59,11 @@ Private Function P3ReplayStages(n)
     mP7ProbeUsed = scenario <> "NO_JUMP"
     If scenario = "CANCEL" Then AnalysisErrorNumber = 18
     ResultStatus = RESULT_NONCONVERGED
+    If scenario = "STALL" Or scenario = "CANCEL_STALL" Or scenario = "FALSE_STALL" Then
+      P3FailureKind = "ACCEPTED_PROGRESS_STALL"
+      If scenario <> "FALSE_STALL" Then AnalysisErrorNumber = vbObjectError + 3288
+      If scenario = "CANCEL_STALL" Then AnalysisErrorNumber = 18
+    End If
     If scenario = "ERROR" Then ResultStatus = "RUNTIME"
     P3ReplayStages = scenario = "PASS"
   Else
@@ -168,12 +173,15 @@ def main():
             ("PROBE", "FAIL", "P/PROBE_NONCONVERGED"),
             ("PROBE", "CANCEL", "P/NUMERICAL_FAILURE"),
             ("PROBE", "ERROR", "P/NUMERICAL_FAILURE"),
+            ("PROBE", "STALL", "P/LOW_LOAD_PROGRESS"),
+            ("PROBE", "CANCEL_STALL", "P/NUMERICAL_FAILURE"),
+            ("PROBE", "FALSE_STALL", "P/NUMERICAL_FAILURE"),
             ("PROBE", "NO_PLASTIC", "P/NUMERICAL_FAILURE"),
             ("PROBE", "NO_JUMP", "P/NONCONVERGENCE_BOUNDARY"),
         ]:
             got = app.Run(prefix + "ReplayCase", selection, kind)
             assert got == expected, (selection, kind, got)
-        print("PASS: 4 seed cases, median windows/ratios, 6 cutback decisions, 6 early exits/guards, 12 single-pass scenarios", flush=True)
+        print("PASS: 4 seed cases, median windows/ratios, 6 cutback decisions, 6 early exits/guards, 15 single-pass scenarios", flush=True)
     finally:
         if book is not None:
             book.Close(False)

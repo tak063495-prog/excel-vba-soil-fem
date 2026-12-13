@@ -3,6 +3,22 @@ Option Explicit
 Private mAccelAttemptFailure As String
 Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean
 Private mP7History(1 To 19) As Double, mP7HistoryCount As Long, mP7Collect As Boolean
+' BEGIN_P7_PROGRESS_DECLARATIONS
+Private Type P7ProgressState
+  mode As String
+  accepted As Long
+  previousLambda As Double
+  previousNewton As Long
+  firstStep As Double
+  h(1 To 8) As Double
+  residual(1 To 8) As Double
+  windowNewton As Long
+  costs(1 To 3) As Long
+  streak As Long
+  reported As Boolean
+End Type
+Private mP7Progress As P7ProgressState
+' END_P7_PROGRESS_DECLARATIONS
 Private mAcceptedStaticResume As Boolean
 Private mSrmWaterState As Object
 Private mLineSearchFailure As String, mLineSearchTries As Long, mLineSearchMaterialRejects As Long
@@ -678,6 +694,10 @@ Private Sub P3RecordRejectedAttempt(ByVal lambdaTarget As Double, ByVal correcti
 End Sub
 
 Public Function P3SrmFailureClass(Optional ByVal shortened As Boolean = False) As String
+  If ResultStatus = RESULT_NONCONVERGED And AnalysisErrorNumber = vbObjectError + 3288 And P3FailureKind = "ACCEPTED_PROGRESS_STALL" Then
+    P3SrmFailureClass = "LOW_LOAD_PROGRESS"
+    Exit Function
+  End If
   ' A solver/material/capacity failure is not evidence of a physical SRM limit.
   If ResultStatus = RESULT_NONCONVERGED And AnalysisErrorNumber <> 18 And _
      P2IsFinite(P3FailureResidual) And P2IsFinite(P3FailureLinearResidual) And _
@@ -3248,7 +3268,135 @@ Private Function P7EarlyDepth(ByVal iter As Long, ByVal matches As Long, ByVal l
 End Function
 ' END_P7_PROBE
 
+' BEGIN_P7_PROGRESS_FUNCTIONS
+Private Sub P7ProgressReset(ByVal mode As String, ByVal totalNewton As Long)
+  Dim blank As P7ProgressState
+  mP7Progress = blank
+  mode = UCase$(Trim$(mode))
+  If mode <> "OBSERVE" And mode <> "STOP" Then Exit Sub
+  If totalNewton < 0 Then Exit Sub
+  mP7Progress.mode = mode
+  mP7Progress.previousNewton = totalNewton
+End Sub
+
+Private Function P7ProgressMedianTail() As Double
+  Dim i As Long, j As Long, x As Double, a(1 To 4) As Double
+  For i = 1 To 4
+    x = mP7Progress.h(4 + i)
+    j = i
+    Do While j > 1
+      If a(j - 1) <= x Then Exit Do
+      a(j) = a(j - 1)
+      j = j - 1
+    Loop
+    a(j) = x
+  Next i
+  P7ProgressMedianTail = 0.5 * (a(2) + a(3))
+End Function
+
+' Only committed steps advance the window. Counter differences include every
+' rejected attempt and same-target retry since the preceding accepted load.
+Private Function P7ProgressAccept(ByVal lambdaNow As Double, ByVal totalNewton As Long, ByVal relRes As Double) As Boolean
+  Dim j As Long, i As Long, nearCount As Long, work As Long
+  Dim gain As Double, velocity As Double, widthRatio As Double
+  Dim recovered As Boolean, hit As Boolean, decision As String, velocityText As String
+  With mP7Progress
+    If Len(.mode) = 0 Then Exit Function
+    If Not P2IsFinite(lambdaNow) Or Not P2IsFinite(relRes) Then GoTo InvalidSample
+    If lambdaNow <= .previousLambda Or lambdaNow > 1# + 0.000000000001 Or relRes < 0# Then GoTo InvalidSample
+    If totalNewton < .previousNewton Then GoTo InvalidSample
+    If lambdaNow >= 0.99 Then
+      .mode = vbNullString
+      Exit Function
+    End If
+    .accepted = .accepted + 1
+    If .accepted = 1 Then
+      If lambdaNow < 1E-250 Then GoTo InvalidSample
+      .firstStep = lambdaNow
+      .previousLambda = lambdaNow
+      .previousNewton = totalNewton
+      Exit Function
+    End If
+    j = 1 + ((.accepted - 2) Mod 8)
+    .h(j) = lambdaNow - .previousLambda
+    .residual(j) = relRes
+    .windowNewton = .windowNewton + (totalNewton - .previousNewton)
+    .previousLambda = lambdaNow
+    .previousNewton = totalNewton
+    If j < 8 Then Exit Function
+
+    For i = 1 To 8
+      gain = gain + .h(i)
+      If .residual(i) >= 0.25 * P3_ENGINEERING_RESIDUAL Then nearCount = nearCount + 1
+    Next i
+    velocityText = "NA"
+    If .windowNewton > 0 Then
+      velocity = gain / .windowNewton
+      velocityText = CStr(velocity)
+    End If
+    widthRatio = P7ProgressMedianTail() / .firstStep
+    recovered = (.h(7) >= .firstStep / 4# And .h(8) >= .firstStep / 4#) Or _
+        (.residual(7) <= 0.1 * P3_ENGINEERING_RESIDUAL And .residual(8) <= 0.1 * P3_ENGINEERING_RESIDUAL)
+    hit = gain <= 0.001 And .windowNewton > 0 And velocity <= 0.00001 And _
+        widthRatio <= 0.125 And nearCount >= 6 And Not recovered
+    If hit Then
+      .streak = .streak + 1
+      .costs(1) = .costs(2): .costs(2) = .costs(3): .costs(3) = .windowNewton
+      work = .costs(1) + .costs(2) + .costs(3)
+      If .streak >= 3 And work >= 100 Then
+        If .reported Then
+          decision = "PERSIST"
+        Else
+          .reported = True
+          If lambdaNow <= 0.01 Then
+            decision = "WOULD_STOP"
+            P7ProgressAccept = (.mode = "STOP")
+          Else
+            decision = "SIGNAL_ONLY"
+          End If
+        End If
+      ElseIf .streak = 1 Then
+        decision = "WATCH"
+      Else
+        decision = "CONFIRM"
+      End If
+    Else
+      .streak = 0
+      .costs(1) = 0: .costs(2) = 0: .costs(3) = 0
+      decision = "CLEAR"
+    End If
+    P6SolverEvent "P7_PROGRESS_WINDOW", "event=" & decision & ";mode=" & .mode & ";version=1;first=" & CStr(.accepted - 7) & _
+        ";last=" & CStr(.accepted) & ";lambda=" & CStr(lambdaNow) & ";h1=" & CStr(.firstStep) & _
+        ";gain=" & CStr(gain) & ";newton=" & CStr(.windowNewton) & ";per_newton=" & velocityText & _
+        ";step_ratio=" & CStr(widthRatio) & ";near=" & CStr(nearCount) & ";recover=" & CStr(recovered) & _
+        ";streak=" & CStr(.streak) & ";recent_newton=" & CStr(work)
+    .windowNewton = 0
+  End With
+  Exit Function
+InvalidSample:
+  P6SolverEvent "P7_PROGRESS_WINDOW", "event=INVALID;mode=" & mP7Progress.mode & ";version=1"
+  P7ProgressReset "OFF", 0
+End Function
+' END_P7_PROGRESS_FUNCTIONS
+
+Private Sub P7StopAfterCommit(ByVal lambdaNow As Double, ByVal correctionRatio As Double)
+  Dim i As Long
+  StepRecoveryTerminateWindow
+  P3ResetFailureDiagnostics
+  P3FailureKind = "ACCEPTED_PROGRESS_STALL"
+  P3FailureLambda = lambdaNow: P3FailureResidual = RelativeResidualFree
+  P3FailureCorrection = correctionRatio: P3FailureLinearResidual = P6IterativeLastResidual
+  P3FailurePlasticPoints = P3ActivePlasticPointCount
+  For i = 0 To lastDof
+    If Abs(TDisp(i)) > P3FailureMaxDisp Then P3FailureMaxDisp = Abs(TDisp(i))
+  Next i
+  P3SrmTrialFailNote = "荷重進捗停滞により打ち切り。最終受理荷重 " & Format$(lambdaNow * 100#, "0.000000") & "%。全荷重での収束は未判定。"
+  SetAnalysisFailure RESULT_NONCONVERGED, P3SrmTrialFailNote, vbObjectError + 3288, -1, -1, CurrentIncrement, CurrentIteration
+  P6SolverEvent "P7_PROGRESS_STOP", "cause=" & P3FailureKind & ";lambda=" & CStr(lambdaNow) & ";boundary=UNDETERMINED"
+End Sub
+
 Private Function P3RunLoadStages() As Boolean
+  Dim progressStage As Boolean
   Dim probeStage As Boolean, probeDepth As Long, earlyDepth As Long
   Dim samples(0 To P3_MAX_GLOBAL_ITERATIONS) As Double, matched As Long
   Dim bestIter As Long, prevSample As Double, prefixOk As Boolean
@@ -3357,6 +3505,13 @@ Private Function P3RunLoadStages() As Boolean
     P3CaptureStageStartDisp
     stageFactor = 0#
     probeStage = mP7ProbeEnabled And Not mP7ProbeUsed And P3SrmTrialRunning And stageId = 1 And Not hasPrescribedDisp
+    ' Capture eligibility before the first accepted increment disarms probeStage.
+    progressStage = False
+    If probeStage Then
+      P7ProgressReset P6ReadTextSetting("SRM_PROGRESS_MODE", "OFF"), P6PerfNewtonCount
+      progressStage = Len(mP7Progress.mode) > 0
+      If progressStage Then P6SolverEvent "P7_PROGRESS_ACTIVE", "mode=" & mP7Progress.mode & ";version=1;fs=" & CStr(P3CurrentStrengthFactor)
+    End If
     seedDepth = 0
     If probeStage Then
       seedDepth = P7SeedDepth(stepSize, P6ReadSetting("SRM_PREV_ACCEPTED_STEP", 0#))
@@ -3720,6 +3875,15 @@ P3NextGlobalIteration:
           IncrementLogFinish True, localIteration, "ACCEPT", -1#, logStepAction & "|STAGE_COMPLETE", ""
         Else
           IncrementLogFinish True, localIteration, "ACCEPT", stepSize, logStepAction, ""
+          If progressStage Then
+            If Not P3IsFatalFailure() And ResultStatus <> RESULT_MATERIAL_ERROR Then
+              If P7ProgressAccept(stageFactor, P6PerfNewtonCount, RelativeResidualFree) Then
+                ' The increment was committed. Do not roll it back or emit FINAL_FAILURE.
+                P7StopAfterCommit stageFactor, correctionRatio
+                Exit Function
+              End If
+            End If
+          End If
         End If
         If SuppressUserMessages Then SaveP0Progress "p3_" & CStr(stageId) & "_increment_" & CStr(P3SuccessfulIncrementCount)
       Else
@@ -5170,7 +5334,10 @@ Private Function P3RunStrengthReduction() As Boolean
       FSS = 0#: P3FosPass = 0#: P3FosFail = 0#: P3FosMid = 0#: P3FosWidth = 0#: P3FosBracket = False
       P3FosInterpretation = "UNDETERMINED"
       P3SrmNote = "固定Fs=" & Format$(fsValue, "0.000") & " の検証に失敗。設計安全率は未確定。class=" & P3SrmTrialClassification & ";cause=" & P3FailureKind
-      If P3SrmTrialClassification = "PROBE_NONCONVERGED" Then
+      If P3SrmTrialClassification = "LOW_LOAD_PROGRESS" Then
+        P3SrmNote = "固定Fs=" & CStr(fsValue) & " " & P3SrmTrialFailNote
+        P6SolverEvent "FIXED_FS_PROGRESS_STOP", P3SrmNote
+      ElseIf P3SrmTrialClassification = "PROBE_NONCONVERGED" Then
         P3SrmNote = "固定Fs=" & Format$(fsValue, "0.000") & " " & P3SrmTrialFailNote
         P6SolverEvent "FIXED_FS_PROBE_ONLY", P3SrmNote
       Else
