@@ -16,6 +16,13 @@ def main():
         start = source.index(header)
         return source[start:source.index(end, start) + len(end)]
 
+    load = block("Private Function P7LoadFactor", "End Function")
+    store = block("Private Sub P7StoreFactor", "End Sub")
+    compare = "        If .band(i, j) <> P6FactoredBand(i, j) Then Exit Function"
+    copy = "    .packed = P6Packed"
+    assert load.count(compare) == store.count(copy) == 1
+    load = load.replace(compare, "        If mInjectLoad <> 0 Then Err.Raise mInjectLoad\n" + compare)
+    store = store.replace(copy, "    If mInjectStore <> 0 Then Err.Raise mInjectStore\n" + copy)
     code = "\n".join([
         "Option Explicit",
         next(line for line in core.splitlines() if line.startswith("Public Const P3_MAX_GLOBAL_ITERATIONS ")),
@@ -23,6 +30,8 @@ def main():
         """
 Private P6Packed() As Double, P6FactoredBand() As Double, P6PackRowOff() As Long
 Private P6PackN As Long, P6PackBw As Long, P6BandSolveFailK As Long, P6BandFactorFailK As Long
+Private mInjectLoad As Long, mInjectStore As Long
+Public P6FactorReady As Boolean, P3UserCancel As Boolean, P3SearchFatal As Boolean
 Private Function P6ReadSetting(k, d)
   P6ReadSetting = d
 End Function
@@ -32,10 +41,11 @@ End Function
 Private Sub P6SolverEvent(k, v)
 End Sub
 """,
+        block("Private Sub P6RaiseUserCancel", "End Sub"),
         block("Public Sub P7CacheReset", "End Sub"),
         block("Public Sub P7CacheAttempt", "End Sub"),
-        block("Private Function P7LoadFactor", "End Function"),
-        block("Private Sub P7StoreFactor", "End Sub"),
+        load,
+        store,
         block("Private Sub P6EnsurePackStorage", "End Sub"),
         block("Private Sub P6BandBuildRowOff", "End Sub"),
         block("Private Sub P6PackBand", "End Sub"),
@@ -52,7 +62,7 @@ End Sub
         module.CodeModule.AddFromString(code)
         result = excel.Run("'" + book.Name + "'!P7CacheSelfTest")
         assert result == "PASS", result
-        print("PASS: packed LU, changed matrix/shape/tolerance, reuse, solve, reset")
+        print("PASS: packed LU, changed matrix/shape/tolerance, reuse, solve, reset, Err 7/18 during load and store")
     finally:
         if book is not None:
             book.Close(False)

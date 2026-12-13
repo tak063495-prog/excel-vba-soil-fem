@@ -4,7 +4,7 @@
 
 **[Phase 7 再開用ZIPをダウンロード（Excel 5冊・DLL・自重保存データ）](delivery/EXSSAS_1m_Phase7_DLL_159.zip?raw=true)**　／　[操作説明書 第38章（PDF・247～248ページ）](docs/manuals/2DSoilFEM_Manual_20261213.pdf?raw=true)　／　[判定条件とログの詳細](docs/PERF_PHASE7_CUTBACK.md)
 
-**Fs＝1.300を再試行する場合は `O13000/O13000.xlsm` を開きます。** [PR #159](https://github.com/tak063495-prog/excel-vba-soil-fem/pull/159) の修正を反映した5冊は、いずれも自重完了時点（`stg01_GRAVITY`）を読み込み、選んだ固定Fsだけを計算します。中断した反復は引き継ぎません。
+**Fs＝1.300を再試行する場合は `O13000/O13000.xlsm` を開きます。** [PR #159](https://github.com/tak063495-prog/excel-vba-soil-fem/pull/159) と [Issue #3の中断処理の修正](https://github.com/tak063495-prog/excel-vba-soil-fem/issues/3#issuecomment-7671311226) を反映した5冊は、いずれも自重完了時点（`stg01_GRAVITY`）を読み込み、選んだ固定Fsだけを計算します。中断した反復は引き継ぎません。
 
 | 固定Fs | 開くブック | 受理後の荷重停滞監視 | 用途・確認結果 |
 |---:|---|---|---|
@@ -26,7 +26,7 @@ Fs＝1.275の停止時の荷重は、全荷重の0.103941%と0.119880%でした�
 <details>
 <summary>ZIPの照合と旧版の記録</summary>
 
-Phase 7 ZIPのSHA-256は `b6f9c6a21e9c81e0aa3512c5551eca711471673cea990468c55439b4a5e2ff41` です。展開後の照合には同梱の `SHA256SUMS.txt` を使います。
+Phase 7 ZIPのSHA-256は `6dd3f5769d3338a3c3217b9dbd691312639d563a42f57477771ca4150df802b1` です。展開後の照合には同梱の `SHA256SUMS.txt` を使います。
 
 旧版（PR #145・DLLなし）の [再開用ZIPと実行ログ](delivery/EXSSAS_1m_VBA_resume_F130_20261213.zip?raw=true) ／ [当時の手順と試行結果](docs/EXSSAS_1M_RESUME_20261213.md)
 

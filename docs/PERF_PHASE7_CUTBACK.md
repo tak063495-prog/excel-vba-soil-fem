@@ -127,7 +127,10 @@ NATIVE_DLL=OFF の64ビットVBA版、NEWカーネルが対象。反復番号で
 ピボット許容値と境界条件適用後の全係数が一致する場合だけ、保存した分解結果を使う。
 右辺は毎回解き直す。不一致時は通常の分解に戻る。保存には1件あたり
 16 × 自由度数 × (帯幅 + 1) バイトを要する。配列管理や一時領域のメモリは別途必要。
-確保に失敗した場合は再利用を停止する。
+メモリの確保に失敗した場合は再利用を停止し、通常の分解・求解を続ける。
+係数照合や配列の保存中に Ctrl+Break が Excel の中断エラー（Err 18）として届いた場合は、
+キャッシュを破棄して「ユーザーが解析を中断しました。」で終了する。
+この場合、追加の分解・求解や同じ Fs の再試行は行わない。
 
 solver_events.csv の P7_ACTIVE、P7_INITIAL_STEP、P7_EARLY_CUTBACK、P7_PROBE、
 P7_FACTOR_STORE、P7_FACTOR_REUSE、P7_FACTOR_DISABLED、P7_PROBE_NONCONVERGED で
@@ -138,10 +141,15 @@ P7_FACTOR_STORE、P7_FACTOR_REUSE、P7_FACTOR_DISABLED、P7_PROBE_NONCONVERGED �
 Windows版Excelとpywin32で次のテストを実行する。
 
 - `py tests/check_phase7_cutback_excel.py` は初期値、予測、中央値の窓・閾値・無効値、停滞判定とステージを模擬した実行回数と分類を確認する。
-- `py tests/check_phase7_factor_excel.py` は3自由度の実際の分解・求解とキャッシュの誤適用防止を確認する。
+- `py tests/check_phase7_factor_excel.py` は3自由度の分解・求解、キャッシュの誤適用防止、
+  係数照合中と保存中のメモリ不足・ユーザー中断を確認する。
 - `py tests/check_newton_progress.py` は既存の反復制御を確認する。
 - `py tests/check_phase7_checkpoint_excel.py --book <検証ブック> --out <新規フォルダ>` は
   同一条件の復元、方式の切替、初回刻み、AUTO、旧形式、同じ自重保存からの再照査を検証する。
+- `py tests/check_phase7_cache_cancel_excel.py --fixture <上記の出力フォルダ>` は、
+  小規模モデルの一時コピーで、係数照合中と保存中に Err 18 と Err 7 を個別に発生させる。
+  中断時の表示内容・中断フラグ・追加の分解と求解がないこと、同一Excelでの再実行、
+  メモリ不足時の通常求解を検証する。実際のキー操作は行わない。
 - `py tests/check_phase7_failure_display_excel.py` は一時ブックでダイアログに渡す文と
   表示中のステータスバーを取得し、通常経路・短縮経路・中断・数値エラー・無人実行を検証する。
 - `py tests/test_elapsed_log.py` はExcelを使わずに比較ツールの経過時間を検証する。

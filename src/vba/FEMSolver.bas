@@ -1691,7 +1691,7 @@ End Sub
 ' The iteration index selects a candidate only. Check every penalized coefficient
 ' before reusing a packed LU. The right hand side is always solved afresh.
 Private Function P7LoadFactor(ByVal slot As Long, ByVal n As Long, ByVal bw As Long, ByVal tol As Double) As Boolean
-  Dim i As Long, j As Long
+  Dim i As Long, j As Long, errorNumber As Long
   If Not mP7Attempt Or slot < 0 Or slot >= P3_MAX_GLOBAL_ITERATIONS Then Exit Function
   On Error GoTo CacheMiss
   With mP7Cache(slot)
@@ -1706,13 +1706,20 @@ Private Function P7LoadFactor(ByVal slot As Long, ByVal n As Long, ByVal bw As L
   P7LoadFactor = True
   Exit Function
 CacheMiss:
+  errorNumber = Err.number
   Err.Clear
   P7CacheReset False
-  P6PackN = 0: P6EnsurePackStorage n, bw
+  ' A partial packed copy cannot be used. Do not allocate again on cancellation.
+  P6PackN = 0
+  If errorNumber = 18 Then
+    P6FactorReady = False
+    P6RaiseUserCancel
+  End If
+  P6EnsurePackStorage n, bw
 End Function
 
 Private Sub P7StoreFactor(ByVal slot As Long, ByVal n As Long, ByVal bw As Long, ByVal tol As Double)
-  Dim bytes As Double
+  Dim bytes As Double, errorNumber As Long
   If Not mP7Attempt Or slot < 0 Or slot >= P3_MAX_GLOBAL_ITERATIONS Then Exit Sub
   If mP7Cache(slot).n <> 0 Then Exit Sub
   bytes = 16# * n * (bw + 1#)
@@ -1728,8 +1735,13 @@ Private Sub P7StoreFactor(ByVal slot As Long, ByVal n As Long, ByVal bw As Long,
   If slot = 0 Then P6SolverEvent "P7_FACTOR_STORE", "n=" & CStr(n) & ";bw=" & CStr(bw) & ";bytes=" & CStr(bytes)
   Exit Sub
 NoCache:
+  errorNumber = Err.number
   Err.Clear
   P7CacheReset False
+  If errorNumber = 18 Then
+    P6FactorReady = False
+    P6RaiseUserCancel
+  End If
   P6SolverEvent "P7_FACTOR_DISABLED", "allocation_failed"
 End Sub
 
