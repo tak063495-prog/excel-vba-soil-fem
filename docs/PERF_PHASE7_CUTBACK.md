@@ -1,4 +1,4 @@
-# Phase 7 実験版　固定Fsの自重再載荷
+# Phase 7 実験版　自重再載荷の固定Fs試行とSRM自動探索
 
 ## 使い方
 
@@ -8,14 +8,37 @@
 | キー | 既定値 | 用途 |
 |---|---|---|
 | SRM_CUTBACK_MODE | OFF | PROBE のときだけ以下の機能を使う |
-| SRM_PREV_ACCEPTED_STEP | 0 | 先行Fsの初回受理増分を荷重比で与える。5%なら0.05 |
+| SRM_PREV_ACCEPTED_STEP | 0 | 固定Fsのみ。先行Fsの初回受理増分を荷重比で与える。5%なら0.05 |
 | SRM_PROGRESS_MODE | OFF | 受理後の荷重停滞を監視する。OBSERVE は記録のみ、STOP は低荷重での停止を許可する |
 | SRM_CACHE_MIB | 512 | 64ビットのVBA版で保持する行列と分解結果の合計上限。0で停止、上限12288 MiB |
 
-固定Fs、DAVIS、先行ステージが自重1つだけの再載荷が対象。探索、固定応力連成、
+固定Fsと自動探索で、DAVIS、先行ステージが自重1つだけの再載荷が対象。固定応力連成、
 混合u-p、圧密、ジョイント、強制変位、水の段階載荷、途中の原点からの再生を除く。
 初回増分の短縮と、受理後の進捗監視は別々に制御する。SRM_PROGRESS_MODE が未指定・
 OFF・未知の値なら、初回受理後は従来どおり最後まで計算する。
+
+## SRM自動探索で使う場合
+
+`SRM_FIXED_FS=0`、`SRM_CUTBACK_MODE=PROBE`、`SRM_PROGRESS_MODE=STOP` で有効にする。
+EXSSAS 1m の検証設定は探索刻み `SRM_SCAN_STEP=0.1`、上限 `SRM_FMAX=3`、
+終了幅 `SRM_TOL=0.025`、`NATIVE_DLL=OFF`、`NATIVE_SPARSE_DIRECT=0`。
+開始点は Fs=1。期待する区間の端点を入力する必要はない。
+各試行で `P7_SEARCH_ACTIVE` と `P7_PROGRESS_ACTIVE` を確認する。
+受理履歴と停滞回数はFsごとにリセットする。探索中は固定Fsの初回半減や
+反復の省略を使わず、初回受理前の失敗は通常のカットバックで判定する。
+
+- OBSERVE は停滞を記録し、試行順序を変えない。
+- STOP で収束済みの下限があり、候補までの幅が終了幅より広い場合、停滞した試行を
+  `LOW_LOAD_PROGRESS` として保留する。`P7_SEARCH_DEFER` を記録し、
+  下限と保留したFsの中点を試す。保留だけでは未収束の上限を更新しない。
+- 中点が収束すれば下限を更新する。保留したFsの通常判定が必要になったら
+  `P7_SEARCH_RECHECK` を記録し、そのFsを再試行する。途中で通常の未収束が
+  得られれば、その結果を使って範囲を絞れるため、さらに上の保留点の再試行は不要となる。
+- 下限が未確定のときや幅が終了幅以内のとき、停滞を検出しても
+  `P7_SEARCH_CONFIRM` を記録し、受理した状態から同じ試行を続ける。
+  全荷重での収束と通常の未収束で `NUMERICAL_BRACKET` を決定する。
+  中断・数値エラー・保留だけでは区間は確定しない。停滞が起きる位置により、
+  時間が短縮されない場合や、再試行により延びる場合もある。
 
 ## 保存結果を再開する場合
 
@@ -27,7 +50,10 @@ OFF・未知の値なら、初回受理後は従来どおり最後まで計算�
 同じ設定なら完了済みの結果を復元する。方式の変更時や、どの方式で計算したか確認できない
 古い保存形式では、完了済みのSRMを選ぶと入力エラーになる。EXPORT_LOAD=AUTO も同じ。
 別の方式を測定するときは、EXPORT_LOAD に自重段階の保存先（例 `stg01_GRAVITY`）を指定し、
-run.log に新しい「SRM試行」の TRY があることを確認する。探索や対象外の工程は従来形式を使う。
+run.log に新しい「SRM試行」の TRY があることを確認する。
+監視を有効にした自動探索の完了結果には `SRM_REQUEST_V5` を使い、通常の探索条件に加え
+監視モード、探索刻み、初期・最大荷重増分、コスト探索設定を照合する。
+監視なしの探索と自重の親データは従来形式のまま利用できる。
 
 短縮を実際に行った試行で `PROBE_NONCONVERGED` になった場合、診断欄、失敗ダイアログ、
 ダイアログ表示中のステータスバーに通常経路が未判定であることを示す。通常経路で確認するには
@@ -37,7 +63,7 @@ SRM_CUTBACK_MODE を OFF にして自重段階から再実行する。エラー�
 
 `SRM_CUTBACK_MODE=PROBE` の対象ステージでのみ使用できる。「設定」シートが非表示の場合、
 対象ブックでVBAのイミディエイトウィンドウから次の2行で設定できる。
-固定Fsなど、上記の適用条件も満たす必要がある。
+上記の適用条件も満たす必要がある。
 
 ~~~vb
 FEMWriteTextSetting "SRM_CUTBACK_MODE", "PROBE"
@@ -58,9 +84,9 @@ FEMWriteTextSetting "SRM_PROGRESS_MODE", "OBSERVE"
 4. 最初の該当区間で WATCH、連続2区間で CONFIRM。3区間以上連続し、直近3区間で
    100反復以上なら初めて停止候補となる。λ ≤ 0.01 で WOULD_STOP、
    0.01 < λ < 0.99 では SIGNAL_ONLY とする。λ ≥ 0.99、全荷重到達、中断、致命エラーを優先する。
-5. OBSERVE では WOULD_STOP でも計算を継続する。STOP では WOULD_STOP を検出した
-   受理増分を保存した直後に試行を終了する。候補は1回だけ通知し、継続する場合は PERSIST を出す。
-   比較のために増分を強制的に半減したり通常経路を再実行したりしない。
+5. OBSERVE では WOULD_STOP でも計算を継続する。固定FsのSTOPでは WOULD_STOP を検出した
+   受理増分を保存した直後に試行を終了する。自動探索のSTOPでは上記の条件で保留か継続を選ぶ。
+   候補は1回だけ通知し、継続する場合は PERSIST を出す。
 
 ### ログと判定
 
@@ -69,7 +95,8 @@ solver_events.csv の P7_PROGRESS_ACTIVE にモードと元のFsを、P7_PROGRES
 Fsの小数第4位以降は increment_summary.csv の fs または ACTIVE の詳細で確認する。
 run.log の Fs 表示は小数第3位までに丸められる。
 
-早期終了時は P7_PROGRESS_STOP と FIXED_FS_PROGRESS_STOP を記録する。
+早期終了時は P7_PROGRESS_STOP に続き、固定Fsで FIXED_FS_PROGRESS_STOP、
+自動探索で P7_SEARCH_DEFER を記録する。
 run.log の FAIL は全荷重に到達していない試行の終了を示す。
 `trial_classification=LOW_LOAD_PROGRESS`、`failure_kind=ACCEPTED_PROGRESS_STALL` の場合は
 最後の増分自体は ACCEPT で、後続の収束可否は未判定。物理破壊や安全率の上限として扱わず、
@@ -87,8 +114,13 @@ run.log の FAIL は全荷重に到達していない試行の終了を示す。
 - `py tests/compare_phase7_progress.py <解析出力フォルダ> --mode OBSERVE --fs 1.275`
   で、1回の固定Fs試行について増分履歴から判定を再計算し、ログと照合する。
   モードは OFF、OBSERVE、STOP に対応する。
+- `py tests/compare_phase7_search.py <解析出力フォルダ> --expect-bracket 1.250 1.275`
+  で、自重保存から再開したDLLなしの自動探索を事後照合する。各試行の停滞判定を
+  受理履歴から再計算し、反復数、所要時間、全荷重に達した下限、通常の未収束で得た上限、
+  保存結果を確認する。範囲を指定しない場合は `--expect-bracket` とその2値を省く。
+  自重を再利用してFs=1の試行を省略した出力や、解析上限による区間はこの照合の対象外。
 
-## 増分選択と再確認
+## 固定Fsの初回増分選択と再確認
 
 1. 先行Fsの初回受理増分が通常の初期増分の半分以下かつ最小増分以上なら、
    最初の荷重を1回だけ半減する。情報がない場合は通常の増分から始める。
@@ -146,6 +178,11 @@ Windows版Excelとpywin32で次のテストを実行する。
 - `py tests/check_newton_progress.py` は既存の反復制御を確認する。
 - `py tests/check_phase7_checkpoint_excel.py --book <検証ブック> --out <新規フォルダ>` は
   同一条件の復元、方式の切替、初回刻み、AUTO、旧形式、同じ自重保存からの再照査を検証する。
+  DLLを使わない場合は `--native OFF` を付ける。
+- `py tests/check_phase7_search_excel.py --fixture <上記の出力フォルダ>` は
+  小規模モデルで自動探索の有効化、設定変更時の保存結果の照合を検証する。
+  続いて一時ブックに模擬の受理履歴と試行結果を与え、保留、端点の継続、回復、数値エラー、
+  中断時の区間判定を確認する。模擬試験は実モデルの安全率の検証には使わない。
 - `py tests/check_phase7_cache_cancel_excel.py --fixture <上記の出力フォルダ>` は、
   小規模モデルの一時コピーで、係数照合中と保存中に Err 18 と Err 7 を個別に発生させる。
   中断時の表示内容・中断フラグ・追加の分解と求解がないこと、同一Excelでの再実行、

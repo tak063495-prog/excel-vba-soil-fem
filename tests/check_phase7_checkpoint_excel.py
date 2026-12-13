@@ -34,7 +34,7 @@ def request(folder):
     return next(s for s in lines if s.startswith("SRM_REQUEST="))
 
 
-def run(book, out):
+def run(book, out, native="AUTO"):
     old_hash = hashlib.sha256(book.read_bytes()).digest()
     out.mkdir(parents=True, exist_ok=False)
     model = fixture()
@@ -50,7 +50,7 @@ def run(book, out):
     src = out / "seed"
     with (out / "fixture.log").open("w", encoding="utf8") as log:
         subprocess.run(["pwsh", "-NoProfile", "-File", str(ROOT / "tests/run_groundwater_fixture.ps1"),
-                        "-Book", str(book), "-Fixture", str(path), "-Out", str(src), "-Flow", "DAVIS"],
+                        "-Book", str(book), "-Fixture", str(path), "-Out", str(src), "-Flow", "DAVIS", "-Native", native],
                        cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
     parent = src / "gravity_out/stg01_GRAVITY"
     off = src / "gravity_out/stg02_SRM"
@@ -134,5 +134,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--book", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--native", choices=("AUTO", "OFF"), default="AUTO")
     args = parser.parse_args()
-    run(args.book.resolve(), args.out.resolve())
+    run(args.book.resolve(), args.out.resolve(), args.native)

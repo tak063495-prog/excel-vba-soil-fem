@@ -20,6 +20,8 @@ def public_function(name):
 # The stage stub simulates a failed probe, successful probe, fatal exit or
 # baseline result. Track execution order and prohibit a second probe.
 STUB = """
+Private mP7SearchMode As String, mP7SearchActive As Boolean, mP7CanDefer As Boolean
+Private P3CurrentStrengthFactor As Double
 Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean, mP7Collect As Boolean, mP7FixedEligible As Boolean
 Private Const P3StageN As Long = 2
 Private FSActive As Boolean, P6MixedUP As Boolean, P6ConsolActive As Boolean
@@ -28,6 +30,8 @@ Private ResultStatus As String, AnalysisErrorNumber As Long, P3FailureKind As St
 Private P3FailureResidual As Double, P3FailureLinearResidual As Double, P3FailurePlasticPoints As Long
 Private Const RESULT_NONCONVERGED As String = "NONCONVERGED"
 Private mode As String, fixed As Double, calls As String, scenario As String
+Private Sub P6SolverEvent(ByVal tag As String, ByVal detail As String)
+End Sub
 Private Sub P7CacheReset(ByVal enabled As Boolean)
 End Sub
 Private Function P2IsFinite(ByVal x As Double) As Boolean
@@ -139,7 +143,7 @@ def main():
                      public_function("P7Median5"),
                      public_function("P7MedianRatio"),
                      public_function("P7EarlyDepth"),
-                     function("P7FixedGravityEligible"), function("P7ProbeSelected"),
+                     function("P7GravityPlanEligible"), function("P7FixedGravityEligible"), function("P7ProbeSelected"),
                      function("P7ReplayFixedTrial"),
                      ENGINE[ENGINE.index("Public Function P3SrmFailureClass("):].split("End Function", 1)[0] + "End Function"])
     app = win32com.client.DispatchEx("Excel.Application")

@@ -2322,7 +2322,7 @@ Private Function FEMIoCheckpointPolicy() As String
 End Function
 
 Private Function FEMIoCheckpointSrmRequest(ByVal stageNo As Long, Optional ByVal legacySearchView As Boolean = False) As String
-  Dim fixedFs As Double, cutback As String
+  Dim fixedFs As Double, cutback As String, searchPolicy As String
   fixedFs = P6ReadSetting("SRM_FIXED_FS", 0#)
   Const fmt As String = "0.00000000000000000E+00"
   If fixedFs > 0# Then
@@ -2333,10 +2333,12 @@ Private Function FEMIoCheckpointSrmRequest(ByVal stageNo As Long, Optional ByVal
       ";fixed_fs=" & Format$(fixedFs, fmt) & ";psi=" & P3EffectiveSrmPsiPolicy()
     If Len(cutback) > 0 Then FEMIoCheckpointSrmRequest = FEMIoCheckpointSrmRequest & ";cutback=" & cutback
   Else
-    FEMIoCheckpointSrmRequest = IIf(legacySearchView, "SRM_REQUEST_V2", "SRM_REQUEST_V3") & _
+    If Not legacySearchView Then searchPolicy = P7CheckpointSearch(stageNo)
+    FEMIoCheckpointSrmRequest = IIf(legacySearchView, "SRM_REQUEST_V2", IIf(Len(searchPolicy) > 0, "SRM_REQUEST_V5", "SRM_REQUEST_V3")) & _
       ";fixed_fs=" & Format$(0#, fmt) & ";psi=" & P3EffectiveSrmPsiPolicy() & _
       ";tol=" & Format$(P3EffectiveSrmTolerance(), fmt)
     If Not legacySearchView Then FEMIoCheckpointSrmRequest = FEMIoCheckpointSrmRequest & ";fmax=" & Format$(P3EffectiveSrmFmax(), fmt)
+    If Len(searchPolicy) > 0 Then FEMIoCheckpointSrmRequest = FEMIoCheckpointSrmRequest & ";" & searchPolicy
   End If
 End Function
 
