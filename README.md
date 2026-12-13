@@ -2,17 +2,43 @@
 
 ## EXSSAS 1m・別PCでの再開用（2026-12-13）
 
-[再開用Excel・自重保存データ・実行ログ一式](delivery/EXSSAS_1m_VBA_resume_F130_20261213.zip?raw=true) ／ [手順と試行結果](docs/EXSSAS_1M_RESUME_20261213.md)
+**[Phase 7 再開用ZIPをダウンロード（Excel 5冊・DLL・自重保存データ）](delivery/EXSSAS_1m_Phase7_DLL_159.zip?raw=true)**　／　[操作説明書 第38章（PDF・247～248ページ）](docs/manuals/2DSoilFEM_Manual_20261213.pdf?raw=true)　／　[判定条件とログの詳細](docs/PERF_PHASE7_CUTBACK.md)
 
-PR #145 のマージ時点（`ab80be2`）でDLLを使わず、自重とFs=1.200まで収束しました。Fs=1.300は中断のため未判定です。ZIP内のブックは自重完了時点を読み込み、Fs=1.300だけを再試行する設定です。
+**Fs＝1.300を再試行する場合は `O13000/O13000.xlsm` を開きます。** [PR #159](https://github.com/tak063495-prog/excel-vba-soil-fem/pull/159) の修正を反映した5冊は、いずれも自重完了時点（`stg01_GRAVITY`）を読み込み、選んだ固定Fsだけを計算します。中断した反復は引き継ぎません。
+
+| 固定Fs | 開くブック | 受理後の荷重停滞監視 | 用途・確認結果 |
+|---:|---|---|---|
+| 1.300 | `O13000/O13000.xlsm` | OBSERVE | 初回の短縮経路で未収束（`PROBE_NONCONVERGED`） |
+| 1.275 | `S12750/S12750.xlsm` | STOP | 2回とも第25増分の受理直後に打ち切り（`LOW_LOAD_PROGRESS`） |
+| 1.275 | `O12750/O12750.xlsm` | OBSERVE | 停止候補を記録し、その後も計算を続ける |
+| 1.275 | `B12750/B12750.xlsm` | OFF | 受理後の監視を無効にして比較する |
+| 1.250 | `S12500/S12500.xlsm` | STOP | 途中停止せず52増分で全荷重に到達（`CONVERGED`） |
+
+1. **Windowsの64ビット版Excel** を使用します。ZIP全体を新しい書き込み可能なローカルフォルダーに展開し、各ブックと同じ場所にDLL 3個と `ブック名_out` を置いたままにします。ブックとフォルダーの名前は変えません。
+2. 配布元を確認し、マクロとDLLを実行できる環境で上表から1冊を開きます。「解析・保存 → 保存・再開」のD13が `stg01_GRAVITY` であることを確認します。
+3. メッシュを作り直さず、「解析前メッシュを確認」→「6 解析・保存へ」→「確認したメッシュで解析」の順に進みます。
+4. `ブック名_out/run.log` の `LOAD` で自重データ、`TRY` で指定Fsを確認します。終了後は `perf_summary.txt` の `NativeDLL=NATIVE(` でDLLの使用を、`perf_summary.csv` の `trial_classification` で判定を確認します。再試行は別の場所へ展開し、前回のログを残します。
+
+Fs＝1.275の停止時の荷重は、全荷重の0.103941%と0.119880%でした。増分履歴は試行によって変わります。`solver_events.csv` の `P7_PROGRESS_WINDOW` で判定の推移を確認できます。`LOW_LOAD_PROGRESS` の場合、その後に全荷重まで収束するかは未判定です。
+
+全冊で初回のカットバックは `SRM_CUTBACK_MODE=PROBE` です。`PROBE_NONCONVERGED` は短縮経路の結果です。初回から通常経路で確認するには `SRM_CUTBACK_MODE=OFF` に変更し、同じ自重完了時点から再実行します。
+
+<details>
+<summary>ZIPの照合と旧版の記録</summary>
+
+Phase 7 ZIPのSHA-256は `b6f9c6a21e9c81e0aa3512c5551eca711471673cea990468c55439b4a5e2ff41` です。展開後の照合には同梱の `SHA256SUMS.txt` を使います。
+
+旧版（PR #145・DLLなし）の [再開用ZIPと実行ログ](delivery/EXSSAS_1m_VBA_resume_F130_20261213.zip?raw=true) ／ [当時の手順と試行結果](docs/EXSSAS_1M_RESUME_20261213.md)
+
+</details>
 
 ## 2026年12月版　入力から結果までの7画面
 
-**[DLL版をダウンロード（ZIP）](delivery/2DSoilFEM_DLL_P6_20261212.zip?raw=true)**　／　**[DLLなし版をダウンロード（Excel）](workbook/2DSoilFEM_VBA_P6_20261212.xlsm?raw=true)**　／　**[操作説明書 PDF（246ページ）](docs/manuals/2DSoilFEM_Manual_20261212.pdf?raw=true)**
+**[Phase 6 DLL版をダウンロード（ZIP）](delivery/2DSoilFEM_DLL_P6_20261212.zip?raw=true)**　／　**[Phase 6 DLLなし版をダウンロード（Excel）](workbook/2DSoilFEM_VBA_P6_20261212.xlsm?raw=true)**　／　**[操作説明書 PDF（248ページ）](docs/manuals/2DSoilFEM_Manual_20261213.pdf?raw=true)**
 
 Windows 64ビット版ExcelでDLL版を使う場合は、ZIPを展開してブックと3個のDLLを同じフォルダーに置きます。専用DLLを使わない場合はDLLなし版を開いてください。[高速化の内容と検証結果](docs/PERF_PHASE6_20261212.md)と[画面の変更点](docs/GUI_20261212.md)を掲載しています。
 
-**旧版から再開する場合**　旧形式（V1以前）のSRM完了状態と、探索上限を記録していないV2の探索完了状態は復元できません。計算はSRM前の互換な親状態から再開するか、先頭からやり直してください。固定FsのV2は同じ条件で復元できます。V2の時間連成のSRM照査枝は「結果 → 時刻別の図」で閲覧できます。
+**旧版から再開する場合**　旧形式（V1以前）のSRM完了状態と、探索上限を記録していないV2の探索完了状態は復元できません。計算はSRM前の互換な親状態から再開するか、先頭からやり直してください。Phase 6の固定FsのV2は同じ条件で復元できます。V2の時間連成のSRM照査枝は「結果 → 時刻別の図」で閲覧できます。
 
 付属する1 mモデルは24,568節点・12,117要素の再解析用入力です。初めての方は説明書の5～10ページをご覧ください。
 
@@ -248,9 +274,9 @@ Excel上で2次元地盤FEM、強度低減法（SRM）、ジョイント、施�
 
 ## 説明書
 
-**[12月版 操作説明書（PDF・246ページ）](docs/manuals/2DSoilFEM_Manual_20261212.pdf?raw=true)**　／　[原稿](docs/manuals/2DSoilFEM_Manual_20261212.md)　／　[説明書と計算例の一覧](docs/manuals/README.md)
+**[12月版 操作説明書（PDF・248ページ）](docs/manuals/2DSoilFEM_Manual_20261213.pdf?raw=true)**　／　[原稿](docs/manuals/2DSoilFEM_Manual_20261213.md)　／　[説明書と計算例の一覧](docs/manuals/README.md)
 
-第2・3章が現行の7画面の手順です。第4章以降は既存の解析例と当時の画面、理論、用語集を収録しています。以下は履歴資料です。
+第2・3章が現行の7画面の手順です。第4章以降は既存の解析例と当時の画面、理論、用語集を収録しています。第38章（247～248ページ）ではPhase 7の荷重停滞検出を、EXSSAS 1mの実測ログで説明します。以下は履歴資料です。
 
 |文書|内容|
 |---|---|

@@ -1,6 +1,10 @@
 # 操作説明書
 
-**最新　[12月版 PDF・246ページ](2DSoilFEM_Manual_20261212.pdf?raw=true)**　／　[原稿](2DSoilFEM_Manual_20261212.md)　／　[DLLなし版](../../workbook/2DSoilFEM_VBA_P6_20261212.xlsm?raw=true)　／　[DLL版](../../delivery/2DSoilFEM_DLL_P6_20261212.zip?raw=true)
+**最新　[12月13日版 PDF・248ページ](2DSoilFEM_Manual_20261213.pdf?raw=true)**　／　[原稿](2DSoilFEM_Manual_20261213.md)　／　[Phase 7 再開用ZIP](../../delivery/EXSSAS_1m_Phase7_DLL_159.zip?raw=true)
+
+第38章（247～248ページ）に、EXSSAS 1mの自重完了時点から別PCで再開する手順、荷重停滞の検出条件、Fs＝1.275の停止例と再照査の方法を追加しました。第1～37章の開始ページは従来どおりです。
+
+Phase 6 の基本ブック　[DLLなし版](../../workbook/2DSoilFEM_VBA_P6_20261212.xlsm?raw=true)　／　[DLL版](../../delivery/2DSoilFEM_DLL_P6_20261212.zip?raw=true)
 
 保存メッシュを使う手順は5ページ、7画面とショートカットは6～10ページです。第4章以降の例題には当時の画面と数値を残しています。配布モデルと例題は入力が異なります。
 
@@ -8,9 +12,11 @@
 
 ```powershell
 $env:MANUAL_PUBLIC_REF = 'main'
-$env:MANUAL_PDF_TITLE = '2D Soil FEM 操作説明書 20261212'
-python build_manual_pdf_v2.py 2DSoilFEM_Manual_20261212.md 2DSoilFEM_Manual_20261212.pdf
+$env:MANUAL_PDF_TITLE = '2D Soil FEM 操作説明書 20261213'
+python build_manual_pdf_v2.py 2DSoilFEM_Manual_20261213.md 2DSoilFEM_Manual_20261213.pdf
 ```
+
+**履歴　[12月12日版 PDF・246ページ](2DSoilFEM_Manual_20261212.pdf?raw=true)**　／　[原稿](2DSoilFEM_Manual_20261212.md)
 
 **履歴　[1024版 PDF・242ページ](2DSoilFEM_Manual_20261024.pdf)**／[原稿](2DSoilFEM_Manual_20261024.md)／[確認結果](../MANUAL_FIXED_STRESS_VALIDATION.md)。全37章、解析例1～23と11-Bを第13～36章へ連続配置。道路拡幅・擁壁・トンネル・支持力・時間連成の施工計画と出力整理を補足しました。[今回の改訂・PDF Issue対応・確認記録](../MANUAL_PRACTICE_REVISION.md)。既存例の確認値表131行を保持し、混合T6、工程別fixed-stress時間連成の赤枠付き操作、理論解・独立連立解との比較、盛土・掘削・埋戻し・水位変動とSRM、巻末用語集を追加しました。PDF内の配布・資料リンクはmainです。
 
