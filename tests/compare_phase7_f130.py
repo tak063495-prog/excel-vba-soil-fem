@@ -5,6 +5,11 @@ import hashlib
 import json
 from pathlib import Path
 
+if __package__:
+    from .elapsed_log import elapsed_seconds
+else:
+    from elapsed_log import elapsed_seconds
+
 FILES = ("dof.csv", "gauss.csv", "meta.txt", "node.csv", "plastic_cumulative.csv")
 EVENTS = {"INCREMENT_POTENTIAL_DESCENT", "SYMMETRIC_CORRECTION_ACCEPT", "REJECTED_ATTEMPT", "CUTBACK"}
 
@@ -69,7 +74,7 @@ def trial(folder, probe):
     stats = dict(item.split("=", 1) for item in last[10].split(";") if "=" in item)
     require(stats["inc"] == "0" and float(stats["lambda_now"]) == 0, "load already accepted")
     return history[-1], dict(cutbacks=len(history), iterations=int(stats["newton"]), factors=int(stats["factor"]),
-                             seconds_to_last_cutback=round(float(last[1]) - float(starts[0][1]), 3),
+                             seconds_to_last_cutback=elapsed_seconds(starts[0], last),
                              legacy_replay_excluded=replay, relative_residual=last[8])
 
 

@@ -1275,9 +1275,26 @@ SkipFailureAssign:
     On Error GoTo 0
     RestoreApplicationState
     AnalysisRunning = False
-    FEMProgressFinish False, ResultStatus & "  " & AnalysisMessage
     If reportError <> 0 Then AnalysisMessage = AnalysisMessage & " 診断レポート保存失敗: " & reportDescription
+    FinishAnalysisFailure
+End Sub
+
+Private Sub FinishAnalysisFailure()
+    Dim detail As String, showProbe As Boolean
+    detail = ResultStatus & "  " & AnalysisMessage
+    showProbe = Not SuppressUserMessages And P3SrmTrialClassification = "PROBE_NONCONVERGED" And _
+        ResultStatus = RESULT_NONCONVERGED And AnalysisErrorNumber <> 18
+    If showProbe Then
+        ' FEMProgressFinish restores Excel's original status bar. Keep the
+        ' short-path warning visible while the failure dialog is open.
+        On Error Resume Next
+        Application.StatusBar = Replace$(detail, vbCrLf, "  ")
+        On Error GoTo 0
+    Else
+        FEMProgressFinish False, detail
+    End If
     If Not SuppressUserMessages Then MsgBox "計算失敗 [" & ResultStatus & "] " & AnalysisMessage, vbCritical
+    If showProbe Then FEMProgressFinish False, detail
 End Sub
 Sub ボタン6_Click()
 Dim dscale As Variant: Dim i1 As Variant: Dim i2 As Variant: Dim x1 As Variant: Dim x2 As Variant

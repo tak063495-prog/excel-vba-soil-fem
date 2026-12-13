@@ -10,6 +10,11 @@ import math
 from pathlib import Path
 from statistics import median
 
+if __package__:
+    from .elapsed_log import elapsed_seconds, unwrap_timer_elapsed
+else:
+    from elapsed_log import elapsed_seconds, unwrap_timer_elapsed
+
 
 def read_csv(path, *, named=True):
     with path.open(encoding="cp932", newline="") as stream:
@@ -90,9 +95,9 @@ def check(folder, mode, fs):
     assert all(abs(float(r["fs"]) - fs) < 1e-10 and r["srm_stage"] == "2" for r in attempts)
     trial = [x for x in log if len(x) > 10 and x[2] == "SRM試行" and x[9] in ("TRY", "PASS", "FAIL")]
     assert len(trial) == 2 and trial[0][9] == "TRY" and trial[1][9] in ("PASS", "FAIL")
-    seconds = round(float(trial[1][1]) - float(trial[0][1]), 3)
+    seconds = elapsed_seconds(trial[0], trial[1])
     summary = perf[0]
-    assert abs(seconds - float(summary["elapsed_s"])) < 2.0
+    assert abs(seconds - unwrap_timer_elapsed(summary["elapsed_s"], seconds)) < 2.0
     steps, expected = replay(attempts)
     newton = sum(int(r["newton"]) for r in attempts)
     assert int(summary["newton"]) == newton and int(summary["inc"]) == len(steps)

@@ -1,7 +1,7 @@
 Option Explicit
 
 Private mAccelAttemptFailure As String
-Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean
+Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean, mP7FixedEligible As Boolean
 Private mP7History(1 To 19) As Double, mP7HistoryCount As Long, mP7Collect As Boolean
 ' BEGIN_P7_PROGRESS_DECLARATIONS
 Private Type P7ProgressState
@@ -5117,14 +5117,44 @@ Public Function P3VerifiedFailureReuseCount() As Long
 End Function
 ' END_VERIFIED_FAILURE_REUSE
 
+' Capture the initial plan before gravity commits water and displacement state.
+' Both checkpoint comparison and trial execution must use this same scope.
+Private Function P7FixedGravityEligible() As Boolean
+  If P6ReadSetting("SRM_FIXED_FS", 0#) <= 0# Or P3StageN < 2 Then Exit Function
+  If Not P3StageOn(1) Or P3StageKind(1) <> "GRAVITY" Then Exit Function
+  If Not P3StageOn(2) Or P3StageKind(2) <> "SRM" Then Exit Function
+  If Not P3FlowPolicyIsDavis() Or FSActive Or P6MixedUP Or P6ConsolActive Or P3HasJointElements Then Exit Function
+  If FSRequested(P3StageId(1)) Or GWNeedsRamp() Or P3HasNonzeroPrescribedDisp() Then Exit Function
+  P7FixedGravityEligible = True
+End Function
+
+Private Function P7ProbeSelected() As Boolean
+  P7ProbeSelected = (UCase$(Trim$(P6ReadTextSetting("SRM_CUTBACK_MODE", "OFF"))) = "PROBE")
+End Function
+
+Public Function P7CheckpointCutback(ByVal stageNo As Long) As String
+  Dim h As Double, maximum As Double, hint As Double, progress As String
+  Const fmt As String = "0.00000000000000000E+00"
+  If Not mP7FixedEligible Then Exit Function
+  If stageNo = P3StageId(1) Then Exit Function
+  P7CheckpointCutback = "OFF"
+  If Not P7ProbeSelected() Then Exit Function
+  h = P3ConfiguredInitialStep(P3_GRAVITY_STEP_SIZE)
+  maximum = P3ConfiguredMaximumStep()
+  If h > maximum Then h = maximum
+  If h < P3_MIN_STEP_FACTOR Then h = P3_MIN_STEP_FACTOR
+  hint = P6ReadSetting("SRM_PREV_ACCEPTED_STEP", 0#)
+  If P7SeedDepth(h, hint) = 0 Then hint = 0#
+  progress = UCase$(Trim$(P6ReadTextSetting("SRM_PROGRESS_MODE", "OFF")))
+  If progress <> "OBSERVE" And progress <> "STOP" Then progress = "OFF"
+  P7CheckpointCutback = "PROBE;initial=" & Format$(h, fmt) & ";prev=" & Format$(hint, fmt) & ";progress=" & progress
+End Function
+
 Private Function P7ReplayFixedTrial(ByRef shortened As Boolean) As Boolean
   shortened = False
   mP7ProbeEnabled = False: mP7ProbeUsed = False: mP7Collect = False
-  If UCase$(Trim$(P6ReadTextSetting("SRM_CUTBACK_MODE", "OFF"))) = "PROBE" Then
-    If P6ReadSetting("SRM_FIXED_FS", 0#) > 0# And P3FlowPolicyIsDavis() And Not FSActive And _
-       Not P6MixedUP And Not P6ConsolActive And Not P3HasJointElements And P3SrmReplayStart = 0 And P3SrmReplayLimit = 1 Then
-      mP7ProbeEnabled = P3StageOn(1) And P3StageKind(1) = "GRAVITY" And Not GWNeedsRamp()
-    End If
+  If mP7FixedEligible And P3SrmReplayStart = 0 And P3SrmReplayLimit = 1 Then
+    mP7ProbeEnabled = P7ProbeSelected() And Not FSActive And Not GWNeedsRamp()
   End If
   P7CacheReset mP7ProbeEnabled
   P7ReplayFixedTrial = P3ReplayStages(P3SrmReplayLimit)
@@ -5136,6 +5166,13 @@ Private Function P7ReplayFixedTrial(ByRef shortened As Boolean) As Boolean
     If Not P3IsFatalFailure() Then shortened = True
   End If
 End Function
+
+Private Sub P7DescribeProbeFailure()
+  If P3SrmTrialClassification <> "PROBE_NONCONVERGED" Then Exit Sub
+  If ResultStatus <> RESULT_NONCONVERGED Or AnalysisErrorNumber = 18 Then Exit Sub
+  ' Retain the solver's original diagnostic and its error location.
+  AnalysisMessage = "短縮経路で未収束。通常経路は未判定です。必要に応じて SRM_CUTBACK_MODE=OFF で再照査してください。" & vbCrLf & AnalysisMessage
+End Sub
 
 Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
   Dim coupledSuccess As Boolean, reusedFailure As Boolean, shortened As Boolean
@@ -5182,6 +5219,7 @@ Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
     If V3CostSearchEnabled Then V3RecordTrialCost True
   Else
     P3SrmTrialClassification = P3SrmFailureClass(shortened)
+    P7DescribeProbeFailure
     If P3SrmTrialClassification = "PROBE_NONCONVERGED" Then
       P3SrmTrialFailNote = "短縮経路で未収束。通常経路の収束境界は未判定。最終相対残差=" & Format$(P3FailureResidual, "0.000E+00")
       P6SolverEvent "P7_PROBE_NONCONVERGED", "baseline_replay=0;boundary=UNDETERMINED;cause=" & P3FailureKind
@@ -5891,6 +5929,7 @@ Private Function P3RunAnalysis() As Boolean
   If Not P3SetMaterialForStrengthFactor(strengthFactor) Then Exit Function
   P3InitializeTrialState
   FSPrime
+  mP7FixedEligible = P7FixedGravityEligible()
   If P3StageN <= 0 Then
     P3FlagsFromPrefix 0
     If P3RunLoadStages() Then
@@ -5967,6 +6006,7 @@ Public Sub P3LoadTimeFrame(ByVal folder As String)
   If Not P3SetMaterialForStrengthFactor(1#) Then FSCoupledInputError AnalysisMessage
   P3InitializeTrialState
   FSPrime
+  mP7FixedEligible = P7FixedGravityEligible()
   Stage = FEMIoTryResume(folder, True)
   If Stage <= 0 Or ResultStatus = RESULT_INPUT_ERROR Then FSCoupledInputError "時刻別結果を読み込めません。" & AnalysisMessage
   For i = 1 To femIoResumeIndex

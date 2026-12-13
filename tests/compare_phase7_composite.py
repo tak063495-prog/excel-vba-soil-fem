@@ -6,7 +6,12 @@ import math
 from pathlib import Path
 from statistics import median
 
-from compare_phase7_f130 import FILES, compare, digest, read, require
+if __package__:
+    from .compare_phase7_f130 import FILES, compare, digest, read, require
+    from .elapsed_log import elapsed_seconds
+else:
+    from compare_phase7_f130 import FILES, compare, digest, read, require
+    from elapsed_log import elapsed_seconds
 
 
 def fields(detail):
@@ -73,7 +78,7 @@ def audit(folder, fs):
         end_state["last_rejected_plastic_points"] = int(rejected[-1]["plastic_points"])
         end_state["last_rejected_umax"] = float(rejected[-1]["umax"])
     return dict(fs=fs, verdict=ends[0][9], start=starts[0][0], end=ends[0][0],
-                elapsed_s=round(float(ends[0][1]) - float(starts[0][1]), 3),
+                elapsed_s=elapsed_seconds(starts[0], ends[0]),
                 medians=windows, early=early, newton=int(stats[0]["newton"]), factor=int(stats[0]["factor"]),
                 residual=float(ends[0][8]), **end_state)
 

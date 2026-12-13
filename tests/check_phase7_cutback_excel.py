@@ -20,7 +20,8 @@ def public_function(name):
 # The stage stub simulates a failed probe, successful probe, fatal exit or
 # baseline result. Track execution order and prohibit a second probe.
 STUB = """
-Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean, mP7Collect As Boolean
+Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean, mP7Collect As Boolean, mP7FixedEligible As Boolean
+Private Const P3StageN As Long = 2
 Private FSActive As Boolean, P6MixedUP As Boolean, P6ConsolActive As Boolean
 Private P3HasJointElements As Boolean, P3SrmReplayStart As Long, P3SrmReplayLimit As Long
 Private ResultStatus As String, AnalysisErrorNumber As Long, P3FailureKind As String
@@ -45,7 +46,16 @@ Private Function P3StageOn(i)
   P3StageOn = True
 End Function
 Private Function P3StageKind(i)
-  P3StageKind = "GRAVITY"
+  P3StageKind = IIf(i = 1, "GRAVITY", "SRM")
+End Function
+Private Function P3StageId(i)
+  P3StageId = i
+End Function
+Private Function FSRequested(i)
+  FSRequested = (scenario = "COUPLED")
+End Function
+Private Function P3HasNonzeroPrescribedDisp()
+  P3HasNonzeroPrescribedDisp = (scenario = "PRESCRIBED")
 End Function
 Private Function GWNeedsRamp()
   GWNeedsRamp = scenario = "WATER"
@@ -79,6 +89,7 @@ Public Function ReplayCase(ByVal selection As String, ByVal kind As String) As S
   P3FailureKind = "GLOBAL_ITERATION_LIMIT": P3FailurePlasticPoints = 1
   If scenario = "NO_PLASTIC" Then P3FailurePlasticPoints = 0
   ResultStatus = RESULT_NONCONVERGED
+  mP7FixedEligible = P7FixedGravityEligible()
   If P7ReplayFixedTrial(shortened) Then
     calls = calls & "+"
   Else
@@ -128,6 +139,7 @@ def main():
                      public_function("P7Median5"),
                      public_function("P7MedianRatio"),
                      public_function("P7EarlyDepth"),
+                     function("P7FixedGravityEligible"), function("P7ProbeSelected"),
                      function("P7ReplayFixedTrial"),
                      ENGINE[ENGINE.index("Public Function P3SrmFailureClass("):].split("End Function", 1)[0] + "End Function"])
     app = win32com.client.DispatchEx("Excel.Application")
@@ -168,6 +180,7 @@ def main():
             assert got == expected, (median_ratio, got)
         for selection, kind, expected in [
             ("", "PASS", "B+"), ("OFF", "PASS", "B+"), ("PROBE", "SEARCH", "B+"),
+            ("PROBE", "PRESCRIBED", "B+"), ("PROBE", "COUPLED", "B+"),
             ("PROBE", "INCO", "B+"), ("PROBE", "WATER", "B+"), ("PROBE", "PASS", "P+"),
             ("OFF", "FAIL", "B/NONCONVERGENCE_BOUNDARY"),
             ("PROBE", "FAIL", "P/PROBE_NONCONVERGED"),
@@ -181,7 +194,7 @@ def main():
         ]:
             got = app.Run(prefix + "ReplayCase", selection, kind)
             assert got == expected, (selection, kind, got)
-        print("PASS: 4 seed cases, median windows/ratios, 6 cutback decisions, 6 early exits/guards, 15 single-pass scenarios", flush=True)
+        print("PASS: 4 seed cases, median windows/ratios, 6 cutback decisions, 6 early exits/guards, 17 single-pass scenarios", flush=True)
     finally:
         if book is not None:
             book.Close(False)
