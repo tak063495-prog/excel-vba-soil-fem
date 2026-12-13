@@ -6817,7 +6817,7 @@ Private Function P2TrySpectralReturn(ByRef inputState As P2_MaterialPointInput, 
         ' A valid c=0, psi=0 face/edge can carry a small positive mean stress.
         ' Verify it at returned-stress scale instead of forcing the zero vertex.
         If inputState.cohesion <> 0# Or Abs(sinPsi) > 0.000000000001 Then GoTo NextCandidate
-        edgeRoundoff = 0.000000000000014210854715202 * stressScale
+        edgeRoundoff = 1.4210854715202E-14 * stressScale
         If corrected(0) < corrected(1) - edgeRoundoff Or corrected(1) < corrected(2) - edgeRoundoff Then GoTo NextCandidate
         If minimumValue < -edgeRoundoff Then GoTo NextCandidate
         returnedEdgeTolerance = inputState.tolerance * (Abs(maximumValue) + Abs(minimumValue) + 1#) * 10#
@@ -8174,38 +8174,38 @@ End Function
 ' at unit stress scale so absolute numerical floors cannot turn a small
 ' plastic/apex return into an elastic one. E, nu, phi, psi and flow are unchanged.
 Public Function P2MaterialPointUpdate(ByRef inputState As P2_MaterialPointInput, ByRef outputState As P2_MaterialPointOutput, Optional ByVal allowAssociatedElasticCorrection As Boolean = False, Optional ByVal linearElastic As Boolean = False)
- Dim x As P2_MaterialPointInput,y As P2_MaterialPointOutput
- Dim stressNorm As Double,v As Double,i As Long,ok As Boolean
+ Dim x As P2_MaterialPointInput, y As P2_MaterialPointOutput
+ Dim stressNorm As Double, v As Double, i As Long, ok As Boolean
  On Error GoTo OriginalUpdate
- If linearElastic Or inputState.cohesion<>0# Or inputState.dilationAngle<>0# Or inputState.frictionAngle<=0# Then GoTo OriginalUpdate
- If Not P2IsFinite(inputState.young) Or inputState.young<=0# Then GoTo OriginalUpdate
- For i=0 To 3
+ If linearElastic Or inputState.cohesion <> 0# Or inputState.dilationAngle <> 0# Or inputState.frictionAngle <= 0# Then GoTo OriginalUpdate
+ If Not P2IsFinite(inputState.young) Or inputState.young <= 0# Then GoTo OriginalUpdate
+ For i = 0 To 3
   If Not P2IsFinite(inputState.PreviousStress(i)) Then GoTo OriginalUpdate
-  v=Abs(inputState.PreviousStress(i)):If v>stressNorm Then stressNorm=v
+  v = Abs(inputState.PreviousStress(i)): If v > stressNorm Then stressNorm = v
  Next i
- For i=0 To 2
+ For i = 0 To 2
   If Not P2IsFinite(inputState.StrainIncrement(i)) Then GoTo OriginalUpdate
-  v=inputState.young*Abs(inputState.StrainIncrement(i)):If v>stressNorm Then stressNorm=v
+  v = inputState.young * Abs(inputState.StrainIncrement(i)): If v > stressNorm Then stressNorm = v
  Next i
- If Not P2IsFinite(stressNorm) Or stressNorm=0# Then GoTo OriginalUpdate
- x=inputState
- For i=0 To 3:x.PreviousStress(i)=x.PreviousStress(i)/stressNorm:Next i
- For i=0 To 2:x.StrainIncrement(i)=x.StrainIncrement(i)/stressNorm:Next i
+ If Not P2IsFinite(stressNorm) Or stressNorm = 0# Then GoTo OriginalUpdate
+ x = inputState
+ For i = 0 To 3: x.PreviousStress(i) = x.PreviousStress(i) / stressNorm: Next i
+ For i = 0 To 2: x.StrainIncrement(i) = x.StrainIncrement(i) / stressNorm: Next i
  On Error GoTo 0
- ok=P2MaterialPointUpdateUnscaled(x,y,allowAssociatedElasticCorrection,linearElastic)
- outputState=y
- For i=0 To 3
-  outputState.Stress(i)=outputState.Stress(i)*stressNorm
-  outputState.TrialStress(i)=outputState.TrialStress(i)*stressNorm
-  outputState.PlasticStrain(i)=outputState.PlasticStrain(i)*stressNorm
+ ok = P2MaterialPointUpdateUnscaled(x, y, allowAssociatedElasticCorrection, linearElastic)
+ outputState = y
+ For i = 0 To 3
+  outputState.Stress(i) = outputState.Stress(i) * stressNorm
+  outputState.TrialStress(i) = outputState.TrialStress(i) * stressNorm
+  outputState.PlasticStrain(i) = outputState.PlasticStrain(i) * stressNorm
  Next i
- For i=0 To 2:outputState.PrincipalStress(i)=outputState.PrincipalStress(i)*stressNorm:Next i
- outputState.PlasticMultiplier=outputState.PlasticMultiplier*stressNorm
- outputState.TrialYieldFunction=outputState.TrialYieldFunction*stressNorm
- outputState.YieldFunction=outputState.YieldFunction*stressNorm
- P2MaterialPointUpdate=ok
+ For i = 0 To 2: outputState.PrincipalStress(i) = outputState.PrincipalStress(i) * stressNorm: Next i
+ outputState.PlasticMultiplier = outputState.PlasticMultiplier * stressNorm
+ outputState.TrialYieldFunction = outputState.TrialYieldFunction * stressNorm
+ outputState.YieldFunction = outputState.YieldFunction * stressNorm
+ P2MaterialPointUpdate = ok
  Exit Function
 OriginalUpdate:
- Err.Clear:On Error GoTo 0
- P2MaterialPointUpdate=P2MaterialPointUpdateUnscaled(inputState,outputState,allowAssociatedElasticCorrection,linearElastic)
+ Err.Clear: On Error GoTo 0
+ P2MaterialPointUpdate = P2MaterialPointUpdateUnscaled(inputState, outputState, allowAssociatedElasticCorrection, linearElastic)
 End Function
