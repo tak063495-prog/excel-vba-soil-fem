@@ -3,6 +3,8 @@ Option Explicit
 Private mAccelAttemptFailure As String
 Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean, mP7FixedEligible As Boolean
 Private mP7SearchMode As String, mP7SearchActive As Boolean, mP7CanDefer As Boolean
+Private mP7CanStop As Boolean
+Public P7FosStalledFs As Double
 Private mP7History(1 To 19) As Double, mP7HistoryCount As Long, mP7Collect As Boolean
 ' BEGIN_P7_PROGRESS_DECLARATIONS
 Private Type P7ProgressState
@@ -3509,7 +3511,11 @@ Private Function P3RunLoadStages() As Boolean
     ' Capture eligibility before the first accepted increment disarms probeStage.
     progressStage = False
     If probeStage Or (mP7SearchActive And P3SrmTrialRunning And stageId = 1 And Not hasPrescribedDisp) Then
-      P7ProgressReset P6ReadTextSetting("SRM_PROGRESS_MODE", "OFF"), P6PerfNewtonCount
+      If mP7SearchActive Then
+        P7ProgressReset mP7SearchMode, P6PerfNewtonCount
+      Else
+        P7ProgressReset P6ReadTextSetting("SRM_PROGRESS_MODE", "OFF"), P6PerfNewtonCount
+      End If
       progressStage = Len(mP7Progress.mode) > 0
       If progressStage Then P6SolverEvent "P7_PROGRESS_ACTIVE", "mode=" & mP7Progress.mode & ";version=1;fs=" & CStr(P3CurrentStrengthFactor)
     End If
@@ -3880,9 +3886,8 @@ P3NextGlobalIteration:
             If Not P3IsFatalFailure() And ResultStatus <> RESULT_MATERIAL_ERROR Then
               If P7ProgressAccept(stageFactor, P6PerfNewtonCount, RelativeResidualFree) Then
                 ' The increment was committed. Do not roll it back or emit FINAL_FAILURE.
-                If mP7SearchActive And Not mP7CanDefer Then
-                  ' A decisive endpoint needs the ordinary verdict. Keep this committed
-                  ' state and continue in place, without replaying its accepted prefix.
+                If mP7SearchActive And Not mP7CanStop Then
+                  ' No lower reference yet, or verifying the lower state itself.
                   P6SolverEvent "P7_SEARCH_CONFIRM", "fs=" & CStr(P3CurrentStrengthFactor) & ";lambda=" & CStr(stageFactor) & ";continue=1"
                 Else
                   P7StopAfterCommit stageFactor, correctionRatio
@@ -5144,11 +5149,13 @@ Private Sub P7CaptureProgressPlan()
   Dim mode As String
   mP7FixedEligible = P7FixedGravityEligible()
   mP7SearchMode = vbNullString
-  mP7SearchActive = False: mP7CanDefer = False
+  mP7SearchActive = False: mP7CanDefer = False: mP7CanStop = False
+  P7FosStalledFs = 0#
   If P6ReadSetting("SRM_FIXED_FS", 0#) > 0# Then Exit Sub
   If Not P7ProbeSelected() Then Exit Sub
   If Not P7GravityPlanEligible() Then Exit Sub
-  mode = UCase$(Trim$(P6ReadTextSetting("SRM_PROGRESS_MODE", "OFF")))
+  ' Only automatic PROBE searches default to STOP. Explicit OFF still opts out.
+  mode = UCase$(Trim$(P6ReadTextSetting("SRM_PROGRESS_MODE", "STOP")))
   If mode = "OBSERVE" Or mode = "STOP" Then mP7SearchMode = mode
 End Sub
 
@@ -5168,6 +5175,7 @@ Public Function P7CheckpointSearch(ByVal stageNo As Long) As String
   P7CheckpointSearch = "search_progress=" & mP7SearchMode & ";scan=" & Format$(scan, fmt) & _
     ";initial=" & Format$(h, fmt) & ";maximum=" & Format$(maximum, fmt) & _
     ";cost=" & IIf(P6ReadSetting("ACCEL_V3_COST_SEARCH", 0#) = 1#, "1", "0")
+  If mP7SearchMode = "STOP" Then P7CheckpointSearch = P7CheckpointSearch & ";final=STOP"
 End Function
 
 Private Function P7ProbeSelected() As Boolean
@@ -5374,46 +5382,55 @@ Private Function P3SrmAbortIfFatal() As Boolean
   P3SrmAbortIfFatal = True
 End Function
 
-Private Function P7TrySearchPoint(ByRef candidate As Double, ByRef lower As Double, ByVal tolerance As Double) As Boolean
-  ' A stall is only a scheduling hint. Return a failure to the bracket search
-  ' only after an ordinary trial has failed or the search must abort.
+Private Function P7TrySearchPoint(ByRef candidate As Double, ByRef lower As Double, ByVal tolerance As Double, ByRef stalledFs As Double) As Boolean
+  ' Three outcomes: full pass, ordinary failure/error, or a stalled endpoint.
+  ' Never put a stopped candidate into the numerical failure bracket.
   Dim pending As Double, passed As Boolean
+  stalledFs = 0#
   If mP7SearchMode <> "STOP" Then
     P7TrySearchPoint = P3TryStrengthFactor(candidate)
     Exit Function
   End If
   Do
-    mP7CanDefer = (lower > 0# And Not P3SrmWidthReached(lower, candidate, tolerance))
+    mP7CanStop = (lower > 0# And candidate > lower)
+    mP7CanDefer = (mP7CanStop And Not P3SrmWidthReached(lower, candidate, tolerance))
     passed = P3TryStrengthFactor(candidate)
-    mP7CanDefer = False
+    mP7CanDefer = False: mP7CanStop = False
+    If P3IsFatalFailure() Then Exit Function
     If passed Then
-      If pending = 0# Or candidate >= pending Then
+      If pending = 0# Then
         P7TrySearchPoint = True
         Exit Function
       End If
       lower = candidate
     Else
-      If P3IsFatalFailure() Or P3SrmTrialClassification <> "LOW_LOAD_PROGRESS" Then Exit Function
-      If lower <= 0# Or P3SrmWidthReached(lower, candidate, tolerance) Then Exit Function
+      If P3SrmTrialClassification <> "LOW_LOAD_PROGRESS" Or lower <= 0# Or candidate <= lower Then Exit Function
       pending = candidate
-      P6SolverEvent "P7_SEARCH_DEFER", "fs=" & CStr(pending) & ";lower=" & CStr(lower) & ";boundary=UNDETERMINED"
     End If
     If P3SrmWidthReached(lower, pending, tolerance) Then
-      candidate = pending
-      P6SolverEvent "P7_SEARCH_RECHECK", "fs=" & CStr(candidate) & ";lower=" & CStr(lower)
-    Else
-      candidate = lower + (pending - lower) * 0.5
+      ' The candidate may already have stopped before the latest midpoint PASS.
+      ' In that case reuse the observation, not another replay of the same Fs.
+      stalledFs = pending
+      Exit Function
     End If
+    If Not passed Then P6SolverEvent "P7_SEARCH_DEFER", "fs=" & CStr(pending) & ";lower=" & CStr(lower) & ";boundary=UNDETERMINED"
+    candidate = lower + (pending - lower) * 0.5
   Loop
+End Function
+
+Public Function P7ProgressStopNote() As String
+  P7ProgressStopNote = "収束Fs=" & Format$(P3FosPass, "0.000000") & "、荷重停滞で探索終了 Fs=" & Format$(P7FosStalledFs, "0.000000") & _
+    "（停滞点の全荷重収束は未判定）。試行=" & CStr(P3SrmTrialCount) & " 判定=PROGRESS_STOP FOS_FAIL=NA"
 End Function
 
 Private Function P3RunStrengthReduction() As Boolean
   Dim fsValue As Double, fMax As Double, fTol As Double
   Dim flow As Double, fHigh As Double, stepValue As Double
-  Dim bisectCount As Long, baselineWidth As Double
+  Dim bisectCount As Long, baselineWidth As Double, stalledFs As Double
   Dim scanStep As Double, reuseStaticPrefix As Boolean, reuseLabel As String
   P3RunStrengthReduction = False
   P3SrmTrialCount = 0
+  P7FosStalledFs = 0#
   P3SrmLower = 0#
   P3SrmUpper = 0#
   P3SrmSnapReady = False
@@ -5510,7 +5527,7 @@ Private Function P3RunStrengthReduction() As Boolean
         fsValue = flow + stepValue
         If fsValue > fMax Then fsValue = fMax
         fsValue = P3ClampTrialToKnownUpper(fsValue, flow, fTol)
-        If P7TrySearchPoint(fsValue, flow, fTol) Then
+        If P7TrySearchPoint(fsValue, flow, fTol, stalledFs) Then
           flow = fsValue
           If P3PublishKnownUpperInterval(flow, fTol) Then P3RunStrengthReduction = True: Exit Function
           If Abs(flow - fMax) <= 0.000000001 Then
@@ -5522,6 +5539,7 @@ Private Function P3RunStrengthReduction() As Boolean
             Exit Function
           End If
         Else
+          If stalledFs > 0# Then GoTo RestoreLower
           If P3SrmAbortIfFatal() Then Exit Function
           fHigh = fsValue
           Exit Do
@@ -5543,7 +5561,7 @@ Private Function P3RunStrengthReduction() As Boolean
       fsValue = flow + stepValue
       If fsValue > fMax Then fsValue = fMax
       fsValue = P3ClampTrialToKnownUpper(fsValue, flow, fTol)
-      If P7TrySearchPoint(fsValue, flow, fTol) Then
+      If P7TrySearchPoint(fsValue, flow, fTol, stalledFs) Then
         flow = fsValue
         If P3PublishKnownUpperInterval(flow, fTol) Then P3RunStrengthReduction = True: Exit Function
         If Abs(flow - fMax) <= 0.000000001 Then
@@ -5556,6 +5574,7 @@ Private Function P3RunStrengthReduction() As Boolean
           Exit Function
         End If
       Else
+        If stalledFs > 0# Then GoTo RestoreLower
         If P3SrmAbortIfFatal() Then Exit Function
         fHigh = fsValue
         Exit Do
@@ -5578,15 +5597,17 @@ Private Function P3RunStrengthReduction() As Boolean
   Do While Not P3SrmWidthReached(flow, fHigh, fTol) And bisectCount < 40
     fsValue = P3ClampTrialToKnownUpper(NextFsByBracket(flow, fHigh, fTol), flow, fTol)
     If P3SrmWidthReached(flow, fHigh, fTol) Then Exit Do
-    If P7TrySearchPoint(fsValue, flow, fTol) Then
+    If P7TrySearchPoint(fsValue, flow, fTol, stalledFs) Then
       flow = fsValue
       If P3PublishKnownUpperInterval(flow, fTol, fHigh) Then P3RunStrengthReduction = True: Exit Function
     Else
+      If stalledFs > 0# Then GoTo RestoreLower
       If P3SrmAbortIfFatal() Then Exit Function
       fHigh = fsValue
     End If
     bisectCount = bisectCount + 1
   Loop
+RestoreLower:
   If P3SrmSnapReady And Abs(P3SrmSnapFs - flow) <= 0.000000001 Then
     If Not P3RestoreSrmSuccessSnapshot() Then
       SetAnalysisFailure RESULT_NONCONVERGED, "SRM: 収束Fs=" & Format$(flow, "0.000") & " の保存状態を復元できませんでした。", vbObjectError + 3221, FailureElement, FailureGaussPoint, CurrentIncrement, CurrentIteration
@@ -5604,8 +5625,18 @@ Private Function P3RunStrengthReduction() As Boolean
   End If
   FSS = flow
   P3SrmLower = flow
-  P3SrmUpper = fHigh
-  P3PublishFos flow, fHigh, True
+  If stalledFs > 0# Then
+    P3SrmUpper = 0#
+    P3PublishFos flow, 0#, False
+    P7FosStalledFs = stalledFs
+    P3FosInterpretation = "PROGRESS_STOP"
+    P3SrmNote = P7ProgressStopNote()
+    P6SolverEvent "P7_SEARCH_STOP", "fs=" & CStr(stalledFs) & ";lower=" & CStr(flow) & ";tol=" & CStr(fTol) & _
+      ";source=" & IIf(stalledFs = fsValue, "DIRECT", "DEFERRED") & ";boundary=UNDETERMINED"
+  Else
+    P3SrmUpper = fHigh
+    P3PublishFos flow, fHigh, True
+  End If
   P3ClearTransientFailure
   P3RunStrengthReduction = True
 End Function
@@ -6129,7 +6160,7 @@ Function PlaCalc() As Boolean
     ' Keep the last converged lower value only as diagnostic history.
     P3FosInterpretation = "UNDETERMINED"
     P3FosBracket = False: P3FosFail = 0#: P3FosMid = 0#: P3FosWidth = 0#: FSS = 0#
-    P3SrmUpper = 0#: P3SrmSnapReady = False
+    P3SrmUpper = 0#: P3SrmSnapReady = False: P7FosStalledFs = 0#
     If P3SrmTrialClassification = "NONE" Then P3SrmTrialClassification = "NUMERICAL_FAILURE"
     P3SrmNote = "SRMを含む解析が停止したため安全率は未確定。" & AnalysisMessage
     P6SolverEvent "SRM_RUN_INVALID", "stage=" & CStr(P3RunLogStageNo) & ";kind=" & P3RunLogKind & ";cause=" & P3FailureKind

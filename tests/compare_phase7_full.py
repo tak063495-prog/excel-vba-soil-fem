@@ -43,13 +43,15 @@ def prepare_full(folder, log, trials, perf, groups, info):
     return trials[2:], perf[2:], groups[1:], gravity, reuse
 
 
-def check(folder, expect=None):
-    return check_search(Path(folder), expect, full=True)
+def check(folder, expect=None, *, expect_stop=None):
+    return check_search(Path(folder), expect, full=True, expect_stop=expect_stop)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--expect-bracket", type=float, nargs=2, metavar=("PASS", "FAIL"))
+    expected = parser.add_mutually_exclusive_group()
+    expected.add_argument("--expect-bracket", type=float, nargs=2, metavar=("PASS", "FAIL"))
+    expected.add_argument("--expect-stop", type=float, nargs=2, metavar=("PASS", "STALLED"))
     args = parser.parse_args()
-    print(json.dumps(check(args.folder, args.expect_bracket), indent=2))
+    print(json.dumps(check(args.folder, args.expect_bracket, expect_stop=args.expect_stop), indent=2))

@@ -1,5 +1,22 @@
 # VBA版 2D Soil FEM
 
+## EXSSAS 1m・自重からのSRM自動探索（2026-12-15）
+
+**[Phase 7 自動探索版をダウンロード（Excel、専用DLLなし）](delivery/EXSSAS_1m_Phase7_SRM_VBA_STOP.zip?raw=true)**　／　[停止条件と判定の読み方](docs/PERF_PHASE7_CUTBACK.md)
+
+ZIPを新しいフォルダーに展開し、Windowsの64ビット版Excelで `STOP.xlsm` を開きます。配布元を確認し、マクロ `P0_RunAnalysis` を実行してください。自重から計算し、Fsの刻みは0.100、終了幅は0.025です。
+
+対象の自動探索で `PROBE` を使用すると、停滞監視の既定は `STOP` です。収束済みのFsと候補の差が終了幅以内なら、荷重停滞を検出した時点で探索を終えます。`STOP_out/perf_summary.txt` で判定を確認してください。
+
+| 判定 | 結果の読み方 |
+|---|---|
+| `PROGRESS_STOP` | `FOS_PASS` が全荷重で収束したFs、`FOS_STALLED_FS` が停滞点です。停滞点の全荷重収束は未判定です。 |
+| `NUMERICAL_BRACKET` | `FOS_PASS` が全荷重で収束した下限、`FOS_FAIL` が通常の未収束を確認した上限です。 |
+
+停滞後も通常判定まで続ける場合は、実行前に「設定」シートの `SRM_PROGRESS_MODE` を `OBSERVE` に変更します。従来の固定Fs用ZIPの設定は変わりません。
+
+自動探索版ZIPのSHA-256は `96f47cfe1b370e5ea2d7f9f8158331102aaaf6032173c226ffcd4fb539103252` です。
+
 ## EXSSAS 1m・別PCでの再開用（2026-12-13）
 
 **[Phase 7 再開用ZIPをダウンロード（Excel 5冊・DLL・自重保存データ）](delivery/EXSSAS_1m_Phase7_DLL_159.zip?raw=true)**　／　[操作説明書 第38章（PDF・247～248ページ）](docs/manuals/2DSoilFEM_Manual_20261213.pdf?raw=true)　／　[判定条件とログの詳細](docs/PERF_PHASE7_CUTBACK.md)
