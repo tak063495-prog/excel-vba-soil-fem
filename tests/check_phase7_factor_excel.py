@@ -32,6 +32,8 @@ Private P6Packed() As Double, P6FactoredBand() As Double, P6PackRowOff() As Long
 Private P6PackN As Long, P6PackBw As Long, P6BandSolveFailK As Long, P6BandFactorFailK As Long
 Private mInjectLoad As Long, mInjectStore As Long
 Public P6FactorReady As Boolean, P3UserCancel As Boolean, P3SearchFatal As Boolean
+Private Function FEMBandFastAvailable() As Boolean
+End Function
 Private Function P6ReadSetting(k, d)
   P6ReadSetting = d
 End Function

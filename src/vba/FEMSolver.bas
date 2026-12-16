@@ -34,12 +34,18 @@ Private P6PackBw As Long
 Private P6Packed() As Double
 Private Type P7FactorEntry
   band() As Double
+  positions() As Long
+  coefficients() As Double
+  nonzero As Long
+  sparse As Boolean
   packed() As Double
   tolerance As Double
   n As Long
   bw As Long
 End Type
 Private mP7Cache(0 To P3_MAX_GLOBAL_ITERATIONS - 1) As P7FactorEntry
+Private mP8Compact As Boolean, mP8Sparse As Boolean, mP8Slots As Long
+Private mP8Panel As Boolean
 Private mP7Remaining As Double, mP7CacheOn As Boolean, mP7Attempt As Boolean
 Private P6PackRowOff() As Long
 Private P6BandFactorFailK As Long
@@ -1674,11 +1680,18 @@ Public Sub P7CacheReset(ByVal enabled As Boolean)
   Dim budget As Double
   mP7CacheOn = False: mP7Attempt = False
   Erase mP7Cache
+  mP8Slots = 0: mP7Remaining = 0#
 #If Win64 Then
   If Not enabled Then Exit Sub
-  If UCase$(Trim$(P6ReadTextSetting("NATIVE_DLL", "AUTO"))) <> "OFF" Then Exit Sub
+  mP8Compact = (P6ReadSetting("P8_COMPACT_CACHE", 0#) = 1#)
+  mP8Sparse = (P6ReadSetting("P8_SPARSE_COMPARE", 0#) = 1#)
+  If UCase$(Trim$(P6ReadTextSetting("NATIVE_DLL", "AUTO"))) <> "OFF" Then
+    If Not mP8Compact And Not mP8Sparse Then Exit Sub
+    If Not FEMBandFastAvailable() Then Exit Sub
+  End If
   budget = P6ReadSetting("SRM_CACHE_MIB", 512#)
   If budget <= 0# Or budget > 12288# Then Exit Sub
+  If mP8Compact And budget > 2048# Then budget = 2048#
   mP7Remaining = budget * 1048576#
   mP7CacheOn = True
 #End If
@@ -1688,19 +1701,43 @@ Public Sub P7CacheAttempt(ByVal active As Boolean)
   mP7Attempt = active And mP7CacheOn
 End Sub
 
+Public Sub P8ReleaseFirstCache()
+  If mP7CacheOn And mP8Compact Then
+    P6SolverEvent "P8_CACHE_RELEASE", "slots=" & CStr(mP8Slots)
+    P7CacheReset False
+  End If
+End Sub
+
 ' The iteration index selects a candidate only. Check every penalized coefficient
 ' before reusing a packed LU. The right hand side is always solved afresh.
 Private Function P7LoadFactor(ByVal slot As Long, ByVal n As Long, ByVal bw As Long, ByVal tol As Double) As Boolean
-  Dim i As Long, j As Long, errorNumber As Long
+  Dim i As Long, j As Long, errorNumber As Long, pos As Long, col As Long
   If Not mP7Attempt Or slot < 0 Or slot >= P3_MAX_GLOBAL_ITERATIONS Then Exit Function
   On Error GoTo CacheMiss
   With mP7Cache(slot)
     If .n <> n Or .bw <> bw Or .tolerance <> tol Then Exit Function
-    For j = 0 To bw
-      For i = 0 To n - 1
-        If .band(i, j) <> P6FactoredBand(i, j) Then Exit Function
-      Next i
-    Next j
+    If .sparse Then
+      ' Walk the entire current band, including previously implicit zeros.
+      ' Position and value must match in order. No tolerance or hash hits.
+      For j = 0 To bw
+        col = n * j
+        For i = 0 To n - 1
+          If P6FactoredBand(i, j) <> 0# Then
+            If pos >= .nonzero Then Exit Function
+            If .positions(pos) <> col + i Then Exit Function
+            If .coefficients(pos) <> P6FactoredBand(i, j) Then Exit Function
+            pos = pos + 1
+          End If
+        Next i
+      Next j
+      If pos <> .nonzero Then Exit Function
+    Else
+      For j = 0 To bw
+        For i = 0 To n - 1
+          If .band(i, j) <> P6FactoredBand(i, j) Then Exit Function
+        Next i
+      Next j
+    End If
     P6Packed = .packed
   End With
   P7LoadFactor = True
@@ -1721,17 +1758,51 @@ End Function
 Private Sub P7StoreFactor(ByVal slot As Long, ByVal n As Long, ByVal bw As Long, ByVal tol As Double)
   Dim bytes As Double, errorNumber As Long
   If Not mP7Attempt Or slot < 0 Or slot >= P3_MAX_GLOBAL_ITERATIONS Then Exit Sub
+  Dim i As Long, j As Long, nz As Long, pos As Long, col As Long
+  Dim packedBytes As Double, useSparse As Boolean
+  If mP8Compact And slot >= 5 Then Exit Sub
   If mP7Cache(slot).n <> 0 Then Exit Sub
-  bytes = 16# * n * (bw + 1#)
-  If bytes > mP7Remaining Then Exit Sub
+  packedBytes = 8# * n * (bw + 1#)
+  If packedBytes > mP7Remaining Then Exit Sub
   On Error GoTo NoCache
+  If mP8Sparse Then
+    For j = 0 To bw
+      For i = 0 To n - 1
+        If P6FactoredBand(i, j) <> 0# Then nz = nz + 1
+      Next i
+    Next j
+    useSparse = (12# * nz < packedBytes)
+  End If
+  bytes = packedBytes + IIf(useSparse, 12# * nz, packedBytes)
+  If bytes > mP7Remaining Then Exit Sub
   With mP7Cache(slot)
-    .band = P6FactoredBand
+    .sparse = useSparse
+    If useSparse Then
+      .nonzero = nz
+      If nz > 0 Then
+        ReDim .positions(0 To nz - 1)
+        ReDim .coefficients(0 To nz - 1)
+        For j = 0 To bw
+          col = n * j
+          For i = 0 To n - 1
+            If P6FactoredBand(i, j) <> 0# Then
+              .positions(pos) = col + i
+              .coefficients(pos) = P6FactoredBand(i, j)
+              pos = pos + 1
+            End If
+          Next i
+        Next j
+      End If
+    Else
+      .band = P6FactoredBand
+    End If
     .packed = P6Packed
     .tolerance = tol: .bw = bw: .n = n
   End With
   mP7Remaining = mP7Remaining - bytes
+  mP8Slots = mP8Slots + 1
   On Error GoTo 0
+  If mP8Sparse Or mP8Compact Then P6SolverEvent "P8_CACHE_STORE", "slot=" & CStr(slot) & ";sparse=" & CStr(useSparse) & ";nnz=" & CStr(nz) & ";bytes=" & CStr(bytes)
   If slot = 0 Then P6SolverEvent "P7_FACTOR_STORE", "n=" & CStr(n) & ";bw=" & CStr(bw) & ";bytes=" & CStr(bytes)
   Exit Sub
 NoCache:
@@ -1803,6 +1874,7 @@ Public Sub P6ResetBandBench()
   P6BandBenchBw = 0
   P6BandBenchOnly = False
   P6KernelCached = False
+  mP8Panel = (P6ReadSetting("P8_BAND_LU", 0#) = 1#)
   FEMNativeRefresh
   FEMSparseReset
   Erase P6BandBenchSnap
@@ -1905,6 +1977,13 @@ Private Function P6BandFactor1D(ByRef packed() As Double, ByRef rowOff() As Long
   Dim upper2() As Double, lower2() As Double
   Dim upper3() As Double, lower3() As Double, upper4() As Double, lower4() As Double
   Dim m3 As Long, m4 As Long, base3 As Long, base4 As Long, a3 As Double, a4 As Double
+  Dim upper5() As Double, lower5() As Double, upper6() As Double, lower6() As Double
+  Dim m5 As Long, m6 As Long, a5 As Double, a6 As Double, panel As Long, lastRow As Long
+  Dim r As Long, span As Long, origin As Long
+  If bw >= 64 And mP8Panel Then
+    ReDim upper5(0 To bw + 4): ReDim lower5(0 To bw + 4)
+    ReDim upper6(0 To bw + 5): ReDim lower6(0 To bw + 5)
+  End If
   If bw >= 64 Then
     ReDim upper3(0 To bw + 2): ReDim lower3(0 To bw + 2)
     ReDim upper4(0 To bw + 3): ReDim lower4(0 To bw + 3)
@@ -2025,15 +2104,86 @@ Private Function P6BandFactor1D(ByRef packed() As Double, ByRef rowOff() As Long
         For j = 3 To m3
           packed(base4 + j) = lower4(j)
         Next j
-        For i = 4 To m4
+        panel = 4: lastRow = m4
+        If mP8Panel And m1 >= 128 Then
+          ' Only commit the extra two rows after both pivots pass. This
+          ' preserves the original four-row path on a short or rejected row.
+          For r = 4 To 5
+            span = bw + r
+            If span >= n - k Then span = n - k - 1
+            origin = rowOff(k + r) - r
+            For j = r To span
+              partial = packed(origin + j)
+              If j <= m1 Then partial = partial - aik(r) * akj(j)
+              If j <= m2 Then partial = partial - lower2(r) * upper2(j)
+              If j <= m3 Then partial = partial - lower3(r) * upper3(j)
+              If j <= m4 Then partial = partial - lower4(r) * upper4(j)
+              If r = 4 Then
+                lower5(j) = partial
+              Else
+                If j <= m5 Then partial = partial - lower5(r) * upper5(j)
+                lower6(j) = partial
+              End If
+            Next j
+            If r = 4 Then
+              If Abs(lower5(r)) <= tol Then GoTo PanelReady
+              Do While lower5(span) = 0#
+                span = span - 1
+                If span < m4 Then GoTo PanelReady
+              Loop
+              m5 = span
+              For j = 5 To m5
+                upper5(j) = lower5(j) / lower5(r)
+              Next j
+            Else
+              If Abs(lower6(r)) <= tol Then GoTo PanelReady
+              Do While lower6(span) = 0#
+                span = span - 1
+                If span < m5 Then GoTo PanelReady
+              Loop
+              m6 = span
+              For j = 6 To m6
+                upper6(j) = lower6(j) / lower6(r)
+              Next j
+            End If
+          Next r
+          origin = rowOff(k + 4) - 4
+          For j = 4 To m5
+            packed(origin + j) = lower5(j)
+          Next j
+          origin = rowOff(k + 5) - 5
+          For j = 5 To m6
+            packed(origin + j) = lower6(j)
+          Next j
+          panel = 6: lastRow = m6
+        End If
+PanelReady:
+        For i = panel To lastRow
           rowIt = rowOff(k + i) - i
-          aikv = 0#: a2 = 0#: a3 = 0#: a4 = lower4(i)
+          aikv = 0#: a2 = 0#: a3 = 0#: a4 = 0#
+          If i <= m4 Then a4 = lower4(i)
           If i <= m1 Then aikv = aik(i)
           If i <= m2 Then a2 = lower2(i)
           If i <= m3 Then a3 = lower3(i)
           j = i
+          If panel = 6 Then
+            a5 = 0#: a6 = lower6(i)
+            If i <= m5 Then a5 = lower5(i)
+            If aikv <> 0# And a2 <> 0# And a3 <> 0# And a4 <> 0# And a5 <> 0# And a6 <> 0# Then
+              For j = i To m1
+                idx = rowIt + j
+                partial = packed(idx) - aikv * akj(j)
+                partial = partial - a2 * upper2(j)
+                partial = partial - a3 * upper3(j)
+                partial = partial - a4 * upper4(j)
+                partial = partial - a5 * upper5(j)
+                packed(idx) = partial - a6 * upper6(j)
+              Next j
+              GoTo PanelTails
+            End If
+          End If
           If aikv <> 0# And a2 <> 0# And a3 <> 0# And a4 <> 0# Then
-            ' Store every intermediate as Double, as in four separate passes.
+            ' Round to Double at each pivot, including in the six-row panel.
             For j = i To m1
               idx = rowIt + j
               partial = packed(idx) - aikv * akj(j)
@@ -2046,6 +2196,17 @@ Private Function P6BandFactor1D(ByRef packed() As Double, ByRef rowOff() As Long
               packed(rowIt + idx) = packed(rowIt + idx) - aikv * akj(idx)
             Next idx
           End If
+          If panel = 6 Then
+            ' Four fused updates above do not include the extra pivots.
+            If j > i Then
+              For idx = i To j - 1
+                partial = packed(rowIt + idx) - a5 * upper5(idx)
+                packed(rowIt + idx) = partial - a6 * upper6(idx)
+              Next idx
+            End If
+          End If
+PanelTails:
+          If j > lastRow Then GoTo PanelRowDone
           ' Different nonzero patterns and the tails outside the common span.
           If a2 <> 0# Then
             For idx = j To m2
@@ -2062,8 +2223,21 @@ Private Function P6BandFactor1D(ByRef packed() As Double, ByRef rowOff() As Long
               packed(rowIt + idx) = packed(rowIt + idx) - a4 * upper4(idx)
             Next idx
           End If
+          If panel = 6 Then
+            If a5 <> 0# Then
+              For idx = j To m5
+                packed(rowIt + idx) = packed(rowIt + idx) - a5 * upper5(idx)
+              Next idx
+            End If
+            If a6 <> 0# Then
+              For idx = j To m6
+                packed(rowIt + idx) = packed(rowIt + idx) - a6 * upper6(idx)
+              Next idx
+            End If
+          End If
+PanelRowDone:
         Next i
-        k = k + 3
+        k = k + panel - 1
         GoTo NextPivot
 PairOnly:
         For i = 2 To m2

@@ -4,6 +4,10 @@ Private mAccelAttemptFailure As String
 Private mP7ProbeEnabled As Boolean, mP7ProbeUsed As Boolean, mP7FixedEligible As Boolean
 Private mP7SearchMode As String, mP7SearchActive As Boolean, mP7CanDefer As Boolean
 Private mP7CanStop As Boolean
+' Only a full SRM pass can publish an initial increment for a higher Fs.
+Private mP8Inherit As Boolean, mP8Predict As Boolean, mP8Verify As Boolean
+Private mP8PassFs As Double, mP8PassStep As Double, mP8TrialStep As Double
+Private mP8ShortcutAccepted As Boolean
 Public P7FosStalledFs As Double
 Private mP7History(1 To 19) As Double, mP7HistoryCount As Long, mP7Collect As Boolean
 ' BEGIN_P7_PROGRESS_DECLARATIONS
@@ -3398,8 +3402,48 @@ Private Sub P7StopAfterCommit(ByVal lambdaNow As Double, ByVal correctionRatio A
   P6SolverEvent "P7_PROGRESS_STOP", "cause=" & P3FailureKind & ";lambda=" & CStr(lambdaNow) & ";boundary=UNDETERMINED"
 End Sub
 
+' BEGIN_P8_STEPS
+' Return an absolute depth on the ordinary halving ladder. A shallow hint
+' has little benefit and is a poor predictor near a change in material regime.
+Private Function P8SeedDepth(ByVal h As Double, ByVal prior As Double, ByVal priorFs As Double, ByVal fs As Double) As Long
+  Dim depth As Long
+  If Not P2IsFinite(prior) Or Not P2IsFinite(h) Then Exit Function
+  If Not P2IsFinite(priorFs) Or Not P2IsFinite(fs) Then Exit Function
+  If priorFs <= 0# Or fs <= priorFs Or prior < P3_MIN_STEP_FACTOR Or h <= 0# Then Exit Function
+  For depth = 1 To P3_MAX_STEP_RETRIES
+    h = h * 0.5
+    If h < P3_MIN_STEP_FACTOR Then Exit Function
+    If h = prior And depth >= 2 Then P8SeedDepth = depth: Exit Function
+  Next depth
+End Function
+
+' Two complete, iteration-limited histories must exhibit load scaling.
+' Project the terminal residual to choose a trial, never to classify a trial.
+' If even the last permitted step is not promising, retain all normal attempts.
+Private Function P8PredictDepth(ByVal firstBest As Double, ByVal firstEnd As Double, _
+    ByVal best As Double, ByVal last As Double, ByVal matched As Long, ByVal h As Double) As Long
+  Dim depth As Long
+  If matched < 12 Or Not P2IsFinite(h) Or h <= 0# Then Exit Function
+  If Not P2IsFinite(firstBest) Or Not P2IsFinite(firstEnd) Then Exit Function
+  If Not P2IsFinite(best) Or Not P2IsFinite(last) Then Exit Function
+  If best <= P3_ENGINEERING_RESIDUAL Or firstBest <= 0# Or last < best Or firstEnd < firstBest Then Exit Function
+  If Abs(best - firstBest * 0.5) > firstBest * 0.025 Then Exit Function
+  If Abs(last - firstEnd * 0.5) > firstEnd * 0.025 Then Exit Function
+  For depth = 2 To P3_MAX_STEP_RETRIES
+    h = h * 0.5
+    If h < P3_MIN_STEP_FACTOR Then Exit Function
+    last = last * 0.5
+    If last <= P3_ENGINEERING_RESIDUAL Then
+      If depth > 2 Then P8PredictDepth = depth
+      Exit Function
+    End If
+  Next depth
+End Function
+' END_P8_STEPS
+
 Private Function P3RunLoadStages() As Boolean
-  Dim progressStage As Boolean
+  Dim progressStage As Boolean, predictStage As Boolean, p8Stage As Boolean
+  Dim suggested As Long, resumeDepth As Long, missedDepth As Long
   Dim probeStage As Boolean, probeDepth As Long, earlyDepth As Long
   Dim samples(0 To P3_MAX_GLOBAL_ITERATIONS) As Double, matched As Long
   Dim bestIter As Long, prevSample As Double, prefixOk As Boolean
@@ -3531,6 +3575,19 @@ Private Function P3RunLoadStages() As Boolean
     baseStepSize = stepSize
     StepRecoveryResetStage baseStepSize
     retryCount = 0
+    p8Stage = mP7SearchActive And progressStage And Not mP8Verify
+    predictStage = p8Stage And mP8Predict
+    resumeDepth = -1: missedDepth = -1
+    If p8Stage And mP8Inherit And mP8PassFs = P3SrmLower Then
+      suggested = P8SeedDepth(stepSize, mP8PassStep, mP8PassFs, P3CurrentStrengthFactor)
+      If suggested > 0 Then
+        resumeDepth = 0: retryCount = suggested: predictStage = False
+        stepSize = baseStepSize / (2# ^ suggested)
+        P3RestoreCommittedMaterialState
+        StepRecoveryCutback stepSize
+        P6SolverEvent "P8_INHERIT", "from_fs=" & CStr(mP8PassFs) & ";depth=" & CStr(suggested) & ";step=" & CStr(stepSize)
+      End If
+    End If
     firstBest = 0#: firstEnd = 0#
     If probeStage Then P6SolverEvent "P7_ACTIVE", "policy=PROBE;early=ON;factor=EXACT;median=15-19/6-10;fs=" & CStr(P3CurrentStrengthFactor)
     Do While stageFactor < 1# - 0.000000000001
@@ -3611,8 +3668,8 @@ P3RetrySameIncrement:
         End If
         P3UpdateResidualMetrics targetForce, internalForce
         NewtonProgressRecord localIteration, RelativeResidualFree
-        If probeStage Then
-          If Not P2IsFinite(RelativeResidualFree) Then probeStage = False
+        If probeStage Or predictStage Then
+          If Not P2IsFinite(RelativeResidualFree) Then probeStage = False: predictStage = False
           If RelativeResidualFree < attemptBest Then
             attemptBest = RelativeResidualFree: bestIter = localIteration
           End If
@@ -3837,7 +3894,15 @@ P3NextGlobalIteration:
           P6PhysWatchIncrement stepSize, duMax, targetFactor
         End If
         If stageId = 2 Then P3LastConvergedLoadFactor = targetFactor
+        If stageId = 1 And stageFactor = 0# Then
+          If p8Stage Then
+            mP8TrialStep = targetFactor
+            mP8ShortcutAccepted = (resumeDepth >= 0)
+          End If
+          If mP7ProbeEnabled Or mP7SearchActive Then P8ReleaseFirstCache
+        End If
         stageFactor = targetFactor
+        predictStage = False: resumeDepth = -1: missedDepth = -1
         probeStage = False: seedDepth = 0
         retryCount = 0
         If P3IncoElasticCorrection Then
@@ -3973,6 +4038,19 @@ P3NextGlobalIteration:
           SetAnalysisFailure failedStatus, failedMessage, failedError, failedElement, failedGauss, failedIncrement, failedIteration
           Exit Function
         End If
+        ' A missed hint returns directly to the first untried depth. The
+        ' failed probe is skipped when the normal ladder reaches it again.
+        If resumeDepth >= 0 And failedStatus = RESULT_NONCONVERGED Then
+          missedDepth = retryCount - 1
+          retryCount = resumeDepth: resumeDepth = -1
+          stepSize = baseStepSize / (2# ^ retryCount)
+          P6SolverEvent "P8_BACKFILL", "missed=" & CStr(missedDepth) & ";resume=" & CStr(retryCount)
+          GoTo P8NextAttempt
+        End If
+        If retryCount = missedDepth Then
+          retryCount = retryCount + 1
+          stepSize = stepSize * 0.5
+        End If
         If retryCount + seedDepth > P3_MAX_STEP_RETRIES Or stepSize * 0.5 < P3_MIN_STEP_FACTOR Then
           StepRecoveryTerminateWindow
           IncrementLogFinish False, localIteration, "FINAL_FAILURE", -1#, "RETRY_OR_MIN_STEP_LIMIT", P3AccelFailureReason()
@@ -3983,6 +4061,23 @@ P3NextGlobalIteration:
             SetAnalysisFailure RESULT_NONCONVERGED, failedMessage, vbObjectError + 3203, failedElement, failedGauss, failedIncrement, failedIteration
           End If
           Exit Function
+        End If
+        If predictStage And stageFactor = 0# Then
+          If failedStatus <> RESULT_NONCONVERGED Or failedError <> vbObjectError + 3207 Or _
+              localIteration <> P3_MAX_GLOBAL_ITERATIONS Or accelerationRetried Or predictorUsed Or Not boundaryOk Then
+            predictStage = False
+          ElseIf retryCount = 1 Then
+            firstBest = attemptBest: firstEnd = P3FailureResidual
+          Else
+            predictStage = False
+            suggested = P8PredictDepth(firstBest, firstEnd, attemptBest, P3FailureResidual, matched, stepSize)
+            If suggested > retryCount Then
+              resumeDepth = retryCount: retryCount = suggested
+              stepSize = baseStepSize / (2# ^ suggested)
+              P6SolverEvent "P8_PREDICT", "depth=" & CStr(suggested) & ";step=" & CStr(stepSize) & ";matched=" & CStr(matched)
+              GoTo P8NextAttempt
+            End If
+          End If
         End If
         If probeStage And stageFactor = 0# And retryCount <= 2 Then
           If earlyDepth > 1 Then
@@ -4010,6 +4105,7 @@ P3NextGlobalIteration:
           End If
         End If
         stepSize = stepSize * 0.5
+P8NextAttempt:
         StepRecoveryCutback stepSize
         IncrementLogFinish False, localIteration, "CUTBACK", stepSize, "CUTBACK", P3AccelFailureReason()
       End If
@@ -5147,6 +5243,9 @@ End Function
 
 Private Sub P7CaptureProgressPlan()
   Dim mode As String
+  mP8PassFs = 0#: mP8PassStep = 0#: mP8TrialStep = 0#
+  mP8Verify = False: mP8ShortcutAccepted = False
+  mP8Inherit = False: mP8Predict = False
   mP7FixedEligible = P7FixedGravityEligible()
   mP7SearchMode = vbNullString
   mP7SearchActive = False: mP7CanDefer = False: mP7CanStop = False
@@ -5157,6 +5256,10 @@ Private Sub P7CaptureProgressPlan()
   ' Only automatic PROBE searches default to STOP. Explicit OFF still opts out.
   mode = UCase$(Trim$(P6ReadTextSetting("SRM_PROGRESS_MODE", "STOP")))
   If mode = "OBSERVE" Or mode = "STOP" Then mP7SearchMode = mode
+  If Len(mP7SearchMode) > 0 Then
+    mP8Inherit = (P6ReadSetting("P8_INHERIT", 0#) = 1#)
+    mP8Predict = (P6ReadSetting("P8_PREDICT", 0#) = 1#)
+  End If
 End Sub
 
 Public Function P7CheckpointSearch(ByVal stageNo As Long) As String
@@ -5176,6 +5279,8 @@ Public Function P7CheckpointSearch(ByVal stageNo As Long) As String
     ";initial=" & Format$(h, fmt) & ";maximum=" & Format$(maximum, fmt) & _
     ";cost=" & IIf(P6ReadSetting("ACCEL_V3_COST_SEARCH", 0#) = 1#, "1", "0")
   If mP7SearchMode = "STOP" Then P7CheckpointSearch = P7CheckpointSearch & ";final=STOP"
+  If mP8Inherit Or mP8Predict Then P7CheckpointSearch = P7CheckpointSearch & _
+    ";p8_steps=1;inherit=" & IIf(mP8Inherit, "1", "0") & ";predict=" & IIf(mP8Predict, "1", "0")
 End Function
 
 Private Function P7ProbeSelected() As Boolean
@@ -5206,8 +5311,7 @@ Private Function P7ReplayFixedTrial(ByRef shortened As Boolean) As Boolean
   If mP7FixedEligible And P3SrmReplayStart = 0 And P3SrmReplayLimit = 1 Then
     mP7ProbeEnabled = P7ProbeSelected() And Not FSActive And Not GWNeedsRamp()
   End If
-  ' Search observes the same accepted increments, with no fixed-Fs hint or
-  ' initial cutback omission. The full path can therefore verify a boundary.
+  ' Automatic trials never read the manually supplied fixed-Fs hint.
   mP7SearchActive = (Len(mP7SearchMode) > 0 And P3SrmReplayStart = 0 And P3SrmReplayLimit = 1 And Not FSActive)
   If mP7SearchActive Then
     If GWNeedsRamp() Then mP7SearchActive = False
@@ -5259,7 +5363,19 @@ Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
   If FSActive And FSSrmBranch Then
     coupledSuccess = FSRunSrmTrial()
   Else
+    mP8TrialStep = 0#: mP8ShortcutAccepted = False
     coupledSuccess = P7ReplayFixedTrial(shortened)
+    If Not coupledSuccess And mP8ShortcutAccepted And Not P3IsFatalFailure() Then
+      If P3SrmFailureClass() = "NONCONVERGENCE_BOUNDARY" Then
+        ' An accepted shortcut followed by a later failure cannot prove
+        ' the normal path fails. Confirm from a clean gravity state once.
+        P6SolverEvent "P8_VERIFY", "fs=" & CStr(strengthFactor)
+        P3ClearTransientFailure
+        mP8Verify = True: mP8TrialStep = 0#: mP8ShortcutAccepted = False
+        coupledSuccess = P7ReplayFixedTrial(shortened)
+        mP8Verify = False
+      End If
+    End If
   End If
   End If
   If coupledSuccess Then coupledSuccess = P3SurfaceBoundAllows(strengthFactor)
@@ -5267,6 +5383,10 @@ Private Function P3TryStrengthFactor(ByVal strengthFactor As Double) As Boolean
     P3TryStrengthFactor = True
     P3SrmTrialClassification = "CONVERGED"
     P3SrmLower = strengthFactor
+    If mP8Inherit And mP8TrialStep > 0# Then
+      mP8PassFs = strengthFactor: mP8PassStep = mP8TrialStep
+      P6SolverEvent "P8_PASS_STEP", "fs=" & CStr(strengthFactor) & ";step=" & CStr(mP8PassStep)
+    End If
     P3CaptureSrmSuccessSnapshot strengthFactor
     If P3SrmLogStageNo > 0 Then
       P3RunLogStageNo = P3SrmLogStageNo

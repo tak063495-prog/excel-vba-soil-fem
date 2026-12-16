@@ -41,12 +41,16 @@ API int32_t sfbs_factor(int32_t n, int32_t bw, int32_t ld,
         size_t row_k=(size_t)k*stride;
         double pivot=packed[row_k];
         if (fabs(pivot)<=tol) { *fail_k=k; return 1; }
+        /* Match the VBA kernel's exact-zero tail trimming.  This avoids
+         * touching structural zeros and is important for wide sparse bands. */
+        while (m1>0 && packed[row_k+m1]==0.0) --m1;
         for (int32_t j=1;j<=m1;j++) akj[j]=(double)((long double)packed[row_k+j]/(long double)pivot);
         for (int32_t i=1;i<=m1;i++) {
             size_t row_it=(size_t)(k+i)*stride;
             /* The pivot row is untouched by this k update, so this is the
              * exact value stored in the original VBA aik(i) buffer. */
             double aikv=packed[row_k+i];
+            if (aikv==0.0) continue;
             int32_t lim=m1-i;
             for (int32_t t=0;t<=lim;t++)
                 packed[row_it+t]=(double)((long double)packed[row_it+t]-(long double)aikv*(long double)akj[t+i]);
