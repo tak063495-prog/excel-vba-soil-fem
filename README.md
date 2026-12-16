@@ -1,8 +1,10 @@
 # VBA版 2D Soil FEM
 
-## EXSSAS 1m・自重からのSRM自動探索（2026-12-15）
+## EXSSAS 1m・自重からのSRM自動探索（2026-12-16）
 
 **[Phase 7 自動探索版をダウンロード（Excel、専用DLLなし）](delivery/EXSSAS_1m_Phase7_SRM_VBA_STOP.zip?raw=true)**　／　[停止条件と判定の読み方](docs/PERF_PHASE7_CUTBACK.md)
+
+**DLLなしの通し試験は20時間14分45秒で終了しました。** Fs＝1.250で全荷重まで収束し、Fs＝1.275では第25増分で荷重停滞を検出して1.250の結果を復元しました。従来版は1.275で通常未収束まで29時間04分49秒、改良版は停滞停止まで7時間43分49秒でした。従来版は自重保存から再開しています。[実測比較・匿名化ログ・再現手順](docs/verification/phase7_srm_1m_20261216/README.md)
 
 ZIPを新しいフォルダーに展開し、Windowsの64ビット版Excelで `STOP.xlsm` を開きます。配布元を確認し、マクロ `P0_RunAnalysis` を実行してください。自重から計算し、Fsの刻みは0.100、終了幅は0.025です。
 
