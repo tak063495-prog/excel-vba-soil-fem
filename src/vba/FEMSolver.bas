@@ -1691,7 +1691,8 @@ Public Sub P7CacheReset(ByVal enabled As Boolean)
   End If
   budget = P6ReadSetting("SRM_CACHE_MIB", 512#)
   If budget <= 0# Or budget > 12288# Then Exit Sub
-  If mP8Compact And budget > 2048# Then budget = 2048#
+  ' All Phase 8 distributions use the same cap, even with an older input sheet.
+  If mP8Compact And budget > 512# Then budget = 512#
   mP7Remaining = budget * 1048576#
   mP7CacheOn = True
 #End If

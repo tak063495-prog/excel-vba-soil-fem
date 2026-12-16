@@ -49,7 +49,16 @@ Public Function CheckSparseCache() As String
   FEMWriteNumericSetting "P8_SPARSE_COMPARE", 1
   FEMWriteNumericSetting "SRM_CACHE_MIB", 8192
   P7CacheReset True: P7CacheAttempt True
-  If Not mP7Attempt Or mP7Remaining <> 2048# * 1048576# Then Exit Function
+  If Not mP7Attempt Or mP7Remaining <> 512# * 1048576# Then Exit Function
+  FEMWriteNumericSetting "SRM_CACHE_MIB", 0
+  P7CacheReset True: P7CacheAttempt True
+  If mP7Attempt Or mP7CacheOn Then Exit Function
+  FEMWriteNumericSetting "SRM_CACHE_MIB", 128
+  P7CacheReset True: P7CacheAttempt True
+  If Not mP7Attempt Or mP7Remaining <> 128# * 1048576# Then Exit Function
+  FEMWriteNumericSetting "SRM_CACHE_MIB", 512
+  P7CacheReset True: P7CacheAttempt True
+  If Not mP7Attempt Or mP7Remaining <> 512# * 1048576# Then Exit Function
   ReDim P6FactoredBand(0 To 7, 0 To 3)
   P6EnsurePackStorage 8, 3
   For i = 0 To 7
@@ -116,6 +125,7 @@ LATE_FAILURE = """
 
 
 def check(fixture, backend, dll_dir, folder):
+    native = "OFF" if backend == "OFF" else "AUTO"
     path = folder / "test.xlsm"
     shutil.copyfile(fixture / "verify.xlsm", path)
     if backend != "OFF":
@@ -134,16 +144,16 @@ def check(fixture, backend, dll_dir, folder):
             source = (VBA / (name + ".bas")).read_text(encoding="utf-8-sig")
             assert normalize(module.Lines(1, module.CountOfLines)) == normalize(source)
         run = lambda name, *args: app.Run("'test.xlsm'!" + name, *args)
-        driver = DRIVER.replace('"NATIVE_DLL", "OFF"', '"NATIVE_DLL", "' + backend + '"')
+        driver = DRIVER.replace('"NATIVE_DLL", "OFF"', '"NATIVE_DLL", "' + native + '"')
         app_module = book.VBProject.VBComponents.Add(1)
         app_module.CodeModule.AddFromString(driver)
         engine = book.VBProject.VBComponents("FEMEngine").CodeModule
         solver = book.VBProject.VBComponents("FEMSolver").CodeModule
         engine.AddFromString(CONTROL)
         solver.AddFromString(CACHE)
-        run("FEMWriteTextSetting", "NATIVE_DLL", backend)
+        run("FEMWriteTextSetting", "NATIVE_DLL", native)
         if backend != "OFF":
-            run("FEMWriteTextSetting", "NATIVE_PRECISION", "STRICT")
+            run("FEMWriteTextSetting", "NATIVE_PRECISION", backend)
         for func in ("CheckDepths", "CheckSparseCache"):
             result = run(func)
             assert result == "PASS", (func, result, backend)
@@ -177,7 +187,10 @@ def check(fixture, backend, dll_dir, folder):
         if backend == "OFF":
             assert "band_fast=VBA(OFF_SELECTED)" in info
         else:
-            assert "band_fast=NATIVE(" in info and run("FEMBandFastStatus").split("factor=")[1].split(";")[0] != "0"
+            assert "band_fast=NATIVE(" in info and "fallback=0)" in info, info
+            band_count = int(run("FEMBandFastStatus").split("factor=")[1].split(";")[0])
+            assert ("precision=STRICT;" in info) == (backend == "STRICT"), info
+            assert (band_count > 0) == (backend == "STRICT"), info
         saved = folder / "saved"
         shutil.copytree(out / "stg02_SRM", saved)
         for key in ["P8_INHERIT", "P8_PREDICT"]:
@@ -220,7 +233,7 @@ if __name__ == "__main__":
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--dll-dir", type=Path, required=True)
     args = parser.parse_args()
-    for mode in ("OFF", "AUTO"):
+    for mode in ("OFF", "AUTO", "STRICT"):
         with tempfile.TemporaryDirectory() as tmp:
             owner = check(args.fixture.resolve(), mode, args.dll_dir.resolve(), Path(tmp))
             # Wait until Excel has unloaded the two DLLs before cleaning the directory.

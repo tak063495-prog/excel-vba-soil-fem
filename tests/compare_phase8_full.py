@@ -76,7 +76,8 @@ def audit(folder, backend, *, phase8=True):
     assert counts["P8_PREDICT"] == counts["P8_INHERIT"] == 1
     assert counts["P8_VERIFY"] == counts["P8_BACKFILL"] == counts["P7_FACTOR_DISABLED"] == 0
     assert released == {1.1, 1.2, 1.25, 1.275} and set(stored) == released | {1.3}
-    assert max(size.values()) <= 2048 * 2**20
+    assert all(slots == {0, 1} for slots in stored.values()), stored
+    assert max(size.values()) <= 512 * 2**20
     report["max_cache_bytes"] = max(size.values())
     report["depths"] = {str(k): v for k, v in depths.items()}
     return report
