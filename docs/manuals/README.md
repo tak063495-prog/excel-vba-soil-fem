@@ -1,8 +1,15 @@
 # 操作説明書
 
-**最新　[12月13日版 PDF・248ページ](2DSoilFEM_Manual_20261213.pdf?raw=true)**　／　[原稿](2DSoilFEM_Manual_20261213.md)　／　[Phase 7 再開用ZIP](../../delivery/EXSSAS_1m_Phase7_DLL_159.zip?raw=true)
+**最新　[12月17日版 PDF・252ページ](2DSoilFEM_Manual_20261217.pdf?raw=true)**　／　[原稿](2DSoilFEM_Manual_20261217.md)　／　[Phase 8の設定](../PERF_PHASE8_SRM.md)　／　[実測ログ](../verification/phase8_srm_1m/README.md)
 
-第38章（247～248ページ）に、EXSSAS 1mの自重完了時点から別PCで再開する手順、荷重停滞の検出条件、Fs＝1.275の停止例と再照査の方法を追加しました。第1～37章の開始ページは従来どおりです。
+第39章に、EXSSAS 1 mの自動SRMの手順を追加しました。第1～38章の開始ページは従来どおりです。
+
+| ページ | 第39章で確認できること |
+|---:|---|
+| 249 | DLLなし・DLL自動選択・DLL厳密演算の選び方と高速化の5項目 |
+| 250 | キャッシュ上限 `SRM_CACHE_MIB`（初期値512 MiB）の変更・確認・復元と実際の使用量 |
+| 251 | 荷重幅の予測と継承、比較行列の疎行列化、LU分解の高速化 |
+| 252 | 荷重停滞時のFOSの読み方、3方式の計算時間とExcelのピークメモリ |
 
 Phase 6 の基本ブック　[DLLなし版](../../workbook/2DSoilFEM_VBA_P6_20261212.xlsm?raw=true)　／　[DLL版](../../delivery/2DSoilFEM_DLL_P6_20261212.zip?raw=true)
 
@@ -12,9 +19,13 @@ Phase 6 の基本ブック　[DLLなし版](../../workbook/2DSoilFEM_VBA_P6_2026
 
 ```powershell
 $env:MANUAL_PUBLIC_REF = 'main'
-$env:MANUAL_PDF_TITLE = '2D Soil FEM 操作説明書 20261213'
-python build_manual_pdf_v2.py 2DSoilFEM_Manual_20261213.md 2DSoilFEM_Manual_20261213.pdf
+$env:MANUAL_PDF_TITLE = '2D Soil FEM 操作説明書 20261217'
+python build_manual_pdf_v2.py 2DSoilFEM_Manual_20261217.md 2DSoilFEM_Manual_20261217.pdf
 ```
+
+**履歴　[12月13日版 PDF・248ページ](2DSoilFEM_Manual_20261213.pdf?raw=true)**　／　[原稿](2DSoilFEM_Manual_20261213.md)　／　[Phase 7 再開用ZIP](../../delivery/EXSSAS_1m_Phase7_DLL_159.zip?raw=true)
+
+第38章（247～248ページ）に、EXSSAS 1mの自重完了時点から別PCで再開する手順、荷重停滞の検出条件、Fs＝1.275の停止例と再照査の方法を追加しました。第1～37章の開始ページは従来どおりです。
 
 **履歴　[12月12日版 PDF・246ページ](2DSoilFEM_Manual_20261212.pdf?raw=true)**　／　[原稿](2DSoilFEM_Manual_20261212.md)
 
