@@ -20,7 +20,16 @@ arithmetic probe use the existing backend. A numeric pivot rejection is returned
 to the existing solver, never hidden by fallback. `NATIVE_DLL=OFF` disables it.
 It changes no material, load, step, Newton or SRM acceptance settings.
 
-Verification on the supplied 1m model and 70 kernel cases is recorded in
+Phase 8 trims only exact trailing zeros in each pivot row and skips updates
+with a zero multiplier. It retains the original stride, rejection index and
+x87 rounding sequence for the remaining entries. With both DLLs installed,
+select `NATIVE_PRECISION=STRICT` to run this path. AUTO normally uses the
+combined DLL's SIMD factorization. Check the actual `band_fast` factor and
+solve counts in `perf_summary.txt`. The Excel comparison now covers 117
+cases including wide and sparse bands and a rejected sixth pivot. See
+[Phase 8](../../docs/PERF_PHASE8_SRM.md) for the reproduction commands.
+
+Earlier verification on the supplied 1m model and 70 kernel cases is recorded in
 `docs/20261127_issue_audit.md`. Exact equality is evidence for the tested inputs,
 not a guarantee about untested platforms. The arithmetic probe disables this
 backend where its basic arithmetic does not match Excel.

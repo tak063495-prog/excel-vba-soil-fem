@@ -1,0 +1,727 @@
+{
+  "logs_sha256": "0a3c6729339521f5f5d31673861400b94239033ea5066f1321af67f9dfe72fb7",
+  "runs": {
+    "V6DLL": {
+      "backend": "AUTO",
+      "start": "2026-12-16T18:27:34+09:00",
+      "macro_seconds": 1192.876,
+      "peak_working_set_mib": 1311.6,
+      "result": {
+        "mode": "STOP",
+        "interpretation": "PROGRESS_STOP",
+        "lower": 1.25,
+        "upper": null,
+        "stalled_fs": 1.275,
+        "seconds": 1145.61,
+        "trials": [
+          {
+            "fs": 1.0,
+            "classification": "PASS_REUSED",
+            "seconds": 0.063,
+            "newton": 0,
+            "factorizations": 0,
+            "accepted": 0,
+            "load_pct": 100.0
+          },
+          {
+            "fs": 1.1,
+            "classification": "CONVERGED",
+            "seconds": 33.086,
+            "accepted": 11,
+            "load_pct": 100.0,
+            "newton": 81,
+            "factorizations": 43,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.2,
+            "windows": 1,
+            "relative_residual": 1.01341439476e-07,
+            "cutbacks": 0
+          },
+          {
+            "fs": 1.2,
+            "classification": "CONVERGED",
+            "seconds": 67.179,
+            "accepted": 11,
+            "load_pct": 100.0,
+            "newton": 137,
+            "factorizations": 100,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.3,
+            "windows": 1,
+            "relative_residual": 5.239105994646e-06,
+            "cutbacks": 1
+          },
+          {
+            "fs": 1.3,
+            "classification": "NONCONVERGENCE_BOUNDARY",
+            "seconds": 299.664,
+            "accepted": 0,
+            "load_pct": 0.0,
+            "newton": 450,
+            "factorizations": 423,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.25,
+            "windows": 0,
+            "relative_residual": 0.0001553772398218,
+            "cutbacks": 8
+          },
+          {
+            "fs": 1.25,
+            "classification": "CONVERGED",
+            "seconds": 308.594,
+            "accepted": 52,
+            "load_pct": 100.0,
+            "newton": 613,
+            "factorizations": 470,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.275,
+            "windows": 6,
+            "relative_residual": 6.090800167042e-09,
+            "cutbacks": 8
+          },
+          {
+            "fs": 1.275,
+            "classification": "LOW_LOAD_PROGRESS",
+            "seconds": 436.891,
+            "accepted": 25,
+            "load_pct": 0.1007023181915,
+            "newton": 678,
+            "factorizations": 650,
+            "candidate": 25,
+            "deferred": false,
+            "continued": false,
+            "next_fs": null,
+            "windows": 3,
+            "relative_residual": 3.047188696281e-06,
+            "cutbacks": 8
+          }
+        ],
+        "gravity": {
+          "seconds": 30.657,
+          "accepted": 8,
+          "newton": 66,
+          "factorizations": 47,
+          "relative_residual": 4.618599275958e-11,
+          "load_pct": 100.0
+        },
+        "newton": 2025,
+        "factorizations": 1733,
+        "factor_seconds": 515.594,
+        "native": "NATIVE(soilfem_native_x64.dll;precision=AVX2_FMA;factor=1843;solve=2025;nonsym=0;statecopy=3369;gmres_simd=0;fallback=0);band_fast=NATIVE(soilfem_band_fast_x64.dll;STRICT_X87;factor=0;solve=0)",
+        "accepted": 107,
+        "cache_hits": 0
+      },
+      "saved": {
+        "nodes": 24568,
+        "displacement_components": 49136,
+        "max_abs_difference": 0.0,
+        "max_abs_displacement": 14.923566418935861,
+        "fs": 1.25,
+        "trials": 6,
+        "signature_matches": true,
+        "refreshed": true
+      },
+      "restored_csv_sha256": {
+        "dof.csv": "8858c35da788b3244004dcd5700a6a3642555f9c376c7b79a466a614ee030535",
+        "gauss.csv": "803f26eefd9ef75bacee0f3dfb843020f26ecff9b5fdfc9ef78dcdf869e9eaca",
+        "node.csv": "4237c5603420867781001d7d33bb186b6da4143e6fb53f079d3ce3f78868cc10",
+        "plastic_cumulative.csv": "dd5e34086d1c4dc93769675e601d6a6222d663f8c353134ffae79140259bfe64"
+      },
+      "input_files": {
+        "P8_V6DLL.xlsm": "da206be5f842e17f7e6f3ca23339c55bd2e56e287ba845743953a08c6660a96c",
+        "soilfem_band_fast_x64.dll": "5608e5b3c895162fbbb57b5ed4722e17e8c936a28d70679f02526658720d151f",
+        "soilfem_native_x64.dll": "f76f3f82e77b4ef2d7b02ad2fade7644749a2da07d0409c61f3a5681d2685efc"
+      }
+    },
+    "DLL": {
+      "backend": "AUTO",
+      "start": "2026-12-16T19:28:57+09:00",
+      "macro_seconds": 790.784,
+      "peak_working_set_mib": 1682.0,
+      "result": {
+        "mode": "STOP",
+        "interpretation": "PROGRESS_STOP",
+        "lower": 1.25,
+        "upper": null,
+        "stalled_fs": 1.275,
+        "seconds": 743.406,
+        "trials": [
+          {
+            "fs": 1.0,
+            "classification": "PASS_REUSED",
+            "seconds": 0.047,
+            "newton": 0,
+            "factorizations": 0,
+            "accepted": 0,
+            "load_pct": 100.0
+          },
+          {
+            "fs": 1.1,
+            "classification": "CONVERGED",
+            "seconds": 35.016,
+            "accepted": 11,
+            "load_pct": 100.0,
+            "newton": 81,
+            "factorizations": 43,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.2,
+            "windows": 1,
+            "relative_residual": 1.01341439476e-07,
+            "cutbacks": 0
+          },
+          {
+            "fs": 1.2,
+            "classification": "CONVERGED",
+            "seconds": 69.469,
+            "accepted": 11,
+            "load_pct": 100.0,
+            "newton": 137,
+            "factorizations": 99,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.3,
+            "windows": 1,
+            "relative_residual": 5.239105994646e-06,
+            "cutbacks": 1
+          },
+          {
+            "fs": 1.3,
+            "classification": "NONCONVERGENCE_BOUNDARY",
+            "seconds": 307.063,
+            "accepted": 0,
+            "load_pct": 0.0,
+            "newton": 450,
+            "factorizations": 413,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.25,
+            "windows": 0,
+            "relative_residual": 0.0001553772398218,
+            "cutbacks": 8
+          },
+          {
+            "fs": 1.25,
+            "classification": "CONVERGED",
+            "seconds": 146.875,
+            "accepted": 52,
+            "load_pct": 100.0,
+            "newton": 313,
+            "factorizations": 204,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.275,
+            "windows": 6,
+            "relative_residual": 6.090800167042e-09,
+            "cutbacks": 2
+          },
+          {
+            "fs": 1.275,
+            "classification": "LOW_LOAD_PROGRESS",
+            "seconds": 184.742,
+            "accepted": 25,
+            "load_pct": 0.1007023181915,
+            "newton": 278,
+            "factorizations": 267,
+            "candidate": 25,
+            "deferred": false,
+            "continued": false,
+            "next_fs": null,
+            "windows": 3,
+            "relative_residual": 3.047188696281e-06,
+            "cutbacks": 0
+          }
+        ],
+        "gravity": {
+          "seconds": 30.477,
+          "accepted": 8,
+          "newton": 66,
+          "factorizations": 47,
+          "relative_residual": 4.618599275958e-11,
+          "load_pct": 100.0
+        },
+        "newton": 1325,
+        "factorizations": 1073,
+        "factor_seconds": 338.008,
+        "native": "NATIVE(soilfem_native_x64.dll;precision=AVX2_FMA;factor=1172;solve=1325;nonsym=0;statecopy=2059;gmres_simd=0;fallback=0);band_fast=NATIVE(soilfem_band_fast_x64.dll;STRICT_X87;factor=0;solve=0)",
+        "accepted": 107,
+        "cache_hits": 13,
+        "max_cache_bytes": 432276416,
+        "depths": {
+          "1.1": [
+            0
+          ],
+          "1.2": [
+            0,
+            1
+          ],
+          "1.3": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "1.25": [
+            0,
+            1,
+            8
+          ],
+          "1.275": [
+            8
+          ]
+        }
+      },
+      "saved": {
+        "nodes": 24568,
+        "displacement_components": 49136,
+        "max_abs_difference": 0.0,
+        "max_abs_displacement": 14.923566418935861,
+        "fs": 1.25,
+        "trials": 6,
+        "signature_matches": true,
+        "refreshed": true
+      },
+      "restored_csv_sha256": {
+        "dof.csv": "8858c35da788b3244004dcd5700a6a3642555f9c376c7b79a466a614ee030535",
+        "gauss.csv": "803f26eefd9ef75bacee0f3dfb843020f26ecff9b5fdfc9ef78dcdf869e9eaca",
+        "node.csv": "4237c5603420867781001d7d33bb186b6da4143e6fb53f079d3ce3f78868cc10",
+        "plastic_cumulative.csv": "dd5e34086d1c4dc93769675e601d6a6222d663f8c353134ffae79140259bfe64"
+      },
+      "input_files": {
+        "P8_DLL.xlsm": "cb8be5b97785061e49ec92409c9971006c4b7c209508fed03a00b2ad31e01603",
+        "soilfem_band_fast_x64.dll": "d461cdea1fec27663f799e4f2cd6af4802118bb5b9ad0c26c1a142fa67d1455a",
+        "soilfem_native_x64.dll": "f76f3f82e77b4ef2d7b02ad2fade7644749a2da07d0409c61f3a5681d2685efc"
+      }
+    },
+    "STRICT": {
+      "backend": "STRICT",
+      "start": "2026-12-16T19:28:38+09:00",
+      "macro_seconds": 3593.357,
+      "peak_working_set_mib": 1657.7,
+      "result": {
+        "mode": "STOP",
+        "interpretation": "PROGRESS_STOP",
+        "lower": 1.25,
+        "upper": null,
+        "stalled_fs": 1.275,
+        "seconds": 3412.117,
+        "trials": [
+          {
+            "fs": 1.0,
+            "classification": "PASS_REUSED",
+            "seconds": 0.063,
+            "newton": 0,
+            "factorizations": 0,
+            "accepted": 0,
+            "load_pct": 100.0
+          },
+          {
+            "fs": 1.1,
+            "classification": "CONVERGED",
+            "seconds": 162.703,
+            "accepted": 11,
+            "load_pct": 100.0,
+            "newton": 81,
+            "factorizations": 43,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.2,
+            "windows": 1,
+            "relative_residual": 1.013414385542e-07,
+            "cutbacks": 0
+          },
+          {
+            "fs": 1.2,
+            "classification": "CONVERGED",
+            "seconds": 340.258,
+            "accepted": 11,
+            "load_pct": 100.0,
+            "newton": 137,
+            "factorizations": 99,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.3,
+            "windows": 1,
+            "relative_residual": 5.239105991851e-06,
+            "cutbacks": 1
+          },
+          {
+            "fs": 1.3,
+            "classification": "NONCONVERGENCE_BOUNDARY",
+            "seconds": 1376.633,
+            "accepted": 0,
+            "load_pct": 0.0,
+            "newton": 450,
+            "factorizations": 410,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.25,
+            "windows": 0,
+            "relative_residual": 0.0001553771801407,
+            "cutbacks": 8
+          },
+          {
+            "fs": 1.25,
+            "classification": "CONVERGED",
+            "seconds": 626.914,
+            "accepted": 52,
+            "load_pct": 100.0,
+            "newton": 313,
+            "factorizations": 203,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.275,
+            "windows": 6,
+            "relative_residual": 6.090803213296e-09,
+            "cutbacks": 2
+          },
+          {
+            "fs": 1.275,
+            "classification": "LOW_LOAD_PROGRESS",
+            "seconds": 905.39,
+            "accepted": 25,
+            "load_pct": 0.10293556690219999,
+            "newton": 280,
+            "factorizations": 268,
+            "candidate": 25,
+            "deferred": false,
+            "continued": false,
+            "next_fs": null,
+            "windows": 3,
+            "relative_residual": 3.518785425127e-06,
+            "cutbacks": 0
+          }
+        ],
+        "gravity": {
+          "seconds": 163.383,
+          "accepted": 8,
+          "newton": 66,
+          "factorizations": 47,
+          "relative_residual": 4.618584221194e-11,
+          "load_pct": 100.0
+        },
+        "newton": 1327,
+        "factorizations": 1070,
+        "factor_seconds": 2924.547,
+        "native": "NATIVE(soilfem_native_x64.dll;precision=STRICT;factor=1174;solve=1327;nonsym=0;statecopy=2063;gmres_simd=0;fallback=0);band_fast=NATIVE(soilfem_band_fast_x64.dll;STRICT_X87;factor=1174;solve=1327)",
+        "accepted": 107,
+        "cache_hits": 17,
+        "max_cache_bytes": 432276416,
+        "depths": {
+          "1.1": [
+            0
+          ],
+          "1.2": [
+            0,
+            1
+          ],
+          "1.3": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "1.25": [
+            0,
+            1,
+            8
+          ],
+          "1.275": [
+            8
+          ]
+        }
+      },
+      "saved": {
+        "nodes": 24568,
+        "displacement_components": 49136,
+        "max_abs_difference": 0.0,
+        "max_abs_displacement": 14.923566419227672,
+        "fs": 1.25,
+        "trials": 6,
+        "signature_matches": true,
+        "refreshed": true
+      },
+      "restored_csv_sha256": {
+        "dof.csv": "8858c35da788b3244004dcd5700a6a3642555f9c376c7b79a466a614ee030535",
+        "gauss.csv": "7de2861fc731f14e652f6848a5ad0b659f4a68045ae3ee67d917bfa27500f1ae",
+        "node.csv": "99a54837e6510513e4ac9103f216c39db4bb6881bf42ce6f9c7d65e71d7fd73b",
+        "plastic_cumulative.csv": "20a1451464d1a36fb5560ebdb98a07d3872f271e607842c54a6000fc0a82b66a"
+      },
+      "input_files": {
+        "P8_STRICT.xlsm": "6bed171b38012cd8f9cb08f7431032738e9bd102761a42d544fa8d97d0040a30",
+        "soilfem_band_fast_x64.dll": "d461cdea1fec27663f799e4f2cd6af4802118bb5b9ad0c26c1a142fa67d1455a",
+        "soilfem_native_x64.dll": "f76f3f82e77b4ef2d7b02ad2fade7644749a2da07d0409c61f3a5681d2685efc"
+      }
+    },
+    "VBA": {
+      "backend": "VBA",
+      "start": "2026-12-17T07:30:46+09:00",
+      "macro_seconds": 46575.303,
+      "peak_working_set_mib": 1643.6,
+      "result": {
+        "mode": "STOP",
+        "interpretation": "PROGRESS_STOP",
+        "lower": 1.25,
+        "upper": null,
+        "stalled_fs": 1.275,
+        "seconds": 44650.273,
+        "trials": [
+          {
+            "fs": 1.0,
+            "classification": "PASS_REUSED",
+            "seconds": 0.057,
+            "newton": 0,
+            "factorizations": 0,
+            "accepted": 0,
+            "load_pct": 100.0
+          },
+          {
+            "fs": 1.1,
+            "classification": "CONVERGED",
+            "seconds": 1791.259,
+            "accepted": 11,
+            "load_pct": 100.0,
+            "newton": 81,
+            "factorizations": 43,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.2,
+            "windows": 1,
+            "relative_residual": 1.013414385542e-07,
+            "cutbacks": 0
+          },
+          {
+            "fs": 1.2,
+            "classification": "CONVERGED",
+            "seconds": 4056.248,
+            "accepted": 11,
+            "load_pct": 100.0,
+            "newton": 137,
+            "factorizations": 99,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.3,
+            "windows": 1,
+            "relative_residual": 5.239105991851e-06,
+            "cutbacks": 1
+          },
+          {
+            "fs": 1.3,
+            "classification": "NONCONVERGENCE_BOUNDARY",
+            "seconds": 18295.41,
+            "accepted": 0,
+            "load_pct": 0.0,
+            "newton": 450,
+            "factorizations": 410,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.25,
+            "windows": 0,
+            "relative_residual": 0.0001553771801407,
+            "cutbacks": 8
+          },
+          {
+            "fs": 1.25,
+            "classification": "CONVERGED",
+            "seconds": 8291.203,
+            "accepted": 52,
+            "load_pct": 100.0,
+            "newton": 313,
+            "factorizations": 203,
+            "candidate": null,
+            "deferred": false,
+            "continued": false,
+            "next_fs": 1.275,
+            "windows": 6,
+            "relative_residual": 6.090803213296e-09,
+            "cutbacks": 2
+          },
+          {
+            "fs": 1.275,
+            "classification": "LOW_LOAD_PROGRESS",
+            "seconds": 12215.96,
+            "accepted": 25,
+            "load_pct": 0.10293556690219999,
+            "newton": 280,
+            "factorizations": 268,
+            "candidate": 25,
+            "deferred": false,
+            "continued": false,
+            "next_fs": null,
+            "windows": 3,
+            "relative_residual": 3.518785425127e-06,
+            "cutbacks": 0
+          }
+        ],
+        "gravity": {
+          "seconds": 1895.535,
+          "accepted": 8,
+          "newton": 66,
+          "factorizations": 47,
+          "relative_residual": 4.618584221194e-11,
+          "load_pct": 100.0
+        },
+        "newton": 1327,
+        "factorizations": 1070,
+        "factor_seconds": 37693.771,
+        "native": "VBA(OFF_SELECTED);band_fast=VBA(OFF_SELECTED)",
+        "accepted": 107,
+        "cache_hits": 17,
+        "max_cache_bytes": 432276416,
+        "depths": {
+          "1.1": [
+            0
+          ],
+          "1.2": [
+            0,
+            1
+          ],
+          "1.3": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "1.25": [
+            0,
+            1,
+            8
+          ],
+          "1.275": [
+            8
+          ]
+        }
+      },
+      "saved": {
+        "nodes": 24568,
+        "displacement_components": 49136,
+        "max_abs_difference": 3.375077994860476e-14,
+        "max_abs_displacement": 14.923566419227672,
+        "fs": 1.25,
+        "trials": 6,
+        "signature_matches": true,
+        "refreshed": true
+      },
+      "restored_csv_sha256": {
+        "dof.csv": "9d377113c2ab55f7c96e79960a85b627edcd338e209723452c4383c9bf067c01",
+        "gauss.csv": "63ea44cdf1efc0d2f532e6bd48e794001cae3880e1b07ac9cfc360cb81b5886f",
+        "node.csv": "9e340650d67cd5f99c23ea25796d426e2322c2ee3ec58f66de92d6a3d7bea9e5",
+        "plastic_cumulative.csv": "bfc52183d09f5490783bc42499773b817ef5c9c142c32849485ff136d3195b4a"
+      },
+      "input_files": {
+        "P8_VBA.xlsm": "a33c0a5b6579055aae1490febfc65a6822b255424733b47cbab12c601cce61a4"
+      }
+    }
+  },
+  "packages": {
+    "VBA": {
+      "archive": "EXSSAS_1m_Phase8_SRM_VBA.zip",
+      "sha256": "2ae0125932cfabfddcb3cd8803e5e64aaf8aed9a0e711b8b58c327b5e00aee42",
+      "cache_mib": 512,
+      "input_sha256": "a33c0a5b6579055aae1490febfc65a6822b255424733b47cbab12c601cce61a4"
+    },
+    "DLL": {
+      "archive": "EXSSAS_1m_Phase8_SRM_DLL.zip",
+      "sha256": "bf8f7e8460b8d124bfde2098a157433f96b39f2ba45a8bd08915d80495fcc5e3",
+      "cache_mib": 512,
+      "input_sha256": "cb8be5b97785061e49ec92409c9971006c4b7c209508fed03a00b2ad31e01603"
+    },
+    "STRICT": {
+      "archive": "EXSSAS_1m_Phase8_SRM_STRICT.zip",
+      "sha256": "8ccd98b42ad2d844b1a86663af081065347b4feef06bfd98b6a088c34308f3f5",
+      "cache_mib": 512,
+      "input_sha256": "6bed171b38012cd8f9cb08f7431032738e9bd102761a42d544fa8d97d0040a30"
+    }
+  },
+  "default_dll": "DLL",
+  "strict_fields_vs_v6_vba": {
+    "node": {
+      "rows": 24568,
+      "max_abs": {
+        "node": 0.0,
+        "x": 4.973799150320701e-13,
+        "y": 4.973799150320701e-14,
+        "ux": 3.375077994860476e-14,
+        "uy": 4.884981308350689e-15,
+        "condx": 0.0,
+        "condy": 0.0
+      }
+    },
+    "gauss": {
+      "rows": 48468,
+      "max_abs": {
+        "elem": 0.0,
+        "gp": 0.0,
+        "sx": 1.0089706847793423e-12,
+        "sy": 1.0089706847793423e-12,
+        "txy": 1.0089706847793423e-12,
+        "sz": 1.0089706847793423e-12,
+        "ex_pl": 0.0,
+        "ey_pl": 0.0,
+        "gxy_pl": 0.0,
+        "ez_pl": 0.0,
+        "mult": 0.0,
+        "f": 5.4569682106375694e-12,
+        "yielded": 0.0
+      }
+    },
+    "dof": {
+      "rows": 49136,
+      "max_abs": {
+        "dof": 0.0,
+        "locked_sw": 1.000088900582341e-12,
+        "locked_ap": 0.0,
+        "bound_disp": 0.0,
+        "cond": 0.0
+      }
+    },
+    "plastic_cumulative": {
+      "rows": 48468,
+      "max_abs": {
+        "elem": 0.0,
+        "gp": 0.0,
+        "ex_pl_cumulative": 1.000241556248227e-14,
+        "ey_pl_cumulative": 9.998946115530316e-15,
+        "gxy_pl_cumulative": 9.998946115530316e-15,
+        "ez_pl_cumulative": 1.0000680839006293e-15,
+        "mult_cumulative": 1.0000333894311098e-13,
+        "coverage": 0.0,
+        "successful_increments": 0.0
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@ import argparse
 from itertools import groupby
 import json
 import math
+import re
 from pathlib import Path
 
 if __package__:
@@ -24,7 +25,7 @@ def match(a, b):
     return math.isclose(float(a), float(b), rel_tol=0, abs_tol=1e-10)
 
 
-def check(folder, expect=None, *, full=False, expect_stop=None):
+def check(folder, expect=None, *, full=False, expect_stop=None, backend="VBA"):
     meta = settings(folder / "stg02_SRM/meta.txt")
     info = settings(folder / "perf_summary.txt")
     assert meta["STATUS"] == "SUCCESS"
@@ -37,8 +38,21 @@ def check(folder, expect=None, *, full=False, expect_stop=None):
     if endpoint_stop:
         assert mode == "STOP"
     assert mode in ("STOP", "OBSERVE") and float(policy["fixed_fs"]) == 0
-    assert info["NativeDLL"] == "VBA(OFF_SELECTED);band_fast=VBA(OFF_SELECTED)"
-    assert info["NativeMat"] == "VBA(OFF_SELECTED)"
+    if backend == "VBA":
+        assert info["NativeDLL"] == "VBA(OFF_SELECTED);band_fast=VBA(OFF_SELECTED)"
+        assert info["NativeMat"] == "VBA(OFF_SELECTED)"
+    else:
+        assert backend in ("AUTO", "STRICT")
+        native, band = info["NativeDLL"].split(";band_fast=")
+        assert native.startswith("NATIVE(") and "fallback=0)" in native
+        assert band.startswith("NATIVE(") and "STRICT_X87" in band
+        calls = [tuple(map(int, re.search(r"factor=(\d+);solve=(\d+)", part).groups()))
+                 for part in (native, band)]
+        assert min(calls[0]) > 0
+        if backend == "STRICT":
+            assert "precision=STRICT;" in native and calls[1] == calls[0]
+        else:
+            assert "precision=STRICT;" not in native and calls[1] == (0, 0)
     log = read_csv(folder / "run.log", named=False)
     trials = [r for r in log if len(r) > 10 and r[2] == "SRM試行" and r[9] in {"TRY", "PASS", "FAIL"}]
     perf = read_csv(folder / "perf_summary.csv")

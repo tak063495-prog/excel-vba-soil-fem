@@ -1,5 +1,19 @@
 # VBA版 2D Soil FEM
 
+## EXSSAS 1 m・Phase 8 フルSRM
+
+**FOS＝1.250**　自重から自動探索を行い、Fs＝1.250で全荷重収束、Fs＝1.275で荷重停滞を検出して1.250の状態を復元しました。停滞した試行の全荷重収束は未判定です。
+
+| 64ビットExcel用の入力 | 自重を含む実測 | キャッシュ上限 |
+|---|---:|---:|
+| [DLLなし](delivery/EXSSAS_1m_Phase8_SRM_VBA.zip?raw=true) | 12:56:15 | 512 MiB |
+| [DLL自動選択](delivery/EXSSAS_1m_Phase8_SRM_DLL.zip?raw=true) | 0:13:11 | 512 MiB |
+| [DLL厳密演算](delivery/EXSSAS_1m_Phase8_SRM_STRICT.zip?raw=true) | 0:59:53 | 512 MiB |
+
+ZIPを新しいフォルダに展開し、同梱のブックでマクロ `P0_RunAnalysis` を実行します。DLL版はDLLをブックと同じ場所に置いてください。終了幅0.025、荷重停滞検出はSTOPです。高速化の5項目はすべて有効で、切替方法は下記の設定手順にあります。
+
+[制御方法・設定](docs/PERF_PHASE8_SRM.md)　／　[従来版との比較・ログ](docs/verification/phase8_srm_1m/README.md)
+
 ## EXSSAS 1m・自重からのSRM自動探索（2026-12-16）
 
 **[Phase 7 自動探索版をダウンロード（Excel、専用DLLなし）](delivery/EXSSAS_1m_Phase7_SRM_VBA_STOP.zip?raw=true)**　／　[停止条件と判定の読み方](docs/PERF_PHASE7_CUTBACK.md)

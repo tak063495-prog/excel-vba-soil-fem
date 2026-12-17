@@ -6,12 +6,13 @@ Public Function QA_KernelEquality() As Variant
     Dim i As Long, j As Long, which As Long, nv As Boolean, nc As Long, fv As Long, fc As Long
     Dim ok As Boolean, factorEqual As Boolean, rhsEqual As Boolean, xEqual As Boolean, count As Long
     Dim tol As Double, results() As Variant, caseCount As Long, row As Long
-    sizes = Array(Array(1, 0), Array(1, 2), Array(2, 1), Array(17, 0), Array(17, 1), Array(17, 3), Array(17, 16), Array(80, 19), Array(128, 31), Array(512, 80))
-    ReDim results(0 To 69, 0 To 8)
+    sizes = Array(Array(1, 0), Array(1, 2), Array(2, 1), Array(17, 0), Array(17, 1), Array(17, 3), Array(17, 16), Array(80, 19), Array(128, 31), Array(512, 80), Array(267, 128), Array(324, 193), Array(548, 531))
+    mP8Panel = True
+    ReDim results(0 To (UBound(sizes) + 1) * 9 - 1, 0 To 8)
     tol = 0.000000000001
     For Each spec In sizes
         n = spec(0): bw = spec(1): count = n * (bw + 1)
-        For mode = 0 To 6
+        For mode = 0 To 8
             ReDim band(0 To n + 2, 0 To bw)
             For i = 0 To n - 1
                 band(i, 0) = 10# + bw
@@ -20,6 +21,19 @@ Public Function QA_KernelEquality() As Variant
                     If i + j < n Then band(i, j) = Sin(13# * i + 7# * j + n) * 0.025
                 Next j
             Next i
+            If mode = 7 Then
+                For i = 0 To n - 1
+                    For j = 1 To bw
+                        If (i + j) Mod 5 = 0 Or j > bw - i Mod 13 Then band(i, j) = 0#
+                    Next j
+                Next i
+            ElseIf mode = 8 And n >= 6 Then
+                ' A pivot rejected during preparation of the six-row panel.
+                For i = 0 To 4
+                    If 5 - i <= bw Then band(i, 5 - i) = 0#
+                Next i
+                band(5, 0) = tol
+            End If
             If mode = 2 Or mode = 3 Or mode = 4 Then
                 For i = 0 To n - 1
                     For j = 1 To bw: band(i, j) = 0#: Next j
