@@ -1,6 +1,6 @@
 Option Explicit
 Private femIoViewingCheckpoint As Boolean
-Private femIoResumeFosText As String
+Private femIoResumeFosText As String, femIoResumeStalledFs As Double
 Private femIoResumeFosStageId As Long, femIoResumeHasFosStageId As Boolean
 Private mEvBuf As String, mEvPath As String, mEvHeader As String, mEvCount As Long
 Private mIoFast As Boolean, mIoBookIdentity As String, mIoCachedDir As String, mIoSep As String
@@ -2120,6 +2120,10 @@ Private Sub P6PerfWriteSummary()
     lineText = lineText & "FOS_MID=NA" & vbCrLf
     lineText = lineText & "FOS_WIDTH=NA" & vbCrLf
     lineText = lineText & "FOS=UNDETERMINED" & vbCrLf
+  ElseIf P3FosInterpretation = "PROGRESS_STOP" Then
+    lineText = lineText & "FOS_PASS_ROLE=CONVERGED_FEM_TRIAL" & vbCrLf
+    lineText = lineText & "FOS_STALLED_FS=" & FEMIoFosNumber(P7FosStalledFs) & vbCrLf
+    lineText = lineText & "FOS_FAIL=NA" & vbCrLf & "FOS_MID=NA" & vbCrLf & "FOS_WIDTH=NA" & vbCrLf
   ElseIf P3FosInterpretation = "FEM_ANALYTIC_UPPER_REACHED" Then
     lineText = lineText & "FOS_PASS_ROLE=CONVERGED_FEM_TRIAL_AT_ANALYTIC_UPPER" & vbCrLf
     lineText = lineText & "FOS_FAIL=NA" & vbCrLf
@@ -2322,7 +2326,7 @@ Private Function FEMIoCheckpointPolicy() As String
 End Function
 
 Private Function FEMIoCheckpointSrmRequest(ByVal stageNo As Long, Optional ByVal legacySearchView As Boolean = False) As String
-  Dim fixedFs As Double, cutback As String
+  Dim fixedFs As Double, cutback As String, searchPolicy As String, requestVersion As String
   fixedFs = P6ReadSetting("SRM_FIXED_FS", 0#)
   Const fmt As String = "0.00000000000000000E+00"
   If fixedFs > 0# Then
@@ -2333,10 +2337,16 @@ Private Function FEMIoCheckpointSrmRequest(ByVal stageNo As Long, Optional ByVal
       ";fixed_fs=" & Format$(fixedFs, fmt) & ";psi=" & P3EffectiveSrmPsiPolicy()
     If Len(cutback) > 0 Then FEMIoCheckpointSrmRequest = FEMIoCheckpointSrmRequest & ";cutback=" & cutback
   Else
-    FEMIoCheckpointSrmRequest = IIf(legacySearchView, "SRM_REQUEST_V2", "SRM_REQUEST_V3") & _
+    If Not legacySearchView Then searchPolicy = P7CheckpointSearch(stageNo)
+    requestVersion = "SRM_REQUEST_V3"
+    If Len(searchPolicy) > 0 Then requestVersion = "SRM_REQUEST_V5"
+    If InStr(searchPolicy, ";final=STOP") > 0 Then requestVersion = "SRM_REQUEST_V6"
+    If legacySearchView Then requestVersion = "SRM_REQUEST_V2"
+    FEMIoCheckpointSrmRequest = requestVersion & _
       ";fixed_fs=" & Format$(0#, fmt) & ";psi=" & P3EffectiveSrmPsiPolicy() & _
       ";tol=" & Format$(P3EffectiveSrmTolerance(), fmt)
     If Not legacySearchView Then FEMIoCheckpointSrmRequest = FEMIoCheckpointSrmRequest & ";fmax=" & Format$(P3EffectiveSrmFmax(), fmt)
+    If Len(searchPolicy) > 0 Then FEMIoCheckpointSrmRequest = FEMIoCheckpointSrmRequest & ";" & searchPolicy
   End If
 End Function
 
@@ -2656,6 +2666,7 @@ Private Sub FEMIoWriteMeta(ByVal stageFolder As String, ByVal stageNo As Long, B
   Print #fileNumber, "REPLAY_START=" & CStr(P3SrmReplayStart)
   Print #fileNumber, "HYDRAULICS=" & IIf(FSActive, "FIXED_STRESS", "ONE_WAY")
   Print #fileNumber, "FOS_STAGE_ID=" & CStr(P3FosSourceStageId)
+  If P3FosInterpretation = "PROGRESS_STOP" Then Print #fileNumber, "FOS_STALLED_FS=" & FEMIoFosNumber(P7FosStalledFs)
   Print #fileNumber, "FOS=" & FEMIoFosNumber(P3FosPass) & "," & FEMIoFosNumber(P3FosFail) & "," & FEMIoFosNumber(P3FosMid) & "," & FEMIoFosNumber(P3FosWidth) & "," & IIf(P3FosBracket, "1", "0") & "," & P3FosInterpretation & "," & CStr(P3SrmTrialCount)
   Close #fileNumber
 End Sub
@@ -2996,7 +3007,7 @@ Public Function FEMIoTryResume(Optional ByVal explicitFolder As String = "", Opt
   Dim rhs As String, matchCount As Long, stageIndex As Long, i As Long
   Dim metaHydraulics As String, requiresCoupled As Boolean, planRow As Long
   FEMIoTryResume = 0
-  femIoResumeFosText = ""
+  femIoResumeFosText = "": femIoResumeStalledFs = 0#
   femIoResumeFosStageId = 0: femIoResumeHasFosStageId = False
   femIoViewingCheckpoint = viewing
   femIoResumeIndex = 0
@@ -3076,6 +3087,13 @@ ReadSelectedCheckpoint:
         Exit Function
       End If
       femIoResumeHasFosStageId = True
+    End If
+    If left$(lineText, 15) = "FOS_STALLED_FS=" Then
+      If femIoResumeStalledFs <> 0# Or Not FEMIoParseDouble(mid$(lineText, 16), femIoResumeStalledFs) Or femIoResumeStalledFs <= 0# Then
+        Close #fileNumber
+        SetAnalysisFailure RESULT_INPUT_ERROR, "チェックポイントの停滞Fsが不正です。", vbObjectError + 3099, -1, -1, 0, 0
+        Exit Function
+      End If
     End If
     If left$(lineText, 4) = "FOS=" Then femIoResumeFosText = mid$(lineText, 5)
     If left$(lineText, 6) = "STAGE=" Then
@@ -3538,11 +3556,23 @@ Private Function FEMIoRestoreFos() As Boolean
       If values(1) <= values(0) Or Abs(values(3) - (values(1) - values(0))) > 0.000000001 Then GoTo Invalid
       If Abs(values(2) - 0.5 * (values(0) + values(1))) > 0.000000001 Then GoTo Invalid
     End If
+    If parts(5) = "PROGRESS_STOP" Then
+      If parts(4) <> "0" Or values(0) <= 0# Or values(1) <> 0# Or values(3) <> 0# Or trials < 2 Then GoTo Invalid
+      If Abs(values(2) - values(0)) > 0.000000001 Or femIoResumeStalledFs <= values(0) Then GoTo Invalid
+      If femIoResumeStalledFs - values(0) > P3EffectiveSrmTolerance() + 0.000000001 Then GoTo Invalid
+      If femIoResumeStalledFs > P3EffectiveSrmFmax() + 0.000000001 Then GoTo Invalid
+      If femIoResumeKind = "SRM" And Abs(femIoResumeFss - values(0)) > 0.000000001 Then GoTo Invalid
+      If InStr(P7CheckpointSearch(P3StageId(femIoResumeIndex)), ";final=STOP") = 0 Then GoTo Invalid
+    ElseIf femIoResumeStalledFs <> 0# Then
+      GoTo Invalid
+    End If
     If parts(5) = "FEM_ANALYTIC_UPPER_REACHED" Then
       If parts(4) <> "0" Or Abs(values(1) - values(0)) > 0.0000001 Then GoTo Invalid
       If Abs(values(2) - values(0)) > 0.000000001 Or values(3) <> 0# Then GoTo Invalid
     End If
     evaluated = (parts(5) <> "NOT_EVALUATED" And parts(5) <> "LEGACY_SOURCE_UNAVAILABLE")
+  ElseIf femIoResumeStalledFs <> 0# Then
+    GoTo Invalid
   ElseIf Not GWActive And femIoResumeKind = "SRM" Then
     evaluated = True
   End If
@@ -3565,6 +3595,10 @@ Private Function FEMIoRestoreFos() As Boolean
   End If
   If P3FosInterpretation <> "NOT_EVALUATED" Then
     P3SrmNote = "保存Fsを復元。判定=" & P3FosInterpretation & " Fs=" & CStr(P3FosMid)
+    If P3FosInterpretation = "PROGRESS_STOP" Then
+      P7FosStalledFs = femIoResumeStalledFs
+      P3SrmNote = P7ProgressStopNote()
+    End If
     Set ws = ThisWorkbook.Worksheets("ステージ結果")
     If sourceId = 0 Then
       ' Keep the mechanical FSS, but do not certify an interval with no source.
