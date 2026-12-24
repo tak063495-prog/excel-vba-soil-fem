@@ -18,9 +18,9 @@ Windowsの64ビット版Excel用です。ZIPを新しいフォルダに展開し
 | [DLL自動選択](delivery/EXSSAS_1m_Phase8_SRM_DLL.zip?raw=true) | 0:13:11 | 512 MiB |
 | [DLL厳密演算](delivery/EXSSAS_1m_Phase8_SRM_STRICT.zip?raw=true) | 0:59:53 | 512 MiB |
 
-ZIPを新しいフォルダに展開し、同梱のブックでマクロ `P0_RunAnalysis` を実行します。DLL版はDLLをブックと同じ場所に置いてください。終了幅0.025、荷重停滞検出はSTOPです。高速化の5項目はすべて有効で、切替方法は下記の設定手順にあります。
+ZIPを新しいフォルダに展開し、同梱のブックでマクロ `P0_RunAnalysis` を実行します。DLL版はDLLをブックと同じ場所に置いてください。終了幅0.025、荷重停滞検出はSTOPです。高速化の5項目はすべて有効です。キャッシュ容量の変更と確認の手順は操作説明書の250ページにあります。
 
-[制御方法・設定](docs/PERF_PHASE8_SRM.md)　／　[従来版との比較・ログ](docs/verification/phase8_srm_1m/README.md)
+**[操作説明書 第39章（PDF・249～252ページ）](docs/manuals/2DSoilFEM_Manual_20261217.pdf?raw=true)**　／　[制御方法・設定](docs/PERF_PHASE8_SRM.md)　／　[従来版との比較・ログ](docs/verification/phase8_srm_1m/README.md)
 
 ## EXSSAS 1m・自重からのSRM自動探索（2026-12-16）
 
@@ -43,7 +43,7 @@ ZIPを新しいフォルダーに展開し、Windowsの64ビット版Excelで `S
 
 ## EXSSAS 1m・別PCでの再開用（2026-12-13）
 
-**[Phase 7 再開用ZIPをダウンロード（Excel 5冊・DLL・自重保存データ）](delivery/EXSSAS_1m_Phase7_DLL_159.zip?raw=true)**　／　[操作説明書 第38章（PDF・247～248ページ）](docs/manuals/2DSoilFEM_Manual_20261213.pdf?raw=true)　／　[判定条件とログの詳細](docs/PERF_PHASE7_CUTBACK.md)
+**[Phase 7 再開用ZIPをダウンロード（Excel 5冊・DLL・自重保存データ）](delivery/EXSSAS_1m_Phase7_DLL_159.zip?raw=true)**　／　[操作説明書 第38章（PDF・247～248ページ）](docs/manuals/2DSoilFEM_Manual_20261217.pdf?raw=true)　／　[判定条件とログの詳細](docs/PERF_PHASE7_CUTBACK.md)
 
 **Fs＝1.300を再試行する場合は `O13000/O13000.xlsm` を開きます。** [PR #159](https://github.com/tak063495-prog/excel-vba-soil-fem/pull/159) と [Issue #3の中断処理の修正](https://github.com/tak063495-prog/excel-vba-soil-fem/issues/3#issuecomment-7671311226) を反映した5冊は、いずれも自重完了時点（`stg01_GRAVITY`）を読み込み、選んだ固定Fsだけを計算します。中断した反復は引き継ぎません。
 
@@ -75,7 +75,7 @@ Phase 7 ZIPのSHA-256は `6dd3f5769d3338a3c3217b9dbd691312639d563a42f57477771ca4
 
 ## 2026年12月版　入力から結果までの7画面
 
-**[Phase 6 DLL版をダウンロード（ZIP）](delivery/2DSoilFEM_DLL_P6_20261212.zip?raw=true)**　／　**[Phase 6 DLLなし版をダウンロード（Excel）](workbook/2DSoilFEM_VBA_P6_20261212.xlsm?raw=true)**　／　**[操作説明書 PDF（248ページ）](docs/manuals/2DSoilFEM_Manual_20261213.pdf?raw=true)**
+**[Phase 6 DLL版をダウンロード（ZIP）](delivery/2DSoilFEM_DLL_P6_20261212.zip?raw=true)**　／　**[Phase 6 DLLなし版をダウンロード（Excel）](workbook/2DSoilFEM_VBA_P6_20261212.xlsm?raw=true)**　／　**[操作説明書 PDF（252ページ）](docs/manuals/2DSoilFEM_Manual_20261217.pdf?raw=true)**
 
 Windows 64ビット版ExcelでDLL版を使う場合は、ZIPを展開してブックと3個のDLLを同じフォルダーに置きます。専用DLLを使わない場合はDLLなし版を開いてください。[高速化の内容と検証結果](docs/PERF_PHASE6_20261212.md)と[画面の変更点](docs/GUI_20261212.md)を掲載しています。
 
@@ -315,9 +315,9 @@ Excel上で2次元地盤FEM、強度低減法（SRM）、ジョイント、施�
 
 ## 説明書
 
-**[12月版 操作説明書（PDF・248ページ）](docs/manuals/2DSoilFEM_Manual_20261213.pdf?raw=true)**　／　[原稿](docs/manuals/2DSoilFEM_Manual_20261213.md)　／　[説明書と計算例の一覧](docs/manuals/README.md)
+**[12月17日版 操作説明書（PDF・252ページ）](docs/manuals/2DSoilFEM_Manual_20261217.pdf?raw=true)**　／　[原稿](docs/manuals/2DSoilFEM_Manual_20261217.md)　／　[説明書と計算例の一覧](docs/manuals/README.md)
 
-第2・3章が現行の7画面の手順です。第4章以降は既存の解析例と当時の画面、理論、用語集を収録しています。第38章（247～248ページ）ではPhase 7の荷重停滞検出を、EXSSAS 1mの実測ログで説明します。以下は履歴資料です。
+第2・3章が現行の7画面の手順です。第4章以降は既存の解析例と当時の画面、理論、用語集を収録しています。第38章（247～248ページ）ではPhase 7の荷重停滞検出を、EXSSAS 1mの実測ログで説明します。第39章（249～252ページ）ではPhase 8の自動SRM、高速化の5項目、キャッシュ容量の設定と3方式の実測結果を説明します。以下は履歴資料です。
 
 |文書|内容|
 |---|---|
