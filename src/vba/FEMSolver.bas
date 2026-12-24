@@ -14,9 +14,7 @@ Private Declare PtrSafe Function P8ReadMemory Lib "kernel32" Alias "GlobalMemory
 Private mStartupBand As Boolean
 Private mStartupFactor As Boolean
 Private Const P8MiB As Double = 1048576#
-#If Win64 Then
 Private Declare PtrSafe Sub P6ZeroMemory Lib "kernel32" Alias "RtlZeroMemory" (ByVal dest As LongPtr, ByVal length As LongPtr)
-#End If
 Public P6RCMNativeUsed As Boolean
 Private P6KmatMetricN As Long
 Private P6KmatMetricValid() As Boolean
@@ -119,7 +117,6 @@ Private Sub P6CopyBand(ByRef src() As Double, ByRef dst() As Double)
 End Sub
 
 Private Sub P6ZeroBand(ByRef mat() As Double)
-#If Win64 Then
   Dim byteCount As LongPtr
   If P6BandArrayReady(mat) Then
     If LBound(mat, 1) = 0 And LBound(mat, 2) = 0 Then
@@ -130,7 +127,6 @@ Private Sub P6ZeroBand(ByRef mat() As Double)
       End If
     End If
   End If
-#End If
   ReDim mat(lastDof, BandWidth)
 End Sub
 
@@ -898,6 +894,9 @@ Dim i As Long
          If NodeCond(i) <> 0 Then TotalMat(i, 0) = 1E+30
        Next i
        P6CopyBand TotalMat, P6FactoredBand
+     ElseIf P8DirectBand32() Then
+       ' Keep the unmodified band for reactions. Penalize only the packed LU.
+       Erase P6FactoredBand
      ElseIf FEMSparseWillHandleBand() Then
        ' Sparse direct reads OriginalMat directly; skip the dense band copy.
        ' If sparse rejects, P6BuildBandFactorization copies lazily on fallback.
@@ -1447,11 +1446,51 @@ Private Sub P6RecordPivot(ByVal pivot As Double, ByVal constrained As Boolean)
   End If
 End Sub
 
+Private Function P8DirectBand32() As Boolean
+#If Win64 Then
+  Exit Function
+#Else
+  ' The cross-trial LU cache is Win64-only. Leave diagnostic snapshots,
+  ' the old 2D solver and mixed displacement/pressure matrices untouched.
+  If P6UseCSR Or P6MixedUP Then Exit Function
+  If Not P6BandKernelIsNew() Then Exit Function
+  If P6ReadSetting("CONSOL_ENABLE", 0#) <> 0# Then Exit Function
+  If P6ReadSetting("BAND_LU_BENCH", 0#) >= 1# Then Exit Function
+  If UCase$(Trim$(P6ReadTextSetting("SOLVER", "BAND_LU"))) = "BAND_LDLT_EXPERIMENTAL" Then Exit Function
+  P8DirectBand32 = True
+#End If
+End Function
+
+' Penalty replacement changes constrained diagonals only. Both paths
+' evaluate the same unconstrained entries in exactly the same order.
+Private Function P8CheckFreeDiagonal(ByRef band() As Double, ByRef pivotTolerance As Double) As Boolean
+  Dim i As Long, matrixScale As Double
+  matrixScale = 0#
+  For i = 0 To lastDof
+    If NodeCond(i) = 0 Then
+      If Abs(band(i, 0)) > matrixScale Then matrixScale = Abs(band(i, 0))
+    End If
+  Next i
+  If matrixScale < 1# Then matrixScale = 1#
+  P6PivotScale = matrixScale
+  pivotTolerance = 0.000000000001 * matrixScale
+  For i = 0 To lastDof
+    If NodeCond(i) = 0 Then
+      If band(i, 0) <= pivotTolerance Then
+        P6RecordPivot band(i, 0), False
+        SetAnalysisFailure RESULT_GLOBAL_SINGULAR, "自由自由度の対角ピボットが正でないか小さすぎます。自由度=" & CStr(i), vbObjectError + 3303, -1, -1, CurrentIncrement, CurrentIteration
+        Exit Function
+      End If
+    End If
+  Next i
+  P8CheckFreeDiagonal = True
+End Function
+
 Private Function P6BuildBandFactorization() As Boolean
   Dim k As Long, i As Long, j As Long, it As Long, jt As Long
   Dim m As Long, n2 As Long, im1 As Long, workN As Long
-  Dim pivot As Double, pivotTolerance As Double, matrixScale As Double
-  Dim t0 As Double, alreadySized As Boolean
+  Dim pivot As Double, pivotTolerance As Double
+  Dim t0 As Double, alreadySized As Boolean, direct32 As Boolean
   Dim benchMs As Double, tBench As Double, FactorMs As Double
 
   t0 = Timer
@@ -1480,8 +1519,9 @@ Private Function P6BuildBandFactorization() As Boolean
     Exit Function
   End If
 
+  direct32 = P8DirectBand32()
   alreadySized = P6BandArrayReady(P6FactoredBand)
-  If Not alreadySized Then
+  If Not direct32 And Not alreadySized Then
     If P6MixedUP Then
       P6CopyBand TotalMat, P6FactoredBand
     Else
@@ -1498,25 +1538,16 @@ Private Function P6BuildBandFactorization() As Boolean
     ReDim P6BandWorkAik(0 To workN)
     P6BandWorkN = workN
   End If
-  matrixScale = 0#
-  For i = 0 To lastDof
-    If NodeCond(i) = 0 Then
-      If Abs(P6FactoredBand(i, 0)) > matrixScale Then matrixScale = Abs(P6FactoredBand(i, 0))
-    End If
-  Next i
-  If matrixScale < 1# Then matrixScale = 1#
-  P6PivotScale = matrixScale
-  pivotTolerance = 0.000000000001 * matrixScale
-  For i = 0 To lastDof
-    If NodeCond(i) = 0 Then
-      If P6FactoredBand(i, 0) <= pivotTolerance Then
-        P6RecordPivot P6FactoredBand(i, 0), False
-        SetAnalysisFailure RESULT_GLOBAL_SINGULAR, "自由自由度の対角ピボットが正でないか小さすぎます。自由度=" & CStr(i), vbObjectError + 3303, -1, -1, CurrentIncrement, CurrentIteration
-        P6ProfFactorMs = P6ProfFactorMs + P6ElapsedMs(t0)
-        Exit Function
-      End If
-    End If
-  Next i
+  Dim valid As Boolean
+  If direct32 Then
+    valid = P8CheckFreeDiagonal(OriginalMat, pivotTolerance)
+  Else
+    valid = P8CheckFreeDiagonal(P6FactoredBand, pivotTolerance)
+  End If
+  If Not valid Then
+    P6ProfFactorMs = P6ProfFactorMs + P6ElapsedMs(t0)
+    Exit Function
+  End If
   If P6LdltShadowDue() Then
     P6SnapshotLdltHold
   Else
@@ -1532,7 +1563,7 @@ Private Function P6BuildBandFactorization() As Boolean
   End If
 
   If P6BandKernelIsNew() Then
-    P6BuildBandFactorization = P6FactorPackedProduction(n2, pivotTolerance, t0, benchMs)
+    P6BuildBandFactorization = P6FactorPackedProduction(n2, pivotTolerance, t0, benchMs, direct32)
     Exit Function
   End If
 
@@ -1842,22 +1873,29 @@ NoCache:
   P6SolverEvent "P7_FACTOR_DISABLED", "allocation_failed"
 End Sub
 
-Private Function P6FactorPackedProduction(ByVal n2 As Long, ByVal pivotTolerance As Double, ByVal t0 As Double, ByVal benchMs As Double) As Boolean
+Private Function P6FactorPackedProduction(ByVal n2 As Long, ByVal pivotTolerance As Double, ByVal t0 As Double, ByVal benchMs As Double, ByVal direct32 As Boolean) As Boolean
   Dim k As Long
   Dim FactorMs As Double
   P6FactorPackedProduction = False
   Dim nativeRc As Long, nativeFailK As Long
   Dim p7Hit As Boolean
   P6EnsurePackStorage n2, BandWidth
-  If mP7Attempt And P3SrmTrialRunning Then
-    p7Hit = P7LoadFactor(CurrentIteration, n2, BandWidth, pivotTolerance)
-    If p7Hit Then GoTo PackedFactorOk
+  If direct32 Then
+    P6PackBand OriginalMat, P6Packed, P6PackRowOff, n2, BandWidth
+    For k = 0 To n2 - 1
+      If NodeCond(k) <> 0 Then P6Packed(P6PackRowOff(k)) = 1E+30
+    Next k
+  Else
+    If mP7Attempt And P3SrmTrialRunning Then
+      p7Hit = P7LoadFactor(CurrentIteration, n2, BandWidth, pivotTolerance)
+      If p7Hit Then GoTo PackedFactorOk
+    End If
+    ' Native: pack + factor in one DLL call (bit-identical loop order).
+    nativeRc = FEMNativeBandFactor(P6FactoredBand, P6Packed, P6BandWorkAkj, n2, BandWidth, pivotTolerance, nativeFailK)
+    If nativeRc = 1 Then P6BandFactorFailK = nativeFailK: GoTo PackedFactorFailed
+    If nativeRc = 0 Then GoTo PackedFactorOk
+    P6PackBand P6FactoredBand, P6Packed, P6PackRowOff, n2, BandWidth
   End If
-  ' Native: pack + factor in one DLL call (bit-identical loop order).
-  nativeRc = FEMNativeBandFactor(P6FactoredBand, P6Packed, P6BandWorkAkj, n2, BandWidth, pivotTolerance, nativeFailK)
-  If nativeRc = 1 Then P6BandFactorFailK = nativeFailK: GoTo PackedFactorFailed
-  If nativeRc = 0 Then GoTo PackedFactorOk
-  P6PackBand P6FactoredBand, P6Packed, P6PackRowOff, n2, BandWidth
   If Not P6BandFactor1D(P6Packed, P6PackRowOff, P6BandWorkAkj, P6BandWorkAik, n2, BandWidth, pivotTolerance) Then
 PackedFactorFailed:
     k = P6BandFactorFailK
@@ -5562,18 +5600,39 @@ End Sub
 
 Private Sub P8CheckInitialBand()
   Dim freeMB As Double, commitMB As Double, addressMB As Double, requestMB As Double
+  Dim arrays As Long, code As Long, msg As String
   mStartupBand = False
-  ' Original, penalty and packed factor coexist. Cache entries are checked separately.
-  requestMB = 3# * P6BandStorageBytes / P8MiB
-  P8StartupLog "BAND n=" & nDof & " bw=" & BandWidth & " three_arrays_MiB=" & Fix(requestMB)
+  arrays = 3
+  If P8DirectBand32() Then arrays = 2
+  requestMB = arrays * P6BandStorageBytes / P8MiB
+  P8StartupLog "BAND n=" & nDof & " bw=" & BandWidth & " arrays=" & arrays & " band_total_MiB=" & Fix(requestMB)
   If requestMB < 64# Then Exit Sub
   If P6BandStorageEntries > 2147483647# Then
     Err.Raise vbObjectError + 3510, "SetTotalMat", "帯行列の添字がLongの上限を超えます。メッシュと帯幅を確認してください。"
   End If
-  If Not P8Available(freeMB, commitMB, addressMB) Then Exit Sub
-  If Not P8HasRoom(requestMB, freeMB, commitMB, addressMB) Then
-    Err.Raise vbObjectError + 3510, "SetTotalMat", "帯行列3配列の概算 " & CLng(requestMB) & " MiB と予備256 MiBを確保できません。空きメモリを増やし、64ビットExcelで再試行してください。"
+  If P8Available(freeMB, commitMB, addressMB) Then
+    If Not P8HasRoom(requestMB, freeMB, commitMB, addressMB) Then
+      Err.Raise vbObjectError + 3510, "SetTotalMat", "帯行列" & arrays & "配列の概算 " & CLng(requestMB) & " MiB と予備256 MiBを確保できません。空きメモリを増やして再試行してください。"
+    End If
   End If
+  If arrays <> 2 Then Exit Sub
+  ' Reserve both contiguous arrays before scatter tables and stage state
+  ' fragment the 32-bit address space. Reuse them on every reassembly.
+  If P6BandStorageBytes > 2147483647# Then
+    Err.Raise vbObjectError + 3510, "SetTotalMat", "32ビット版で扱える帯行列のサイズを超えています。"
+  End If
+  On Error GoTo Failed
+  P6EnsureBandArray OriginalMat
+  P6EnsurePackStorage nDof, BandWidth
+  P8StartupLog "BAND32_READY"
+  Exit Sub
+Failed:
+  code = Err.Number: msg = Err.Description
+  P8DiscardWork False
+  If code = 7 Then
+    Err.Raise vbObjectError + 3510, "SetTotalMat", "32ビットExcelで約 " & CLng(P6BandStorageBytes / P8MiB) & " MiB の連続領域を2本確保できません。Excelを閉じ、対象ブックのみで再試行してください。"
+  End If
+  Err.Raise code, "SetTotalMat", msg
 End Sub
 
 Private Function P8CanCache(ByVal bytes As Double) As Boolean

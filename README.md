@@ -1,5 +1,11 @@
 # VBA版 2D Soil FEM
 
+## EXSSAS 1 m・32ビット版Excel向け試験版
+
+**[32ビット用の省メモリ版をダウンロード（専用DLLなし）](delivery/EXSSAS_1m_Phase8_Excel32_VBA.zip?raw=true)**　／　[実行手順・検証範囲](docs/EXCEL32.md)
+
+64ビットWindows上の更新済み32ビット版Excel 2016を想定しています。メッシュは作成済みです。新しいフォルダに展開し、`P8_VBA.xlsm` の **Alt+F8 → `P0_RunAnalysis`** から実行します。32ビット用の処理では主要な帯行列を3本から2本に減らし、約199 MiBを節約します。32ビットExcel実機での動作は未確認です。
+
 ## EXSSAS 1 m・Phase 8 解析開始時の安定化版
 
 **[DLLなし版をダウンロード](delivery/EXSSAS_1m_Phase8_Excel2016_VBA.zip?raw=true)**　／　[DLL自動選択](delivery/EXSSAS_1m_Phase8_Excel2016_DLL.zip?raw=true)　／　[DLL厳密演算](delivery/EXSSAS_1m_Phase8_Excel2016_STRICT.zip?raw=true)

@@ -125,10 +125,11 @@ LATE_FAILURE = """
 
 
 def check(fixture, backend, dll_dir, folder):
-    native = "OFF" if backend == "OFF" else "AUTO"
+    win32 = backend == "WIN32_BRANCH"
+    native = "OFF" if backend == "OFF" or win32 else "AUTO"
     path = folder / "test.xlsm"
     shutil.copyfile(fixture / "verify.xlsm", path)
-    if backend != "OFF":
+    if native != "OFF":
         for name in ["soilfem_band_fast_x64.dll", "soilfem_native_x64.dll"]:
             shutil.copyfile(dll_dir / name, folder / name)
     app = win32com.client.DispatchEx("Excel.Application")
@@ -143,6 +144,9 @@ def check(fixture, backend, dll_dir, folder):
             module = book.VBProject.VBComponents(name).CodeModule
             source = (VBA / (name + ".bas")).read_text(encoding="utf-8-sig")
             assert normalize(module.Lines(1, module.CountOfLines)) == normalize(source)
+        if win32:
+            from check_excel2016_startup import use_win32_branches
+            use_win32_branches(book)
         run = lambda name, *args: app.Run("'test.xlsm'!" + name, *args)
         driver = DRIVER.replace('"NATIVE_DLL", "OFF"', '"NATIVE_DLL", "' + native + '"')
         app_module = book.VBProject.VBComponents.Add(1)
@@ -152,12 +156,12 @@ def check(fixture, backend, dll_dir, folder):
         engine.AddFromString(CONTROL)
         solver.AddFromString(CACHE)
         run("FEMWriteTextSetting", "NATIVE_DLL", native)
-        if backend != "OFF":
+        if native != "OFF":
             run("FEMWriteTextSetting", "NATIVE_PRECISION", backend)
-        for func in ("CheckDepths", "CheckSparseCache"):
+        for func in (("CheckDepths",) if win32 else ("CheckDepths", "CheckSparseCache")):
             result = run(func)
             assert result == "PASS", (func, result, backend)
-        print("PASS", backend, "depth, sparse hit/miss, cap, release", flush=True)
+        print("PASS", backend, "depth" if win32 else "depth, sparse hit/miss, cap, release", flush=True)
         parent = fixture / "seed/gravity_out/stg01_GRAVITY"
         out = folder / "test_out"
 
@@ -178,13 +182,13 @@ def check(fixture, backend, dll_dir, folder):
         for options in [(), *((key,) for key in OPTIONS), OPTIONS]:
             result, events, _ = trial(options)
             assert result[:2] == ["PASS", "LOWER_BOUND"] and abs(result[2] - 1.3) < 1e-10, result
-            assert ("P8_CACHE_RELEASE" in events) == ("P8_COMPACT_CACHE" in options)
+            assert ("P8_CACHE_RELEASE" in events) == (not win32 and "P8_COMPACT_CACHE" in options)
             assert ("P8_PASS_STEP" in events) == ("P8_INHERIT" in options)
             if reference is None:
                 reference = result[:8]
             assert result[:8] == reference
         info = (out / "perf_summary.txt").read_text(encoding="cp932")
-        if backend == "OFF":
+        if native == "OFF":
             assert "band_fast=VBA(OFF_SELECTED)" in info
         else:
             assert "band_fast=NATIVE(" in info and "fallback=0)" in info, info
@@ -232,8 +236,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--dll-dir", type=Path, required=True)
+    parser.add_argument("--simulate-win32", action="store_true", help="Also exercise Win64=False VBA branches")
     args = parser.parse_args()
-    for mode in ("OFF", "AUTO", "STRICT"):
+    for mode in (["WIN32_BRANCH"] if args.simulate_win32 else []) + ["OFF", "AUTO", "STRICT"]:
         with tempfile.TemporaryDirectory() as tmp:
             owner = check(args.fixture.resolve(), mode, args.dll_dir.resolve(), Path(tmp))
             # Wait until Excel has unloaded the two DLLs before cleaning the directory.
