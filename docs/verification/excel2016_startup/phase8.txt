@@ -1,0 +1,21 @@
+PASS OFF depth, sparse hit/miss, cap, release
+PASS OFF baseline, five toggles, combined and checkpoint
+PASS OFF ACCEPT [0, 1, 5] [5]
+PASS OFF MISS [0, 1, 5, 2] [2]
+PASS OFF SEED_MISS [0, 1, 5] [5, 0]
+PASS OFF LADDER [0, 1, 5, 2, 3, 4, 6] [6]
+PASS OFF late failure verified once
+PASS AUTO depth, sparse hit/miss, cap, release
+PASS AUTO baseline, five toggles, combined and checkpoint
+PASS AUTO ACCEPT [0, 1, 5] [5]
+PASS AUTO MISS [0, 1, 5, 2] [2]
+PASS AUTO SEED_MISS [0, 1, 5] [5, 0]
+PASS AUTO LADDER [0, 1, 5, 2, 3, 4, 6] [6]
+PASS AUTO late failure verified once
+PASS STRICT depth, sparse hit/miss, cap, release
+PASS STRICT baseline, five toggles, combined and checkpoint
+PASS STRICT ACCEPT [0, 1, 5] [5]
+PASS STRICT MISS [0, 1, 5, 2] [2]
+PASS STRICT SEED_MISS [0, 1, 5] [5, 0]
+PASS STRICT LADDER [0, 1, 5, 2, 3, 4, 6] [6]
+PASS STRICT late failure verified once

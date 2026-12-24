@@ -1,0 +1,21 @@
+{
+  "base": {
+    "build": 20625.0,
+    "limit_MiB": 2048,
+    "workbook_sha256": "a33c0a5b6579055aae1490febfc65a6822b255424733b47cbab12c601cce61a4",
+    "first_solve_sha256": "e3dca40bfdb9f5151677a4927e956ed28fefe83d622b20ba7a203232a1c0df3e",
+    "peak_MiB": 1118.1796875
+  },
+  "candidate": {
+    "build": 20625.0,
+    "limit_MiB": 2048,
+    "workbook_sha256": "ed020aa763dd7966d0b4cc8c889e75742fe0cd91c05c83de16d67cdbdc60f478",
+    "emf_polygon_counts": [
+      12117
+    ],
+    "preview_peak_MiB": 299.08203125,
+    "low_memory_refusal": true,
+    "first_solve_sha256": "e3dca40bfdb9f5151677a4927e956ed28fefe83d622b20ba7a203232a1c0df3e",
+    "peak_MiB": 1143.453125
+  }
+}

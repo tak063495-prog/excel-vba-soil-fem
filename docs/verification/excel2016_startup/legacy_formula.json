@@ -1,0 +1,31 @@
+{
+  "legacy_formula": true,
+  "signature_mismatch_before_write": {
+    "passed": true,
+    "result": [
+      false,
+      "メッシュ作成 [添付形状照合・準備済みメッシュ復元]：形状または格子間隔が準備済みメッシュと異なります。添付形状用メッシュのまま解析できません。変更形状に対応するメッシュを再作成してください。"
+    ]
+  },
+  "validation_failure_after_write": {
+    "passed": true,
+    "result": [
+      false,
+      "メッシュ作成 [添付形状照合・準備済みメッシュ復元]：解析メッシュの材料別面積が添付の12領域と一致しません。モデル画面の「形状からメッシュ作成」で準備済みメッシュを復元してください。"
+    ],
+    "formulas_values_and_text_constants_preserved": true,
+    "references_recalculate": true
+  },
+  "normal_prepared_restore": {
+    "passed": true,
+    "nodes": 24568,
+    "elements": 12117,
+    "result": [
+      true,
+      ""
+    ]
+  },
+  "passed": true,
+  "source_sha256": "ed020aa763dd7966d0b4cc8c889e75742fe0cd91c05c83de16d67cdbdc60f478",
+  "source_unchanged": true
+}

@@ -66,21 +66,27 @@ Private Function MeshFingerprint() As String
     last = ws.cells(ws.rows.count, 1).End(xlUp).row
     If CStr(spec(0)) = "形状入力" Then last = Application.Max(last, ws.cells(ws.rows.count, 2).End(xlUp).row, ws.cells(ws.rows.count, 8).End(xlUp).row)
     If CStr(spec(0)) = "水条件" Then last = Application.Max(last, ws.UsedRange.row + ws.UsedRange.rows.count - 1)
-    data = ws.range(ws.cells(1, 1), ws.cells(Application.Max(2, last), CLng(spec(1)))).value2
     FingerprintText CStr(spec(0)) & ":" & CStr(last), a, b
-    For r = 1 To UBound(data, 1)
-      For c = 1 To UBound(data, 2)
-        v = data(r, c)
-        If IsError(v) Then
-          s = "ERROR"
-        ElseIf VarType(v) = vbDouble Then
-          s = Format$(v, "0.00000000000000000E+00")
-        Else
-          s = CStr(v)
-        End If
-        FingerprintText CStr(VarType(v)) & ":" & CStr(Len(s)) & ":" & s, a, b
-      Next c
-    Next r
+    Dim firstRow As Long, endRow As Long, finalRow As Long
+    finalRow = last: If finalRow < 2 Then finalRow = 2
+    For firstRow = 1 To finalRow Step 2048
+      endRow = firstRow + 2047: If endRow > finalRow Then endRow = finalRow
+      data = ws.range(ws.cells(firstRow, 1), ws.cells(endRow, CLng(spec(1)))).value2
+      For r = 1 To UBound(data, 1)
+        For c = 1 To UBound(data, 2)
+          v = data(r, c)
+          If IsError(v) Then
+            s = "ERROR"
+          ElseIf VarType(v) = vbDouble Then
+            s = Format$(v, "0.00000000000000000E+00")
+          Else
+            s = CStr(v)
+          End If
+          FingerprintText CStr(VarType(v)) & ":" & CStr(Len(s)) & ":" & s, a, b
+        Next c
+      Next r
+      Erase data
+    Next firstRow
   Next spec
   MeshFingerprint = CStr(a) & ":" & CStr(b)
 End Function
@@ -106,6 +112,7 @@ Public Sub FEMUiPreviewMesh()
   eventSaved = Application.EnableEvents
   On Error GoTo Failed
   Application.EnableEvents = False
+  P8StartupLog "PREVIEW"
   FEMPreparedValidateMesh
   On Error Resume Next
   P5EvaluateCurrentSheet "解析前メッシュ確認"
@@ -134,6 +141,7 @@ End Sub
 Public Sub FEMUiStartFromMesh()
   On Error GoTo Failed
   If AnalysisRunning Then Exit Sub
+  P8StartupLog "MESH_CHECK"
   If Not previewReady Then GoTo ReviewAgain
   If previewSignature <> MeshFingerprint() Then GoTo ReviewAgain
   previewReady = False

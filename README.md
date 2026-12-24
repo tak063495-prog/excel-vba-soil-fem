@@ -1,6 +1,14 @@
 # VBA版 2D Soil FEM
 
-## EXSSAS 1 m・Phase 8 フルSRM
+## EXSSAS 1 m・Phase 8 解析開始時の安定化版
+
+**[DLLなし版をダウンロード](delivery/EXSSAS_1m_Phase8_Excel2016_VBA.zip?raw=true)**　／　[DLL自動選択](delivery/EXSSAS_1m_Phase8_Excel2016_DLL.zip?raw=true)　／　[DLL厳密演算](delivery/EXSSAS_1m_Phase8_Excel2016_STRICT.zip?raw=true)
+
+Windowsの64ビット版Excel用です。ZIPを新しいフォルダに展開し、ブックを開いて **Alt+F8 → `P0_RunAnalysis`** で実行します。1 mメッシュは作成済みです。Excel 2016で大規模な図形を扱う際の負荷を抑え、解析開始時の診断ログを追加しました。高速化5項目とキャッシュ上限512 MiBは維持しています。
+
+[使い方・試験結果・ログの見方](docs/EXCEL2016_STARTUP.md)　現行の64ビット版Excelで、SVGを使わず自重の最初の連立方程式まで確認しました。Excel 2016実機および本版でのフルSRMは未確認です。
+
+## EXSSAS 1 m・Phase 8 フルSRM（安定化前の実測と当時の入力）
 
 **FOS＝1.250**　自重から自動探索を行い、Fs＝1.250で全荷重収束、Fs＝1.275で荷重停滞を検出して1.250の状態を復元しました。停滞した試行の全荷重収束は未判定です。
 
