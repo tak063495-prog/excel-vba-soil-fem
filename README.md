@@ -1,5 +1,9 @@
 # VBA版 2D Soil FEM
 
+**[EXSSAS 1 m・DLLなしの32ビット用と64ビット用をまとめてダウンロード](delivery/EXSSAS_1m_VBA_32bit_64bit.zip?raw=true)**（約13 MB）
+
+どちらも条件入力・メッシュ作成済みです。ZIPを展開し、Excelのビット数に合わせて `Excel_32bit`（試験版）または `Excel_64bit`（起動安定化版）の `P8_VBA.xlsm` を1つだけ開きます。**Alt+F8 → `P0_RunAnalysis`** で自重計算からSRM自動探索まで実行できます。
+
 ## EXSSAS 1 m・32ビット版Excel向け試験版
 
 **[32ビット用の省メモリ版をダウンロード（専用DLLなし）](delivery/EXSSAS_1m_Phase8_Excel32_VBA.zip?raw=true)**　／　[実行手順・検証範囲](docs/EXCEL32.md)
