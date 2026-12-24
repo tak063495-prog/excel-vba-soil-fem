@@ -421,9 +421,9 @@ ErrorHandler:
     On Error Resume Next
     If meshTablesChanged And Not IsEmpty(oldNodes) Then
         savedNodeSheet.range("A1:N" & CStr(Application.Max(savedNodeRows, savedNodeSheet.cells(savedNodeSheet.rows.count, 1).End(xlUp).row))).ClearContents
-        savedNodeSheet.range("A1").Resize(savedNodeRows, 14).Formula2 = oldNodes
+        RestoreMeshTable savedNodeSheet.range("A1").Resize(savedNodeRows, 14), oldNodes
         savedElementSheet.range("A1:K" & CStr(Application.Max(savedElementRows, savedElementSheet.cells(savedElementSheet.rows.count, 1).End(xlUp).row))).ClearContents
-        savedElementSheet.range("A1").Resize(savedElementRows, 11).Formula2 = oldElements
+        RestoreMeshTable savedElementSheet.range("A1").Resize(savedElementRows, 11), oldElements
         FEMInvalidateInputCache
         FEMUiInvalidateMeshPreview
     End If
@@ -434,6 +434,24 @@ ErrorHandler:
         MsgBox "形状メッシュを作成できません [" & CStr(errorNumber) & "] " & currentStage & "：" & errorDescription, vbCritical
     End If
     MeshPerfLeave "CONTROL.CreateMeshFromGeometryDefinition"
+End Sub
+
+Private Function MeshCellFormula(ByVal cell As Object) As Variant
+    On Error GoTo Legacy
+    MeshCellFormula = cell.Formula2
+    Exit Function
+Legacy:
+    If Err.Number <> 438 Then Err.Raise Err.Number, Err.Source, Err.Description
+    MeshCellFormula = cell.Formula
+End Function
+
+Private Sub RestoreMeshTable(ByVal target As Object, ByRef data As Variant)
+    On Error GoTo Legacy
+    target.Formula2 = data
+    Exit Sub
+Legacy:
+    If Err.Number <> 438 Then Err.Raise Err.Number, Err.Source, Err.Description
+    target.Formula = data
 End Sub
 
 Private Function MeshTableFormulaSnapshot(ByVal source As Range) As Variant
@@ -451,7 +469,7 @@ Private Function MeshTableFormulaSnapshot(ByVal source As Range) As Variant
     On Error GoTo 0
     If Not formulas Is Nothing Then
         For Each cell In formulas.cells
-            data(cell.row - source.row + 1, cell.column - source.column + 1) = cell.Formula2
+            data(cell.row - source.row + 1, cell.column - source.column + 1) = MeshCellFormula(cell)
         Next cell
     End If
     MeshTableFormulaSnapshot = data
@@ -1120,13 +1138,24 @@ Sub ボタン5_Click()
     AnalysisRunning = True
     On Error GoTo ErrorHandler
     SaveApplicationState
+    Application.EnableEvents = False
+    Application.ScreenUpdating = False
+    P8StartupLog "START"
+    P8DiscardWork True
     FEMLastProc = "入力設定の検査"
     NewtonProgressEnsureSettings
     ResetAnalysisState
     FEMPreparedValidateMesh
     FEMUiValidateSettings
     FEMViewerMarkDirty
+    P8StartupLog "PREVIEW_RELEASE"
+    FEMViewerLastSvg = vbNullString
     P1ClearViewerLayers
+    FEM24ClearPlot
+    P8StartupLog "PREVIEW_RELEASED"
+    With ThisWorkbook.Worksheets("節点データ")
+        P8CheckStartup .Cells(.Rows.Count, 1).End(xlUp).Row - 1
+    End With
     FEMProgressBegin
     FEMLastProc = "P0_RunAnalysis"
     FEMInvalidateSettingCache
@@ -1137,9 +1166,6 @@ Sub ボタン5_Click()
     FEMInvalidateInputCache
     FEMInvalidateSettingCache
     FEMIoBegin
-    On Error GoTo ErrorHandler
-    Application.ScreenUpdating = False
-    Application.EnableEvents = False
     On Error Resume Next
     Application.Calculation = xlCalculationManual
     Err.Clear
@@ -1150,6 +1176,7 @@ Sub ボタン5_Click()
     stageStart = Timer
     If SuppressUserMessages Then SaveP0Progress "start"
     ' P5: 入力検証を出力シートの消去より前に行う。
+    P8StartupLog "INPUT"
     MeshInsertJointsIfNeeded
     ValidateInputData
     If SuppressUserMessages Then SaveP0Progress "validate_complete"
@@ -1168,6 +1195,7 @@ Sub ボタン5_Click()
     If SuppressUserMessages Then SaveP0Progress "input_complete"
     stageStart = Timer
     FEMProgressPhase "要素剛性の作成"
+    P8StartupLog "STIFFNESS"
     If Not SetElmMat() Then GoTo AnalysisFailure
     TimeElementStiffness = TimerElapsed(stageStart)
     If SuppressUserMessages Then SaveP0Progress "element_stiffness_complete"
@@ -1185,6 +1213,7 @@ Sub ボタン5_Click()
     TimeSolve = 0#
     If SuppressUserMessages Then SaveP0Progress "linear_presolve_skipped"
     FEMProgressPhase "ステージ解析", "初期状態を準備しています"
+    P8StartupLog "STAGES"
     If Not PlaCalc() Then GoTo AnalysisFailure
     TimePlastic = TimerElapsed(stageStart)
     If SuppressUserMessages Then SaveP0Progress "plastic_complete"
@@ -1218,6 +1247,7 @@ Sub ボタン5_Click()
     TimeOutput = TimerElapsed(stageStart)
     SaveAnalysisReport
     FEMIoClose
+    P8StartupLog "SUCCESS"
     FEMViewerMarkClean
     MeshStampResult
     now_day = CLng(Date)
@@ -1267,11 +1297,15 @@ ErrorHandler:
     End If
 SkipFailureAssign:
     On Error Resume Next
+    P8StartupLog "FAILED " & CStr(primaryError) & " " & primaryDescription
+    P7CacheReset False
+    Err.Clear
     FEMIoClose
     SaveAnalysisReport
     reportError = Err.number
     reportDescription = Err.description
     Err.Clear
+    P8DiscardWork False
     On Error GoTo 0
     RestoreApplicationState
     AnalysisRunning = False

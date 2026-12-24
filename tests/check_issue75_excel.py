@@ -4,6 +4,7 @@ import argparse, hashlib, json, shutil
 import win32com.client
 
 ap=argparse.ArgumentParser();ap.add_argument('--book',type=Path,required=True);ap.add_argument('--out',type=Path,required=True);ap.add_argument('--expect-bug',action='store_true')
+ap.add_argument('--legacy-formula',action='store_true',help="Simulate Excel without Formula2 in the temporary workbook")
 a=ap.parse_args();source=a.book.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=False)
 digest=hashlib.sha256(source.read_bytes()).hexdigest();target=out/'mesh_transaction.xlsm';shutil.copyfile(source,target)
 app=win32com.client.gencache.EnsureDispatch(win32com.client.DispatchEx('Excel.Application'))
@@ -11,6 +12,16 @@ app.Visible=False;app.DisplayAlerts=False;app.EnableEvents=False;app.AutomationS
 record={}
 try:
     w=app.Workbooks.Open(str(target),UpdateLinks=0)
+    if a.legacy_formula:
+        cm=w.VBProject.VBComponents("CONTROL").CodeModule
+        code=cm.Lines(1,cm.CountOfLines)
+        for statement in ("MeshCellFormula = cell.Formula2", "target.Formula2 = data"):
+            assert code.lower().count(statement.lower()) == 1
+            start=code.lower().index(statement.lower())
+            code=code[:start]+"Err.Raise 438"+code[start+len(statement):]
+        cm.DeleteLines(1,cm.CountOfLines)
+        cm.AddFromString(code)
+        record["legacy_formula"]=True
     for ws in w.Worksheets:ws.Unprotect()
     refs=w.Worksheets.Add();refs.Name='Issue75Refs'
     ns=w.Worksheets('節点データ');es=w.Worksheets('要素データ');shape=w.Worksheets('形状入力');cache=w.Worksheets('SRM準備メッシュ')

@@ -81,6 +81,30 @@ class Phase8Evidence(unittest.TestCase):
             self.assertEqual(len(usage), 1)
             self.assertTrue(0 < usage.pop() <= 512 * 2**20)
 
+    def test_excel2016_packages(self):
+        for label in ("VBA", "DLL", "STRICT"):
+            base = ROOT / "delivery" / f"EXSSAS_1m_Phase8_SRM_{label}.zip"
+            revised = base.with_name(base.name.replace("_SRM_", "_Excel2016_"))
+            with self.subTest(label=label), ZipFile(base) as old, ZipFile(revised) as new:
+                self.assertCountEqual(old.namelist(), new.namelist())
+                inventory = new.read("SHA256SUMS.txt").decode("ascii").splitlines()
+                checksums = {name: digest for digest, name in (line.split("  ", 1) for line in inventory)}
+                self.assertEqual(checksums, {n: sha(new.read(n)) for n in new.namelist() if n != "SHA256SUMS.txt"})
+                source = json.loads(new.read("source.json"))
+                self.assertEqual(source["base_archive_sha256"], sha(base.read_bytes()))
+                prior = json.loads(old.read("source.json"))
+                for key in prior.keys() - {"files", "modules"}:
+                    self.assertEqual(source[key], prior[key])
+                self.assertEqual(source["modules"].keys(), prior["modules"].keys())
+                self.assertEqual(source["files"], {k: checksums[k] for k in prior["files"]})
+                for name in prior["files"]:
+                    if name.endswith(".dll"):
+                        self.assertEqual(old.read(name), new.read(name))
+                        continue
+                    with ZipFile(BytesIO(old.read(name))) as a, ZipFile(BytesIO(new.read(name))) as b:
+                        self.assertCountEqual(a.namelist(), b.namelist())
+                        self.assertEqual([k for k in a.namelist() if a.read(k) != b.read(k)], ["xl/vbaProject.bin"])
+
     def test_packages(self):
         summary = json.loads((EVIDENCE / "results.json").read_text(encoding="utf8"))
         self.assertEqual(set(summary["packages"]), {"DLL", "STRICT", "VBA"})

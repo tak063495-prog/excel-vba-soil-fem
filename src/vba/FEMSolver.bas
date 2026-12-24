@@ -1,4 +1,19 @@
 ﻿Option Explicit
+Private Type P8MemoryStatus
+  length As Long
+  memoryLoad As Long
+  totalPhysical As Currency
+  freePhysical As Currency
+  totalCommit As Currency
+  freeCommit As Currency
+  totalVirtual As Currency
+  freeVirtual As Currency
+  extended As Currency
+End Type
+Private Declare PtrSafe Function P8ReadMemory Lib "kernel32" Alias "GlobalMemoryStatusEx" (ByRef status As P8MemoryStatus) As Long
+Private mStartupBand As Boolean
+Private mStartupFactor As Boolean
+Private Const P8MiB As Double = 1048576#
 #If Win64 Then
 Private Declare PtrSafe Sub P6ZeroMemory Lib "kernel32" Alias "RtlZeroMemory" (ByVal dest As LongPtr, ByVal length As LongPtr)
 #End If
@@ -799,6 +814,7 @@ If P6UseCSR Then
   Erase OriginalMat
   P6OriginalMatScatterClean = False
 Else
+  If mStartupBand Then P8CheckInitialBand
   P6EnsureBandScatter
   Dim sparseZeroDone As Boolean
   sparseZeroDone = False
@@ -1668,11 +1684,15 @@ Private Sub P6EnsurePackStorage(ByVal n As Long, ByVal bw As Long)
   stride = bw + 1
   If n < 1 Or bw < 0 Then Exit Sub
   If P6PackN = n And P6PackBw = bw Then Exit Sub
+  If mStartupFactor Then P8StartupLog "PACKED_ALLOC"
+  P6PackN = 0
   ReDim P6Packed(0 To n * stride - 1)
   ReDim P6PackRowOff(0 To n - 1)
   P6BandBuildRowOff P6PackRowOff, n, stride
   P6PackN = n
   P6PackBw = bw
+  If mStartupFactor Then P8StartupLog "PACKED_READY"
+  mStartupFactor = False
 End Sub
 
 ' Factor the already penalized unfactored band. Does not run the 2D loop.
@@ -1776,6 +1796,11 @@ Private Sub P7StoreFactor(ByVal slot As Long, ByVal n As Long, ByVal bw As Long,
   End If
   bytes = packedBytes + IIf(useSparse, 12# * nz, packedBytes)
   If bytes > mP7Remaining Then Exit Sub
+  If Not P8CanCache(bytes) Then
+    P8StartupLog "CACHE_SKIP low_memory"
+    mP7Remaining = 0#
+    Exit Sub
+  End If
   With mP7Cache(slot)
     .sparse = useSparse
     If useSparse Then
@@ -5466,4 +5491,95 @@ Public Function P6PreferElasticStart() As Boolean
   threshold = P6ReadSetting("NONSYM_ELASTIC_START_DOF", 2000#)
   If threshold <= 0# Or CDbl(nDof) < threshold Then Exit Function
   P6PreferElasticStart = P6CanUseElasticBandRecovery()
+End Function
+
+
+' Currency fields hold unsigned byte counts on ordinary desktops, scaled by 10000.
+Private Function P8Available(ByRef freeMB As Double, ByRef commitMB As Double, ByRef addressMB As Double) As Boolean
+  Dim info As P8MemoryStatus
+  On Error GoTo Unavailable
+  info.length = LenB(info)
+  If P8ReadMemory(info) = 0 Then Exit Function
+  freeMB = CDbl(info.freePhysical) * 10000# / P8MiB
+  commitMB = CDbl(info.freeCommit) * 10000# / P8MiB
+  addressMB = CDbl(info.freeVirtual) * 10000# / P8MiB
+  P8Available = True
+Unavailable:
+End Function
+
+' Close each record immediately, including the milestones before FEMIoBegin.
+Public Sub P8StartupLog(ByVal phase As String)
+  Dim f As Integer, path As String, opened As Boolean, detail As String
+  Dim freeMB As Double, commitMB As Double, addressMB As Double
+  On Error GoTo Done
+  If Len(ThisWorkbook.Path) = 0 Or InStr(ThisWorkbook.Path, "://") > 0 Then Exit Sub
+  path = ThisWorkbook.FullName & ".startup.log"
+  If P8Available(freeMB, commitMB, addressMB) Then
+    detail = " free_MiB=" & Fix(freeMB) & " commit_free_MiB=" & Fix(commitMB) & " virtual_free_MiB=" & Fix(addressMB)
+  End If
+  f = FreeFile
+  Open path For Append As #f
+  opened = True
+  Print #f, Format$(Now, "yyyy-mm-dd hh:nn:ss") & " Excel=" & Application.Version & "." & Application.Build & " bits=" & P8OfficeBits() & " " & phase & detail
+Done:
+  On Error Resume Next
+  If opened Then Close #f
+End Sub
+
+Private Function P8OfficeBits() As Long
+#If Win64 Then
+  P8OfficeBits = 64
+#Else
+  P8OfficeBits = 32
+#End If
+End Function
+
+' These buffers do not represent saved results. Never carry a partial LU to a new run.
+Public Sub P8DiscardWork(ByVal newRun As Boolean)
+  P7CacheReset False
+  P6FactorReady = False
+  P6PackN = 0: P6PackBw = 0
+  Erase P6Packed: Erase P6PackRowOff: Erase P6FactoredBand
+  P6OriginalMatScatterClean = False
+  Erase OriginalMat: Erase TotalMat: Erase TotalMat2
+  mStartupBand = newRun: mStartupFactor = newRun
+End Sub
+
+Private Function P8HasRoom(ByVal requestMB As Double, ByVal freeMB As Double, ByVal commitMB As Double, ByVal addressMB As Double) As Boolean
+  ' Leave space for the Excel UI, stages and state arrays. Address space can
+  ' still be fragmented, so normal allocation error handling remains necessary.
+  P8HasRoom = (freeMB >= requestMB + 256# And commitMB >= requestMB + 256# And addressMB >= requestMB + 256#)
+End Function
+
+Public Sub P8CheckStartup(ByVal nodeRows As Long)
+  Dim freeMB As Double, commitMB As Double, addressMB As Double
+  If nodeRows < 10000 Then Exit Sub
+  If Not P8Available(freeMB, commitMB, addressMB) Then Exit Sub
+  If Not P8HasRoom(0#, freeMB, commitMB, addressMB) Then
+    Err.Raise vbObjectError + 3510, "P8CheckStartup", "大規模解析を開始するための空きメモリが不足しています。不要なアプリを閉じ、64ビットExcelで再試行してください。"
+  End If
+End Sub
+
+Private Sub P8CheckInitialBand()
+  Dim freeMB As Double, commitMB As Double, addressMB As Double, requestMB As Double
+  mStartupBand = False
+  ' Original, penalty and packed factor coexist. Cache entries are checked separately.
+  requestMB = 3# * P6BandStorageBytes / P8MiB
+  P8StartupLog "BAND n=" & nDof & " bw=" & BandWidth & " three_arrays_MiB=" & Fix(requestMB)
+  If requestMB < 64# Then Exit Sub
+  If P6BandStorageEntries > 2147483647# Then
+    Err.Raise vbObjectError + 3510, "SetTotalMat", "帯行列の添字がLongの上限を超えます。メッシュと帯幅を確認してください。"
+  End If
+  If Not P8Available(freeMB, commitMB, addressMB) Then Exit Sub
+  If Not P8HasRoom(requestMB, freeMB, commitMB, addressMB) Then
+    Err.Raise vbObjectError + 3510, "SetTotalMat", "帯行列3配列の概算 " & CLng(requestMB) & " MiB と予備256 MiBを確保できません。空きメモリを増やし、64ビットExcelで再試行してください。"
+  End If
+End Sub
+
+Private Function P8CanCache(ByVal bytes As Double) As Boolean
+  Dim freeMB As Double, commitMB As Double, addressMB As Double
+  P8CanCache = True
+  If bytes < P8MiB Then Exit Function
+  If Not P8Available(freeMB, commitMB, addressMB) Then Exit Function
+  P8CanCache = P8HasRoom(bytes / P8MiB, freeMB, commitMB, addressMB)
 End Function

@@ -1,8 +1,27 @@
 Option Explicit
+' GDI is part of Windows. Use one embedded EMF when the native fallback
+' would create a large group of Office freeforms. All handles are local.
+Private Declare PtrSafe Function FigCreate Lib "gdi32" Alias "CreateEnhMetaFileW" (ByVal refDC As LongPtr, ByVal filePtr As LongPtr, ByVal bounds As LongPtr, ByVal info As LongPtr) As LongPtr
+Private Declare PtrSafe Function FigClose Lib "gdi32" Alias "CloseEnhMetaFile" (ByVal dc As LongPtr) As LongPtr
+Private Declare PtrSafe Function FigRelease Lib "gdi32" Alias "DeleteEnhMetaFile" (ByVal emf As LongPtr) As Long
+Private Declare PtrSafe Function FigPen Lib "gdi32" Alias "CreatePen" (ByVal style As Long, ByVal width As Long, ByVal color As Long) As LongPtr
+Private Declare PtrSafe Function FigBrush Lib "gdi32" Alias "CreateSolidBrush" (ByVal color As Long) As LongPtr
+Private Declare PtrSafe Function FigStock Lib "gdi32" Alias "GetStockObject" (ByVal id As Long) As LongPtr
+Private Declare PtrSafe Function FigSelect Lib "gdi32" Alias "SelectObject" (ByVal dc As LongPtr, ByVal obj As LongPtr) As LongPtr
+Private Declare PtrSafe Function FigDelete Lib "gdi32" Alias "DeleteObject" (ByVal obj As LongPtr) As Long
+Private Declare PtrSafe Function FigPolygon Lib "gdi32" Alias "Polygon" (ByVal dc As LongPtr, ByRef firstX As Long, ByVal count As Long) As Long
+Private Declare PtrSafe Function FigLine Lib "gdi32" Alias "Polyline" (ByVal dc As LongPtr, ByRef firstX As Long, ByVal count As Long) As Long
+Private Declare PtrSafe Function FigRect Lib "gdi32" Alias "Rectangle" (ByVal dc As LongPtr, ByVal x1 As Long, ByVal y1 As Long, ByVal x2 As Long, ByVal y2 As Long) As Long
+Private Declare PtrSafe Function FigFont Lib "gdi32" Alias "CreateFontW" (ByVal height As Long, ByVal width As Long, ByVal esc As Long, ByVal orient As Long, ByVal weight As Long, ByVal italic As Long, ByVal underline As Long, ByVal strike As Long, ByVal charset As Long, ByVal outPrecision As Long, ByVal clip As Long, ByVal quality As Long, ByVal pitch As Long, ByVal face As LongPtr) As LongPtr
+Private Declare PtrSafe Function FigText Lib "gdi32" Alias "TextOutW" (ByVal dc As LongPtr, ByVal x As Long, ByVal y As Long, ByVal txt As LongPtr, ByVal count As Long) As Long
+Private Declare PtrSafe Function FigTextColor Lib "gdi32" Alias "SetTextColor" (ByVal dc As LongPtr, ByVal color As Long) As Long
+Private Declare PtrSafe Function FigBackground Lib "gdi32" Alias "SetBkMode" (ByVal dc As LongPtr, ByVal mode As Long) As Long
+Private Declare PtrSafe Function FigAlign Lib "gdi32" Alias "SetTextAlign" (ByVal dc As LongPtr, ByVal align As Long) As Long
+Private Declare PtrSafe Function FigMeasure Lib "gdi32" Alias "GetTextExtentPoint32W" (ByVal dc As LongPtr, ByVal txt As LongPtr, ByVal count As Long, ByRef extentX As Long) As Long
+Private Const FigScale As Long = 4
 
 ' Render the small SVG dialect emitted by FEMViewer as native Excel shapes.
-' This avoids Excel's version-dependent SVG image decoder and does not write a
-' temporary file.  The routine deliberately fails on an unsupported element.
+' Large fallbacks use an embedded EMF instead of a large Office group.
 Public Function FEMNativeFigureCreate(ByVal ws As Worksheet, ByVal svg As String, _
     ByVal canvasW As Double, ByVal canvasH As Double) As shape
     Dim doc As Object, Root As Object, names As Collection
@@ -19,6 +38,11 @@ Public Function FEMNativeFigureCreate(ByVal ws As Worksheet, ByVal svg As String
     Set Root = doc.DocumentElement
     If Root Is Nothing Then Err.Raise vbObjectError + 3812, "FEMNativeFigure", "SVGのルートがありません。"
     If LCase$(FEMNativeLocalName(Root)) <> "svg" Then Err.Raise vbObjectError + 3812, "FEMNativeFigure", "SVGのルートが不正です。"
+    ' Grouping thousands of freeforms and deleting that group can terminate Excel 2016.
+    If Root.getElementsByTagName("*").Length > 1000 Then
+        Set FEMNativeFigureCreate = LargeFigure(ws, Root, canvasW, canvasH)
+        Exit Function
+    End If
     Set shp = ws.Shapes.AddShape(1, 10#, 10#, CSng(canvasW), CSng(canvasH))
     nm = FEMNativeName(): shp.name = nm: names.Add nm
     shp.fill.ForeColor.RGB = RGB(255, 255, 255): shp.line.Visible = 0
@@ -259,3 +283,148 @@ Private Function FEMNativeColor(ByVal s As String) As Long
         Err.Raise vbObjectError + 3815, "FEMNativeFigure", "色指定が不正です: " & s
     End If
 End Function
+
+
+Private Function LargeFigure(ByVal ws As Worksheet, ByVal root As Object, ByVal w As Double, ByVal h As Double) As Shape
+    Dim dc As LongPtr, emf As LongPtr, path As String, files As Object
+    Dim out As Shape, code As Long, msg As String, owned As Boolean
+    On Error GoTo Failed
+    Set files = CreateObject("Scripting.FileSystemObject")
+    path = files.BuildPath(files.GetSpecialFolder(2).Path, files.GetTempName & ".emf")
+    If files.FileExists(path) Then Err.Raise 58
+    dc = FigCreate(0, StrPtr(path), 0, 0)
+    If dc = 0 Then Err.Raise 75
+    owned = True
+    If FigBackground(dc, 1) = 0 Or FigAlign(dc, 24) = -1 Then Err.Raise 5
+    If FigSelect(dc, FigStock(8)) = 0 Then Err.Raise 5
+    If FigRect(dc, 0, 0, CLng(w * FigScale), CLng(h * FigScale)) = 0 Then Err.Raise 5
+    PaintGroup dc, root, Nothing, w
+    emf = FigClose(dc): dc = 0
+    If emf = 0 Then Err.Raise 5
+    Set out = ws.Shapes.AddPicture(path, msoFalse, msoTrue, 10, 10, CSng(w), CSng(h))
+    Set LargeFigure = out
+Finish:
+    On Error Resume Next
+    If dc <> 0 Then emf = FigClose(dc)
+    If emf <> 0 Then FigRelease emf
+    If owned Then files.DeleteFile path
+    On Error GoTo 0
+    If code <> 0 Then Err.Raise code, "LargeFigure", "大規模図を作成できません。" & msg & " 解析のみの場合は P0_RunAnalysis を使用できます。"
+    Exit Function
+Failed:
+    code = Err.Number: msg = Err.Description
+    Resume Finish
+End Function
+
+Private Sub PaintGroup(ByVal dc As LongPtr, ByVal parent As Object, ByVal inherited As Object, ByVal w As Double)
+    Dim n As Object, tag As String
+    For Each n In parent.ChildNodes
+        If n.NodeType = 1 Then
+            tag = LCase$(FEMNativeLocalName(n))
+            Select Case tag
+                Case "g": PaintGroup dc, n, FEMNativeStyle(n, inherited), w
+                Case "title", "desc", "metadata"
+                Case "rect", "line", "path", "polygon", "polyline", "text"
+                    PaintItem dc, n, tag, FEMNativeStyle(n, inherited), w
+                Case Else: Err.Raise 5, , "未対応のSVG要素 " & tag
+            End Select
+        End If
+    Next n
+End Sub
+
+Private Sub PaintItem(ByVal dc As LongPtr, ByVal n As Object, ByVal tag As String, ByVal st As Object, ByVal w As Double)
+    Dim extent(0 To 1) As Long, fontHeight As Long, available As Long
+    Dim pen As LongPtr, brush As LongPtr, font As LongPtr, prevPen As LongPtr, prevBrush As LongPtr, prevFont As LongPtr
+    Dim stroke As String, fill As String, face As String, txt As String, pts As Variant
+    Dim xy() As Long, x As Long, y As Long, i As Long, size As Long, ok As Long, code As Long, msg As String
+    On Error GoTo Failed
+    If tag = "rect" And FEMNativeAttr(n, "width") = "100%" Then Exit Sub
+    fill = LCase$(FEMNativeAttrOr(st, "fill", "black"))
+    If tag = "text" Or tag = "rect" Then
+        x = CLng(FigScale * FEMNativeNum(n, "x", 0#)): y = CLng(FigScale * FEMNativeNum(n, "y", 0#))
+    End If
+    If tag = "text" Then
+        face = FEMNativeFirstFont(FEMNativeAttrOr(st, "font-family", "Meiryo"))
+        fontHeight = CLng(FigScale * FEMNativeNum(st, "font-size", 12#))
+        font = FigFont(-fontHeight, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, StrPtr(face))
+        If font = 0 Then Err.Raise 7
+        prevFont = FigSelect(dc, font)
+        If prevFont = 0 Or FigTextColor(dc, FEMNativeColor(fill)) = -1 Then Err.Raise 5
+        txt = FEMNativeText(n)
+        ' Avoid expanding EMF bounds with a long mesh quality caption.
+        available = CLng(FigScale * (w - 6#)) - x
+        If Len(txt) > 10 And available > 0 Then
+            If FigMeasure(dc, StrPtr(txt), Len(txt), extent(0)) = 0 Then Err.Raise 5
+            If extent(0) > available Then
+                FigSelect dc, prevFont: FigDelete font
+                fontHeight = Fix(fontHeight * CDbl(available) / extent(0))
+                If fontHeight < 1 Then fontHeight = 1
+                font = FigFont(-fontHeight, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, StrPtr(face))
+                If font = 0 Then Err.Raise 7
+                If FigSelect(dc, font) = 0 Then Err.Raise 5
+            End If
+        End If
+        ok = FigText(dc, x, y, StrPtr(txt), Len(txt))
+    Else
+        stroke = LCase$(FEMNativeAttrOr(st, "stroke", "none"))
+        If stroke = "none" Then
+            prevPen = FigSelect(dc, FigStock(8))
+        Else
+            If FEMNativeAttrOr(st, "stroke-dasharray", "none") <> "none" Then
+                pen = FigPen(1, 1, FEMNativeColor(stroke))
+            Else
+                pen = FigPen(0, CLng(FigScale * FEMNativeNum(st, "stroke-width", 1#)), FEMNativeColor(stroke))
+            End If
+            If pen = 0 Then Err.Raise 7
+            prevPen = FigSelect(dc, pen)
+        End If
+        If fill = "none" Then
+            prevBrush = FigSelect(dc, FigStock(5))
+        Else
+            brush = FigBrush(FEMNativeColor(fill))
+            If brush = 0 Then Err.Raise 7
+            prevBrush = FigSelect(dc, brush)
+        End If
+        If prevPen = 0 Or prevBrush = 0 Then Err.Raise 5
+        Select Case tag
+            Case "rect"
+                ok = FigRect(dc, x, y, x + CLng(FigScale * FEMNativeNum(n, "width", 0#)), y + CLng(FigScale * FEMNativeNum(n, "height", 0#)))
+            Case "line"
+                ReDim xy(0 To 3)
+                xy(0) = CLng(FigScale * FEMNativeNum(n, "x1", 0#)): xy(1) = CLng(FigScale * FEMNativeNum(n, "y1", 0#))
+                xy(2) = CLng(FigScale * FEMNativeNum(n, "x2", 0#)): xy(3) = CLng(FigScale * FEMNativeNum(n, "y2", 0#))
+                ok = FigLine(dc, xy(0), 2)
+            Case Else
+                If tag = "path" Then
+                    pts = FEMNativePathPoints(FEMNativeAttr(n, "d"), 0#, 0#)
+                Else
+                    pts = FEMNativePoints(FEMNativeAttr(n, "points"), False, 0#, 0#)
+                End If
+                size = UBound(pts, 1)
+                ReDim xy(0 To 2 * size - 1)
+                For i = 1 To size
+                    xy(2 * i - 2) = CLng(FigScale * pts(i, 1)): xy(2 * i - 1) = CLng(FigScale * pts(i, 2))
+                Next i
+                If tag = "polygon" Or (tag = "path" And fill <> "none") Then
+                    ok = FigPolygon(dc, xy(0), size)
+                Else
+                    ok = FigLine(dc, xy(0), size)
+                End If
+        End Select
+    End If
+    If ok = 0 Then Err.Raise 5
+Finish:
+    On Error Resume Next
+    If prevFont <> 0 Then FigSelect dc, prevFont
+    If prevPen <> 0 Then FigSelect dc, prevPen
+    If prevBrush <> 0 Then FigSelect dc, prevBrush
+    If pen <> 0 Then FigDelete pen
+    If brush <> 0 Then FigDelete brush
+    If font <> 0 Then FigDelete font
+    On Error GoTo 0
+    If code <> 0 Then Err.Raise code, "PaintItem", msg
+    Exit Sub
+Failed:
+    code = Err.Number: msg = Err.Description
+    Resume Finish
+End Sub
