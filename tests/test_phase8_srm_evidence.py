@@ -82,10 +82,12 @@ class Phase8Evidence(unittest.TestCase):
             self.assertTrue(0 < usage.pop() <= 512 * 2**20)
 
     def test_excel2016_packages(self):
-        for label in ("VBA", "DLL", "STRICT"):
-            base = ROOT / "delivery" / f"EXSSAS_1m_Phase8_SRM_{label}.zip"
-            revised = base.with_name(base.name.replace("_SRM_", "_Excel2016_"))
-            with self.subTest(label=label), ZipFile(base) as old, ZipFile(revised) as new:
+        packages = [("SRM", "Excel2016", label) for label in ("VBA", "DLL", "STRICT")]
+        packages.append(("Excel2016", "Excel32", "VBA"))
+        for parent, variant, label in packages:
+            base = ROOT / "delivery" / f"EXSSAS_1m_Phase8_{parent}_{label}.zip"
+            revised = ROOT / "delivery" / f"EXSSAS_1m_Phase8_{variant}_{label}.zip"
+            with self.subTest(variant=variant, label=label), ZipFile(base) as old, ZipFile(revised) as new:
                 self.assertCountEqual(old.namelist(), new.namelist())
                 inventory = new.read("SHA256SUMS.txt").decode("ascii").splitlines()
                 checksums = {name: digest for digest, name in (line.split("  ", 1) for line in inventory)}
@@ -93,9 +95,12 @@ class Phase8Evidence(unittest.TestCase):
                 source = json.loads(new.read("source.json"))
                 self.assertEqual(source["base_archive_sha256"], sha(base.read_bytes()))
                 prior = json.loads(old.read("source.json"))
-                for key in prior.keys() - {"files", "modules"}:
+                for key in prior.keys() - {"files", "modules", "variant", "base_archive_sha256"}:
                     self.assertEqual(source[key], prior[key])
                 self.assertEqual(source["modules"].keys(), prior["modules"].keys())
+                if variant == "Excel32":
+                    changed = [k for k, v in source["modules"].items() if prior["modules"][k] != v]
+                    self.assertEqual(changed, ["FEMSolver"])
                 self.assertEqual(source["files"], {k: checksums[k] for k in prior["files"]})
                 for name in prior["files"]:
                     if name.endswith(".dll"):

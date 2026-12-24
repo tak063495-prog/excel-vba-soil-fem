@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import struct
 import uuid
@@ -63,7 +64,24 @@ def polygon_count(data):
     return count
 
 
-def check(source, folder, candidate):
+def use_win32_branches(book):
+    """Exercise VBA conditional branches only. Pointers and Excel stay native."""
+    modules = []
+    for component in book.VBProject.VBComponents:
+        cm = component.CodeModule
+        if not cm.CountOfLines:
+            continue
+        src = cm.Lines(1, cm.CountOfLines)
+        src, count = re.subn(r"#If Win64 Then", "#If False Then", src, flags=re.I)
+        if count:
+            cm.DeleteLines(1, cm.CountOfLines)
+            cm.AddFromString(src)
+            modules.append(component.Name)
+    assert "FEMSolver" in modules
+    return modules
+
+
+def check(source, folder, candidate, simulate_win32=False, gravity=None):
     folder.mkdir()
     path = folder / "case.xlsm"
     shutil.copyfile(source, path)
@@ -76,7 +94,8 @@ def check(source, folder, candidate):
         kind = win32job.JobObjectExtendedLimitInformation
         info = win32job.QueryInformationJobObject(job, kind)
         info["BasicLimitInformation"]["LimitFlags"] |= win32job.JOB_OBJECT_LIMIT_PROCESS_MEMORY
-        info["ProcessMemoryLimit"] = 2 * 1024**3
+        limit = 1280 if simulate_win32 else 2048
+        info["ProcessMemoryLimit"] = limit * 1024**2
         win32job.SetInformationJobObject(job, kind, info)
         handle = win32api.OpenProcess(win32con.PROCESS_SET_QUOTA | win32con.PROCESS_TERMINATE, False, pid)
         win32job.AssignProcessToJobObject(job, handle)
@@ -88,11 +107,20 @@ def check(source, folder, candidate):
         assert settings["NATIVE_DLL"] == "OFF" and settings["SRM_CACHE_MIB"] == 512
         assert all(settings["P8_" + k] == 1 for k in
                    ("COMPACT_CACHE", "INHERIT", "PREDICT", "SPARSE_COMPARE", "BAND_LU"))
-        patch(book, "FEMSolver", "  P6BandSolve1D = True", STOP + "  P6BandSolve1D = True")
+        result = {"build": app.Build, "limit_MiB": limit, "workbook_sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
+        stop = STOP
+        if simulate_win32:
+            result["simulated_win32_modules"] = use_win32_branches(book)
+            stop = ('  If P6BandArrayReady(P6FactoredBand) Or Not P8DirectBand32() Then Err.Raise 5\n'
+                    '  If Not P6BandArrayReady(OriginalMat) Then Err.Raise 5\n' + stop)
+        patch(book, "FEMSolver", "  P6BandSolve1D = True", stop + "  P6BandSolve1D = True")
         book.VBProject.VBComponents.Add(1).CodeModule.AddFromString(DRIVER)
         run = lambda mode: app.Run("'case.xlsm'!CheckStart", mode)
-        result = {"build": app.Build, "limit_MiB": 2048, "workbook_sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
-        if candidate:
+        if gravity:
+            app.Run("'case.xlsm'!FEMWriteTextSetting", "EXPORT_LOAD", str(gravity))
+            app.Run("'case.xlsm'!FEMWriteTextSetting", "EXPORT_MODE", "STAGE")
+            app.Run("'case.xlsm'!FEMInvalidateInputCache")
+        elif candidate:
             patch(book, "FEMViewer", "If Val(Application.Build) < 10000 Then Exit Function", "Exit Function")
             patch(book, "FEMSolver", "  P8Available = True",
                   '  If ThisWorkbook.Worksheets("設定").Range("Z1").Value2 = "low" Then freeMB = 300#\n  P8Available = True')
@@ -113,15 +141,27 @@ def check(source, folder, candidate):
                     book.Worksheets("設定").Range("Z1").Value2 = "low"
                     status = run(2)
                     print("low", status, flush=True)
-                    assert "帯行列3配列" in status and not (folder / "first.bin").exists(), status
+                    expected = "帯行列2配列" if simulate_win32 else "帯行列3配列"
+                    assert expected in status and not (folder / "first.bin").exists(), status
                     book.Worksheets("設定").Range("Z1").ClearContents()
                     app.EnableEvents = True
                     result["low_memory_refusal"] = True
-        status = run(1 if candidate else 2)
+        status = run(1 if candidate and not gravity else 2)
         print("stop", status, flush=True)
         assert "中断" in status, status
         assert app.EnableEvents
-        if candidate:
+        if simulate_win32:
+            log = (folder / "case.xlsm.startup.log").read_bytes()
+            assert b"bits=32 BAND n=49136 bw=531 arrays=2" in log and b"BAND32_READY" in log
+            result["direct_band_arrays"] = 2
+        if gravity:
+            log = (folder / "case_out/run.log").read_text(encoding="cp932")
+            assert ",2,SRM,1.000," in log and ",LOAD," in log
+            trials = [row for row in log.splitlines() if ",TRY,Fs=" in row]
+            assert len(trials) == 1 and ",TRY,Fs=1.000" in trials[0], trials
+            result["gravity_meta_sha256"] = hashlib.sha256((gravity / "meta.txt").read_bytes()).hexdigest()
+            result["srm_fs"] = 1.0
+        elif candidate:
             for page, picture in [("図", "P1Agg_ViewSVG"), ("結果", "UI24Plot")]:
                 assert all(s.Name != picture for s in book.Worksheets(page).Shapes)
         first = (folder / "first.bin").read_bytes()
@@ -140,13 +180,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--book", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--simulate-win32", action="store_true", help="Force Win64=False on candidate under 1280 MiB")
+    parser.add_argument("--gravity", type=Path, help="Start from a matching stg01_GRAVITY and compare the first SRM solve")
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     with zipfile.ZipFile(Path(__file__).resolve().parents[1] / "delivery/EXSSAS_1m_Phase8_SRM_VBA.zip") as z:
         original = Path(z.extract("P8_VBA.xlsm", out))
-    base = check(original, out / "base", False)
-    candidate = check(args.book.resolve(), out / "candidate", True)
+    gravity = args.gravity.resolve() if args.gravity else None
+    base = check(original, out / "base", False, gravity=gravity)
+    candidate = check(args.book.resolve(), out / "candidate", True, args.simulate_win32, gravity)
     assert (out / "base/first.bin").read_bytes() == (out / "candidate/first.bin").read_bytes()
     (out / "report.json").write_text(json.dumps(dict(base=base, candidate=candidate), indent=2))
     print("PASS 49136 doubles")

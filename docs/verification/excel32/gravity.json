@@ -1,0 +1,31 @@
+{
+  "base": {
+    "build": 20625.0,
+    "limit_MiB": 2048,
+    "workbook_sha256": "a33c0a5b6579055aae1490febfc65a6822b255424733b47cbab12c601cce61a4",
+    "first_solve_sha256": "e3dca40bfdb9f5151677a4927e956ed28fefe83d622b20ba7a203232a1c0df3e",
+    "peak_MiB": 1120.71875
+  },
+  "candidate": {
+    "build": 20625.0,
+    "limit_MiB": 1280,
+    "workbook_sha256": "2d2bc27baaf258c573424ef9dc0cd2c1da77f75f274ca52e68736e4827d1249c",
+    "simulated_win32_modules": [
+      "FEMSolver",
+      "FEMNative",
+      "FEMNativeMat",
+      "FEMNativeKern",
+      "FEMBandFast",
+      "FEMSparse"
+    ],
+    "emf_polygon_counts": [
+      12117,
+      12117
+    ],
+    "preview_peak_MiB": 286.16796875,
+    "low_memory_refusal": true,
+    "direct_band_arrays": 2,
+    "first_solve_sha256": "e3dca40bfdb9f5151677a4927e956ed28fefe83d622b20ba7a203232a1c0df3e",
+    "peak_MiB": 938.953125
+  }
+}
